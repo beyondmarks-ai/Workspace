@@ -1,0 +1,30 @@
+.page {
+  min-height: 100svh;
+  padding: clamp(28px, 6vw, 80px) 24px;
+  background: #10100f;
+  color: #eeeae2;
+  font: 400 17px/1.8 Arial, sans-serif;
+  overflow-wrap: anywhere;
+}
+
+.document { max-width: 740px; margin: 0 auto; }
+.brand { display: inline-block; padding-block: 10px; font-weight: 700; }
+.header { margin: 44px 0 32px; padding-bottom: 26px; border-bottom: 1px solid #454139; }
+.eyebrow { color: #e5bd7d; letter-spacing: .08em; text-transform: uppercase; font-size: 14px; }
+.header h1 { margin: 10px 0; font-size: clamp(36px, 7vw, 58px); line-height: 1.15; letter-spacing: -.03em; }
+.header > p:last-child { color: #bfb9af; font-size: 15px; }
+.document section { margin-top: 36px; }
+.document h2 { margin: 0 0 12px; font-size: 24px; line-height: 1.35; color: #fff8eb; }
+.document p { margin: 0 0 18px; }
+.document ul { padding-left: 24px; }
+.document li { margin-bottom: 14px; }
+.document a { color: #f1cc91; text-underline-offset: 4px; }
+.document a:hover { color: #fff8eb; }
+.document a:focus-visible { outline: 2px solid #f1cc91; outline-offset: 5px; border-radius: 2px; }
+.footer { margin-top: 40px; padding-top: 24px; border-top: 1px solid #454139; }
+.footer a { display: inline-block; padding-block: 10px; }
+
+@media (max-width: 480px) {
+  .page { padding-inline: 20px; font-size: 16px; }
+  .header { margin-top: 28px; }
+}
