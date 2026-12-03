@@ -56,12 +56,12 @@
 @media (max-width: 600px) { .course-slide { flex-basis: min(326px, 84vw); } .course-slider { gap: 16px; } .course-browse-controls { width: 100%; justify-content: space-between; gap: 10px; } .course-library[data-expanded="true"] .course-slider { grid-template-columns: minmax(0, 1fr); gap: 20px; } .course-session-button { min-height: 230px; } .course-session-title { font-size: 23px; } .course-heading h2 { font-size: 28px; } }
 @media (prefers-reduced-motion: reduce) { .course-session-button, .course-show-all { transition: none; } }
 
-.classroom-island, .course-session-button, .course-class-cover {
+.course-session-button, .course-class-cover {
   isolation: isolate;
   overflow: hidden;
 }
 .course-session-button, .course-class-cover { position: relative; }
-.classroom-island::before, .course-session-button::before, .course-class-cover::before {
+.course-session-button::before, .course-class-cover::before {
   content: '';
   position: absolute;
   z-index: -1;
@@ -71,7 +71,7 @@
   opacity: .35;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .classroom-island::before, .course-session-button::before, .course-class-cover::before {
+  .course-session-button::before, .course-class-cover::before {
     animation: glow-flow-bottom 7s ease-in-out infinite alternate;
   }
   .course-slide { animation: plan-card-enter .65s cubic-bezier(.16, 1, .3, 1) backwards; }

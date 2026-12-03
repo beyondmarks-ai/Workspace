@@ -8,3 +8,6 @@ Production build and all 22 dashboard tests passed. Chromium used a simulated ac
 Hostinger confirmed b02bbec published and the app restarted. Production cache cleared.
 2026-12-03 18:25:37Z From b02bbec, restore Welcome before the full name and pricing-card motion on the island and classroom cards. Existing evidence and unrelated worktree changes retained. Memory recall unavailable.
 Next.js build and 22 dashboard tests passed. Browser checks with a simulated signed-in account passed at 320, 390 and 1440px. Verified greeting bounds via text range after the initial scroll-width assertion included the decorative glow. Checked session and lesson card entrance, actual moving glow, stationary reduced-motion treatment and sidebar notes.
+Hostinger published 48ea256 and restarted the app. Cache cleared.
+2026-12-03 18:29:35Z From 48ea256, remove the rest of the main dashboard and retain only the animated welcome island. Checked the route, shared navigation and account refresh. Memory unavailable.
+Next build and 22 dashboard tests passed. Local Chromium used a simulated account at 320, 390 and 1440px to verify exactly one visible heading, centered position, glowing background, full long name, static size on click, reduced motion and signed-out redirect.
