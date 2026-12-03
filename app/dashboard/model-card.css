@@ -7,53 +7,37 @@ html:has(.model-header-page)::-webkit-scrollbar { display: none; }
   top: max(14px, env(safe-area-inset-top));
   left: calc(50% + 44px);
   transform: translateX(-50%);
-  width: min(254px, calc(100% - 32px));
-  max-height: calc(100dvh - 36px);
-  overflow: auto;
-  overscroll-behavior: contain;
-  padding: 4px;
+  width: max-content;
+  max-width: calc(100% - 144px);
+  margin: 0;
+  padding: 11px 24px;
+  overflow-wrap: anywhere;
+  text-align: center;
   border: 1px solid #573c30;
   border-radius: 30px;
   color: #fff7ef;
   background: radial-gradient(ellipse at 14% 0%, #483028, transparent 55%), #181414;
   box-shadow: 0 7px 22px #39221530, inset 0 1px 0 #fff2;
-  font: 13px/1.4 Manrope, Arial, sans-serif;
-  transition: width .32s cubic-bezier(.2,.8,.2,1), border-radius .32s;
+  font: 650 16px/1.35 Manrope, Arial, sans-serif;
 }
-.classroom-island[data-open=true] { width: min(428px, calc(100% - 32px)); border-radius: 26px; }
-.island-bar { display: flex; align-items: center; gap: 5px; }
-.island-avatar { flex: 0 0 44px; height: 44px; overflow: hidden; padding: 0; border: 1px solid #9b6142; border-radius: 50%; color: #ffdcbd; background: radial-gradient(at 72% 85%, #a95324, #42271d 73%); cursor: pointer; }
-.island-avatar :is(img,svg) { width: 100%; height: 100%; object-fit: cover; }
-.island-bar h1 { min-width: 0; flex: 1; margin: 0; font-size: 15px; }
-.island-toggle { display: flex; gap: 10px; width: 100%; min-height: 44px; align-items: center; justify-content: space-between; padding: 0 13px 0 3px; border: 0; border-radius: 22px; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-.island-toggle span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.island-toggle svg { flex: none; color: #e8bd9e; transition: transform .3s; }
-.island-toggle[aria-expanded=true] svg { transform: rotate(180deg); }
-.island-drawer { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .32s ease, visibility 0s .32s; }
-.classroom-island[data-open=true] .island-drawer { grid-template-rows: 1fr; visibility: visible; transition-delay: 0s; }
-.island-tools { overflow: hidden; min-height: 0; }
-.island-tools > * { margin: 10px 12px; }
-.island-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .classroom-island + .course-library { scroll-margin-top: 84px; }
 @media (max-width: 700px) {
-  .classroom-island { left: 50%; max-height: calc(100dvh - 150px); }
+  .classroom-island { left: 50%; max-width: calc(100% - 32px); }
 }
-@media (prefers-reduced-motion: reduce) {
-  .classroom-island, .island-drawer, .island-toggle svg { transition: none; }
-}
+.learning-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .model-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: #c2c2c2; font-size: 12px; }
 .model-meta i { width: 1px; height: 12px; background: #3d3d3d; }
-.island-tools .welcome-quote { display: flex; align-items: center; gap: 8px; min-height: 32px; margin: 10px 12px; padding: 6px 10px; border-left: 2px solid #bca274; border-radius: 0 7px 7px 0; background: linear-gradient(100deg, #bca27416, #b8a1d20a); }
+.learning-tools .welcome-quote { display: flex; align-items: center; gap: 8px; min-height: 32px; margin: 10px 12px; padding: 6px 10px; border-left: 2px solid #bca274; border-radius: 0 7px 7px 0; background: linear-gradient(100deg, #bca27416, #b8a1d20a); }
 .welcome-quote > span { flex: 0 0 auto; height: 18px; color: #d2b888; font: 26px/26px Georgia, serif; }
 .welcome-quote p { margin: 0; color: #e0d4c1; font: italic 13px/18px Georgia, serif; }
-.island-tools .welcome-progress { margin: 12px; }
+.learning-tools .welcome-progress { margin: 12px; }
 .welcome-progress > span { display: flex; justify-content: space-between; color: #bbb7c3; font-size: 11px; }
 .welcome-progress strong { font-weight: 400; color: #e4dcf2; }
 .welcome-progress progress { display: block; appearance: none; width: 100%; height: 3px; border: 0; border-radius: 4px; overflow: hidden; background: #2c2832; margin-top: 6px; }
 .welcome-progress progress::-webkit-progress-bar { background: #2c2832; }
 .welcome-progress progress::-webkit-progress-value { background: #c3ace7; }
 .welcome-progress progress::-moz-progress-bar { background: #c3ace7; }
-.island-tools .model-launcher { margin: 12px; }
+.learning-tools .model-launcher { margin: 12px; }
 .model-tabs { display: flex; justify-content: space-between; border-top: 1px dashed #2b2b2b; padding-top: 3px; margin-bottom: 5px; gap: 8px; }
 .model-tabs button { flex: 1; min-height: 33px; border: 0; border-bottom: 1px solid transparent; padding: 6px 5px; color: #bfbfbf; background: transparent; font: 12px/16px Arial, sans-serif; white-space: nowrap; cursor: pointer; }
 .model-tabs button[aria-selected=true] { color: #fff; border-bottom-color: #b6a3d1; }
@@ -63,7 +47,7 @@ html:has(.model-header-page)::-webkit-scrollbar { display: none; }
 .model-command small { display: block; font-size: 8px; letter-spacing: 1px; color: #aaa4b4; margin-bottom: 3px; }
 .model-command button { display: flex; align-items: center; justify-content: center; gap: 7px; flex: 0 0 auto; min-height: 36px; padding: 6px 9px; border: 1px solid #595060; border-radius: 7px; background: #e2d7ef; color: #201927; font: 11px Arial, sans-serif; cursor: pointer; }
 .model-command button:hover { background: #f1e8fc; }
-.classroom-island button:focus-visible, .welcome-dialog :is(button,input,select,textarea):focus-visible, .photo-upload:focus-within { outline: 2px solid #c5b8ff; outline-offset: -2px; }
+.welcome-dialog :is(button,input,select,textarea):focus-visible, .photo-upload:focus-within { outline: 2px solid #c5b8ff; outline-offset: -2px; }
 .welcome-dialog { width: min(510px, calc(100% - 32px)); max-height: calc(100svh - 40px); padding: 28px; border: 1px solid #49414e; border-radius: 20px; background: #17151b; color: #eee9f4; font: 14px/1.5 Arial, sans-serif; }
 .welcome-dialog::backdrop { background: #0009; backdrop-filter: blur(5px); }
 .welcome-dialog h2 { margin: 0 0 22px; font-size: 24px; font-weight: 400; }

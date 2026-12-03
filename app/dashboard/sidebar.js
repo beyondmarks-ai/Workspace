@@ -93,6 +93,7 @@ export default function DashboardSidebar({ hasCourse, profile, onPanel, workspac
     </aside>
     {profileOpen && <section ref={menu} id="sidebar-profile-menu" className="rail-profile-menu" aria-label="Profile menu">
       <div className="rail-profile-summary"><span className="rail-profile-initial">{profile.name.slice(0, 1).toUpperCase()}</span><div><strong>{profile.name}</strong><span>{profile.language} · Your workspace</span></div></div>
+      {activePage === 'courses' && <button onClick={() => { setProfileOpen(false); onPanel('Learning tools'); }}><Icon name="courses"/>Learning tools</button>}
       <button onClick={() => { setProfileOpen(false); onPanel('Your profile'); }}><Icon name="profile"/>Edit profile<span aria-hidden="true">↗</span></button>
       <button className="rail-logout" onClick={logout}><Icon name="logout"/>Log out<span aria-hidden="true">↗</span></button>
       {error && <p role="alert">{error}</p>}

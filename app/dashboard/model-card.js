@@ -29,7 +29,7 @@ export default function StudentWelcome({ planName, hasCourse, account }) {
     if (activeAccount === null) window.location.replace('/?signin=1');
     else if (activeAccount && activeAccount.id !== account.id) window.location.reload();
   }, [activeAccount, account.id]);
-  const [profile, setProfile] = useState(defaultProfile);
+  const [profile, setProfile] = useState(() => ({ ...defaultProfile, name: account.name || defaultProfile.name }));
   const [draft, setDraft] = useState(defaultProfile);
   const [selected, setSelected] = useState(0);
   const [panel, setPanel] = useState('');
@@ -39,8 +39,6 @@ export default function StudentWelcome({ planName, hasCourse, account }) {
   const [status, setStatus] = useState('');
   const [loadingPhoto, setLoadingPhoto] = useState(false);
   const [quote, setQuote] = useState(quotes[0]);
-  const [islandOpen, setIslandOpen] = useState(false);
-  const islandToggle = useRef(null);
   const [orbyOpen, setOrbyOpen] = useState(false);
   const dialog = useRef(null);
   const tabButtons = useRef([]);
@@ -68,7 +66,7 @@ export default function StudentWelcome({ planName, hasCourse, account }) {
   useEffect(() => {
     try {
       const saved = JSON.parse(localStorage.getItem(profileKey) || '{}');
-      setProfile({ name: typeof saved?.name === 'string' && saved.name.trim() ? saved.name.trim().slice(0, 40) : account.name, language: languages.includes(saved?.language) ? saved.language : 'English', photo: typeof saved?.photo === 'string' && saved.photo.length < 2800000 && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(saved.photo) ? saved.photo : '', orbyIntroduced: saved?.orbyIntroduced === true });
+      setProfile({ name: account.name || defaultProfile.name, language: languages.includes(saved?.language) ? saved.language : 'English', photo: typeof saved?.photo === 'string' && saved.photo.length < 2800000 && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(saved.photo) ? saved.photo : '', orbyIntroduced: saved?.orbyIntroduced === true });
       setNote((localStorage.getItem(noteKey) || '').slice(0, 10000));
       setQuestion((localStorage.getItem(questionKey) || '').slice(0, 2000));
     } catch { /* Defaults keep the preview usable when browser storage is unavailable. */ }
@@ -140,22 +138,14 @@ export default function StudentWelcome({ planName, hasCourse, account }) {
 
   return <>
     <DashboardSidebar hasCourse={hasCourse} profile={profile} onPanel={openPanel}/>
-    <header className="classroom-island" data-open={islandOpen} onKeyDown={event => {
-      if (event.key === 'Escape' && islandOpen) {
-        setIslandOpen(false);
-        islandToggle.current.focus();
-      }
-    }}>
-      <div className="island-bar">
-        <button className="island-avatar" onClick={() => openPanel('Your profile')} aria-label="Edit your profile and photo"><Avatar photo={profile.photo}/></button>
-        <h1><button className="island-toggle" ref={islandToggle} aria-expanded={islandOpen} aria-controls="island-tools" onClick={() => setIslandOpen(!islandOpen)}>
-          <span>Welcome, {profile.name}</span>
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/></svg>
-        </button></h1>
-      </div>
-      <div className="island-drawer" id="island-tools" inert={!islandOpen} aria-hidden={!islandOpen}>
-        <div className="island-tools">
-          <div className="island-meta"><div className="model-meta"><span>{planName}</span><i aria-hidden="true"/><span>{profile.language}</span></div><button className="orby-introduce" onClick={() => setOrbyOpen(open => !open)} aria-pressed={orbyOpen}><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" aria-hidden="true"><path d="m10 2 2.2 5.8L18 10l-5.8 2.2L10 18l-2.2-5.8L2 10l5.8-2.2Z"/></svg>{profile.orbyIntroduced ? 'Orby' : 'Introduce Orby'}</button></div>
+    <h1 className="classroom-island" dir="auto">{profile.name}</h1>
+    <CourseLibrary/>
+    {orbyOpen && <Orby studentName={profile.name} introduce={!profile.orbyIntroduced} onIntroduced={completeIntroduction} onClose={() => setOrbyOpen(false)}/>}
+    <dialog ref={dialog} className="welcome-dialog" aria-labelledby="welcome-dialog-title" onCancel={() => { uploadVersion.current += 1; setLoadingPhoto(false); }} onClick={event => { if (event.target === dialog.current) closePanel(); }}>
+      <button className="welcome-close" onClick={closePanel} aria-label="Close panel">×</button>
+      <p className="welcome-eyebrow">YOUR LEARNING SPACE</p><h2 id="welcome-dialog-title">{panel}</h2>
+      {panel === 'Learning tools' && <div className="learning-tools">
+          <div className="learning-meta"><div className="model-meta"><span>{planName}</span><i aria-hidden="true"/><span>{profile.language}</span></div><button className="orby-introduce" onClick={() => { closePanel(); setOrbyOpen(true); }} aria-pressed={orbyOpen}><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" aria-hidden="true"><path d="m10 2 2.2 5.8L18 10l-5.8 2.2L10 18l-2.2-5.8L2 10l5.8-2.2Z"/></svg>{profile.orbyIntroduced ? 'Orby' : 'Introduce Orby'}</button></div>
           <blockquote className="welcome-quote" aria-label="Learning inspiration"><span aria-hidden="true">“</span><p>{quote}</p></blockquote>
           <div className="welcome-progress"><span>Course progress <strong>0%</strong></span><progress max="100" value="0" aria-label="Course progress"/></div>
           <div className="model-launcher">
@@ -165,14 +155,7 @@ export default function StudentWelcome({ planName, hasCourse, account }) {
               <button onClick={() => { if (selected === 0) setLesson(lessons[0]); openPanel(selected === 0 ? 'Lesson preview' : tabs[selected]); }}>{['Resume Learning', 'Open Notes', 'Write a Doubt'][selected]}<span aria-hidden="true">↗</span></button>
             </div>
           </div>
-        </div>
-      </div>
-    </header>
-    <CourseLibrary/>
-    {orbyOpen && <Orby studentName={profile.name} introduce={!profile.orbyIntroduced} onIntroduced={completeIntroduction} onClose={() => setOrbyOpen(false)}/>}
-    <dialog ref={dialog} className="welcome-dialog" aria-labelledby="welcome-dialog-title" onCancel={() => { uploadVersion.current += 1; setLoadingPhoto(false); }} onClick={event => { if (event.target === dialog.current) closePanel(); }}>
-      <button className="welcome-close" onClick={closePanel} aria-label="Close panel">×</button>
-      <p className="welcome-eyebrow">YOUR LEARNING SPACE</p><h2 id="welcome-dialog-title">{panel}</h2>
+        </div>}
       {panel === 'Your profile' || panel === 'Settings' ? <form onSubmit={saveProfile}>
         <div className="profile-editor"><div className="profile-preview"><Avatar photo={draft.photo}/></div><div><label className="photo-upload">Upload your photo<input type="file" accept="image/jpeg,image/png,image/webp" onChange={choosePhoto} disabled={loadingPhoto}/></label><small>JPG, PNG or WebP · up to 2 MB</small>{draft.photo && <button type="button" className="welcome-text-button" onClick={() => setDraft(previous => ({ ...previous, photo: '' }))}>Use default profile</button>}</div></div>
         <div className="avatar-coming"><strong>Choose an avatar <span>Coming soon</span></strong><p>Your avatar collection will be available here.</p></div>

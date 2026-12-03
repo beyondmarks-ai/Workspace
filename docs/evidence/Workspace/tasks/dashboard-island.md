@@ -2,3 +2,6 @@
 
 2026-12-03T18:14:46.940456+00:00 Started at 251954f. Replace the classroom welcome card with a compact expandable floating island. Preserve profile, plan, quote, progress, Orby and learning actions. Existing layout, academy work and older evidence edits are separate. Azure project memory recall was unavailable.
 An isolated production build and all 22 dashboard tests passed. Local Chromium used a loopback authentication fixture and verified the collapsed and expanded states, scroll position, keyboard controls, Orby control, profile and learning dialogs at 320, 390 and 1440px. [Expanded mobile view](../artifacts/dashboard-island-mobile.png).
+Release cd71a21 published successfully and cache cleared. Verified the live signed-out dashboard opens sign-in. Authenticated interaction checks used the local production build with a fixture.
+2026-12-03 18:18:52Z From cd71a21, make the island a static full-name heading. Keep previous tools reachable in the classroom sidebar profile menu. Memory recall unavailable.
+Production build and all 22 dashboard tests passed. Chromium used a simulated account with a 40-character full name at 320, 390 and 1440px. The heading rendered in full, kept the same size when clicked, and sidebar learning tools and notes opened.
