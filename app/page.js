@@ -12,7 +12,7 @@ export default function Home() {
 
   return (
     <>
-      <WorkspaceLanding account={account} signInOpen={open} onSignIn={() => setOpen(true)} />
+      <WorkspaceLanding account={account} onSignIn={() => setOpen(true)} />
       {open && <AuthDialog onClose={() => setOpen(false)} />}
     </>
   );

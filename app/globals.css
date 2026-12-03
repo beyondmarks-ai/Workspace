@@ -525,3 +525,18 @@ button, input, textarea { font: inherit; }
   .pricing-page { justify-content: flex-start; padding-block: 64px; }
   .pricing-grid { grid-template-columns: minmax(0, 360px); }
 }
+
+/* Keep the welcome snapshot still while the button opens onto the destination. */
+.workspace-opening::view-transition-group(root),
+.workspace-opening::view-transition-old(root),
+.workspace-opening::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+.workspace-opening::view-transition-new(root) {
+  animation: workspace-pill-open 650ms cubic-bezier(.45, 0, .2, 1) both;
+}
+@keyframes workspace-pill-open {
+  from { clip-path: inset(var(--enter-start) round 99999px); }
+  to { clip-path: inset(var(--enter-end) round 99999px); }
+}
