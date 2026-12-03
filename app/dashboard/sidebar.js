@@ -8,6 +8,8 @@ import './sidebar.css';
 
 function Icon({ name }) {
   const paths = {
+    atlas: <><circle cx="12" cy="12" r="9"/><path d="m16 8-2.6 5.4L8 16l2.6-5.4Z"/></>,
+    alter: <><path d="M20 13a7 7 0 0 1-7 7H8l-5 2 1.5-5A8 8 0 0 1 11 5"/><path d="m17 2 1.3 3.7L22 7l-3.7 1.3L17 12l-1.3-3.7L12 7l3.7-1.3Z"/></>,
     courses: <><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></>,
     home: <><path d="m3 10 9-7 9 7M5 9v11h5v-6h4v6h5V9"/></>,
     shop: <><path d="M4 9v11h16V9M3 9l2-6h14l2 6M3 9c0 4 5 4 5 0 0 4 8 4 8 0 0 4 5 4 5 0M9 20v-6h6v6"/></>,
@@ -22,7 +24,7 @@ function Icon({ name }) {
   return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.45" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
 }
 
-export default function DashboardSidebar({ hasCourse, profile, onPanel, workspaceOrigin = '', activePage = 'courses' }) {
+export default function DashboardSidebar({ hasCourse, profile, workspaceOrigin = '', activePage = 'courses' }) {
   const [active, setActive] = useState(activePage);
   const [profileOpen, setProfileOpen] = useState(false);
   const [seenUpdates, setSeenUpdates] = useState(false);
@@ -37,7 +39,7 @@ export default function DashboardSidebar({ hasCourse, profile, onPanel, workspac
 
   useEffect(() => {
     if (!profileOpen) return;
-    menu.current.querySelector('button')?.focus();
+    menu.current.querySelector('a,button')?.focus();
     function outside(event) { if (!menu.current?.contains(event.target) && !profileButton.current?.contains(event.target)) setProfileOpen(false); }
     function escape(event) { if (event.key === 'Escape') { setProfileOpen(false); profileButton.current?.focus(); } }
     document.addEventListener('pointerdown', outside);
@@ -60,7 +62,6 @@ export default function DashboardSidebar({ hasCourse, profile, onPanel, workspac
       heading?.focus({ preventScroll: true });
       heading?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
     } else if (name === 'projects') router.push(`${workspaceOrigin}/dashboard/projects`);
-    else if (name === 'settings') onPanel('Settings');
     else {
       if (name === 'notifications') setSeenUpdates(true);
       setPanel(name);
@@ -83,18 +84,18 @@ export default function DashboardSidebar({ hasCourse, profile, onPanel, workspac
         {hasCourse ? <button className="rail-item" data-label="Courses" aria-label="Courses" aria-current={active === 'courses' ? 'page' : undefined} onClick={() => select('courses')}><Icon name="courses"/></button>
           : <Link href={`${workspaceOrigin}/dashboard`} className="rail-item" data-label="Home" aria-label="Home" aria-current={active === 'courses' ? 'page' : undefined}><Icon name="home"/></Link>}
         <a href="https://dashboard.beyondmarks.ai/dashboard" className="rail-item" style={{ '--item-order': 1 }} data-label="Shop" aria-label="Shop" aria-current={active === 'shop' ? 'page' : undefined}><Icon name="shop"/></a>
-        {items.map(([name, label], index) => <button key={name} className="rail-item" style={{ '--item-order': index + 2 }} data-label={label} aria-label={label} aria-current={active === name ? 'page' : undefined} aria-haspopup={name === 'agent' ? 'dialog' : undefined} onClick={() => select(name)}><Icon name={name}/></button>)}
+        {['Atlas', 'Alter'].map((label, index) => <a key={label} href={`https://${label.toLowerCase()}.beyondmarks.ai/`} className="rail-item" style={{ '--item-order': index + 2 }} data-label={label} aria-label={label}><Icon name={label.toLowerCase()}/></a>)}
+        {items.map(([name, label], index) => <button key={name} className="rail-item" style={{ '--item-order': index + 4 }} data-label={label} aria-label={label} aria-current={active === name ? 'page' : undefined} aria-haspopup={name === 'agent' ? 'dialog' : undefined} onClick={() => select(name)}><Icon name={name}/></button>)}
       </nav>
       <nav className="rail-footer" aria-label="Account tools">
-        <button className="rail-item" data-label="Settings" aria-label="Settings" onClick={() => select('settings')}><Icon name="settings"/></button>
+        <a href="https://dashboard.beyondmarks.ai/account" className="rail-item" data-label="Settings" aria-label="Settings"><Icon name="settings"/></a>
         <button className="rail-item" data-label="Notifications" aria-label="Notifications" onClick={() => select('notifications')}><Icon name="notifications"/>{!seenUpdates && <span className="rail-notification-dot"/>}</button>
         <button ref={profileButton} className="rail-item rail-avatar" data-label="Your profile" aria-label="Your profile" aria-expanded={profileOpen} aria-controls="sidebar-profile-menu" onClick={() => { setProfileOpen(!profileOpen); setError(''); }}>{profile.photo ? <img src={profile.photo} alt=""/> : <span>{profile.name.slice(0, 1).toUpperCase()}</span>}</button>
       </nav>
     </aside>
     {profileOpen && <section ref={menu} id="sidebar-profile-menu" className="rail-profile-menu" aria-label="Profile menu">
       <div className="rail-profile-summary"><span className="rail-profile-initial">{profile.name.slice(0, 1).toUpperCase()}</span><div><strong>{profile.name}</strong><span>{profile.language} · Your workspace</span></div></div>
-      {activePage === 'courses' && <button onClick={() => { setProfileOpen(false); onPanel('Learning tools'); }}><Icon name="courses"/>Learning tools</button>}
-      <button onClick={() => { setProfileOpen(false); onPanel('Your profile'); }}><Icon name="profile"/>Edit profile<span aria-hidden="true">↗</span></button>
+      <a href="https://dashboard.beyondmarks.ai/account"><Icon name="profile"/>Profile &amp; security<span aria-hidden="true">↗</span></a>
       <button className="rail-logout" onClick={logout}><Icon name="logout"/>Log out<span aria-hidden="true">↗</span></button>
       {error && <p role="alert">{error}</p>}
     </section>}

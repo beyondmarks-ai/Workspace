@@ -1,3 +1,3 @@
-export function needsSharedSidebar(pathname, isShop = false) {
-  return /^\/dashboard(?:\/|$)/.test(pathname || '') && (isShop || pathname !== '/dashboard');
+export function needsSharedSidebar(pathname) {
+  return /^\/dashboard(?:\/|$)/.test(pathname || '');
 }
