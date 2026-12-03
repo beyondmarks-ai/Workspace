@@ -39,6 +39,8 @@ export default function StudentWelcome({ planName, hasCourse, account }) {
   const [status, setStatus] = useState('');
   const [loadingPhoto, setLoadingPhoto] = useState(false);
   const [quote, setQuote] = useState(quotes[0]);
+  const [islandOpen, setIslandOpen] = useState(false);
+  const islandToggle = useRef(null);
   const [orbyOpen, setOrbyOpen] = useState(false);
   const dialog = useRef(null);
   const tabButtons = useRef([]);
@@ -138,25 +140,33 @@ export default function StudentWelcome({ planName, hasCourse, account }) {
 
   return <>
     <DashboardSidebar hasCourse={hasCourse} profile={profile} onPanel={openPanel}/>
-    <header className="model-header">
-    <article className="model-card" aria-labelledby="student-welcome">
-      <button className="profile-picture" onClick={() => openPanel('Your profile')} aria-label="Edit your profile and photo"><Avatar photo={profile.photo}/></button>
-      <div className="model-content">
-        <div className="welcome-identity">
-        <div className="welcome-identity-top"><h1 id="student-welcome">Welcome, {profile.name}</h1><button className="orby-introduce" onClick={() => setOrbyOpen(open => !open)} aria-pressed={orbyOpen}><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" aria-hidden="true"><path d="m10 2 2.2 5.8L18 10l-5.8 2.2L10 18l-2.2-5.8L2 10l5.8-2.2Z"/></svg>{profile.orbyIntroduced ? 'Orby' : 'Introduce Orby'}</button></div>
-        <div className="model-meta"><span>{planName}</span><i aria-hidden="true"/><span>{profile.language}</span></div>
-        </div>
-        <blockquote className="welcome-quote" aria-label="Learning inspiration"><span aria-hidden="true">“</span><p>{quote}</p></blockquote>
-        <div className="welcome-progress"><span>Course progress <strong>0%</strong></span><progress max="100" value="0" aria-label="Course progress"/></div>
-        <div className="model-launcher">
-          <div className="model-tabs" role="tablist" aria-label="Learning tools">{tabs.map((tab, index) => <button key={tab} ref={element => { tabButtons.current[index] = element; }} id={`learning-tab-${index}`} role="tab" aria-selected={selected === index} aria-controls="learning-action" tabIndex={selected === index ? 0 : -1} onClick={() => setSelected(index)} onKeyDown={event => onTabKey(event, index)}>{tab}</button>)}</div>
-          <div className="model-command" role="tabpanel" id="learning-action" aria-labelledby={`learning-tab-${selected}`}>
-            <span>{selected === 0 ? <><small>CONTINUE WITH</small>{lessons[0].title}</> : selected === 1 ? 'Keep your key takeaways together.' : 'A question is a good place to start.'}</span>
-            <button onClick={() => { if (selected === 0) setLesson(lessons[0]); openPanel(selected === 0 ? 'Lesson preview' : tabs[selected]); }}>{['Resume Learning', 'Open Notes', 'Write a Doubt'][selected]}<span aria-hidden="true">↗</span></button>
+    <header className="classroom-island" data-open={islandOpen} onKeyDown={event => {
+      if (event.key === 'Escape' && islandOpen) {
+        setIslandOpen(false);
+        islandToggle.current.focus();
+      }
+    }}>
+      <div className="island-bar">
+        <button className="island-avatar" onClick={() => openPanel('Your profile')} aria-label="Edit your profile and photo"><Avatar photo={profile.photo}/></button>
+        <h1><button className="island-toggle" ref={islandToggle} aria-expanded={islandOpen} aria-controls="island-tools" onClick={() => setIslandOpen(!islandOpen)}>
+          <span>Welcome, {profile.name}</span>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/></svg>
+        </button></h1>
+      </div>
+      <div className="island-drawer" id="island-tools" inert={!islandOpen} aria-hidden={!islandOpen}>
+        <div className="island-tools">
+          <div className="island-meta"><div className="model-meta"><span>{planName}</span><i aria-hidden="true"/><span>{profile.language}</span></div><button className="orby-introduce" onClick={() => setOrbyOpen(open => !open)} aria-pressed={orbyOpen}><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" aria-hidden="true"><path d="m10 2 2.2 5.8L18 10l-5.8 2.2L10 18l-2.2-5.8L2 10l5.8-2.2Z"/></svg>{profile.orbyIntroduced ? 'Orby' : 'Introduce Orby'}</button></div>
+          <blockquote className="welcome-quote" aria-label="Learning inspiration"><span aria-hidden="true">“</span><p>{quote}</p></blockquote>
+          <div className="welcome-progress"><span>Course progress <strong>0%</strong></span><progress max="100" value="0" aria-label="Course progress"/></div>
+          <div className="model-launcher">
+            <div className="model-tabs" role="tablist" aria-label="Learning tools">{tabs.map((tab, index) => <button key={tab} ref={element => { tabButtons.current[index] = element; }} id={`learning-tab-${index}`} role="tab" aria-selected={selected === index} aria-controls="learning-action" tabIndex={selected === index ? 0 : -1} onClick={() => setSelected(index)} onKeyDown={event => onTabKey(event, index)}>{tab}</button>)}</div>
+            <div className="model-command" role="tabpanel" id="learning-action" aria-labelledby={`learning-tab-${selected}`}>
+              <span>{selected === 0 ? <><small>CONTINUE WITH</small>{lessons[0].title}</> : selected === 1 ? 'Keep your key takeaways together.' : 'A question is a good place to start.'}</span>
+              <button onClick={() => { if (selected === 0) setLesson(lessons[0]); openPanel(selected === 0 ? 'Lesson preview' : tabs[selected]); }}>{['Resume Learning', 'Open Notes', 'Write a Doubt'][selected]}<span aria-hidden="true">↗</span></button>
+            </div>
           </div>
         </div>
       </div>
-    </article>
     </header>
     <CourseLibrary/>
     {orbyOpen && <Orby studentName={profile.name} introduce={!profile.orbyIntroduced} onIntroduced={completeIntroduction} onClose={() => setOrbyOpen(false)}/>}
