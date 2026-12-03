@@ -1,3 +1,5 @@
+.viewport { overflow: clip; }
+:global(body):has(.viewport) :global(.auth-dialog) { animation: none; }
 .page {
   position: relative;
   isolation: isolate;
