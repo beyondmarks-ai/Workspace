@@ -1,0 +1,4 @@
+# Pricing-style Workspace homepage
+
+2026-12-03. Started from 0cf5fdf on main with existing unrelated app/layout, academy/About/media/tools and prior evidence edits. Inspected public pricing and its PricingBackdrop and plan-card implementation. Reusing the same decorative artwork and card surfaces on the home page. Project memory unavailable due to expired Azure authentication.
+Compared the rendered public pricing page and original filigree PNG. Reused PricingBackdrop and the plan-card surface for the hero course, curriculum and study tools. The isolated Next production build passed. Playwright confirmed all four artwork corners, seven default cards, keyboard session expansion, 120 lesson titles, sign-in dialog, and no horizontal overflow at 320/390/1440 px. [Desktop](../artifacts/pricing-home-desktop.png) and [phone](../artifacts/pricing-home-mobile.png).
