@@ -11,3 +11,6 @@ Next.js build and 22 dashboard tests passed. Browser checks with a simulated sig
 Hostinger published 48ea256 and restarted the app. Cache cleared.
 2026-12-03 18:29:35Z From 48ea256, remove the rest of the main dashboard and retain only the animated welcome island. Checked the route, shared navigation and account refresh. Memory unavailable.
 Next build and 22 dashboard tests passed. Local Chromium used a simulated account at 320, 390 and 1440px to verify exactly one visible heading, centered position, glowing background, full long name, static size on click, reduced motion and signed-out redirect.
+Hostinger published ef09a70, restarted the app, and accepted cache clearance.
+2026-12-03 18:34:30Z From ef09a70 restore the shared corner filigree around the dashboard island. Existing unrelated work remains separate. Memory recall unavailable.
+The first browser check found that the corner entrance animation briefly widened the page. Clipped the decorative overflow, rebuilt, and passed browser checks at 320, 390 and 1440px with a simulated account. Confirmed the asset loads at all four viewport corners, the island is the only text, sign-in is still required, and landing and pricing pages retain their ornaments. [Mobile frame](../artifacts/dashboard-restored-corners.png).

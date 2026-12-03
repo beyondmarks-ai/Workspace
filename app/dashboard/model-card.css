@@ -1,4 +1,5 @@
-.classroom-page { min-height: 100svh; background: #f4efe7; }
+.classroom-page { position: relative; isolation: isolate; overflow: clip; min-height: 100dvh; background: #f4efe7; }
+.classroom-page .pricing-ornaments span { width: clamp(64px, 17vw, 270px); }
 .classroom-island {
   position: fixed;
   isolation: isolate;

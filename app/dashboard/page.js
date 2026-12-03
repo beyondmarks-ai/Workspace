@@ -1,3 +1,4 @@
+import { PricingOrnaments } from '../components/PricingBackdrop';
 import StudentWelcome from './model-card';
 import './model-card.css';
 import { cookies } from 'next/headers';
@@ -10,6 +11,7 @@ export default async function Dashboard() {
   const account = await getAccount((await cookies()).get(authCookie)?.value);
   if (!account) redirect('/?signin=1');
   return <main className="classroom-page" aria-label="Student dashboard">
+    <PricingOrnaments />
     <StudentWelcome account={account}/>
   </main>;
 }
