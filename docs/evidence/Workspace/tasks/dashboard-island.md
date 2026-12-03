@@ -5,3 +5,6 @@ An isolated production build and all 22 dashboard tests passed. Local Chromium u
 Release cd71a21 published successfully and cache cleared. Verified the live signed-out dashboard opens sign-in. Authenticated interaction checks used the local production build with a fixture.
 2026-12-03 18:18:52Z From cd71a21, make the island a static full-name heading. Keep previous tools reachable in the classroom sidebar profile menu. Memory recall unavailable.
 Production build and all 22 dashboard tests passed. Chromium used a simulated account with a 40-character full name at 320, 390 and 1440px. The heading rendered in full, kept the same size when clicked, and sidebar learning tools and notes opened.
+Hostinger confirmed b02bbec published and the app restarted. Production cache cleared.
+2026-12-03 18:25:37Z From b02bbec, restore Welcome before the full name and pricing-card motion on the island and classroom cards. Existing evidence and unrelated worktree changes retained. Memory recall unavailable.
+Next.js build and 22 dashboard tests passed. Browser checks with a simulated signed-in account passed at 320, 390 and 1440px. Verified greeting bounds via text range after the initial scroll-width assertion included the decorative glow. Checked session and lesson card entrance, actual moving glow, stationary reduced-motion treatment and sidebar notes.

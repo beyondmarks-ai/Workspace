@@ -138,7 +138,7 @@ export default function StudentWelcome({ planName, hasCourse, account }) {
 
   return <>
     <DashboardSidebar hasCourse={hasCourse} profile={profile} onPanel={openPanel}/>
-    <h1 className="classroom-island" dir="auto">{profile.name}</h1>
+    <h1 className="classroom-island" dir="auto">Welcome, <bdi>{profile.name}</bdi></h1>
     <CourseLibrary/>
     {orbyOpen && <Orby studentName={profile.name} introduce={!profile.orbyIntroduced} onIntroduced={completeIntroduction} onClose={() => setOrbyOpen(false)}/>}
     <dialog ref={dialog} className="welcome-dialog" aria-labelledby="welcome-dialog-title" onCancel={() => { uploadVersion.current += 1; setLoadingPhoto(false); }} onClick={event => { if (event.target === dialog.current) closePanel(); }}>
