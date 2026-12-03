@@ -12,22 +12,29 @@
 .page :global(.pricing-ornaments) span { width: clamp(112px, 17vw, 270px); }
 .welcome {
   position: relative;
-  margin: 0;
+  display: grid;
+  justify-items: center;
   text-align: center;
   --embers: radial-gradient(ellipse at 50% 85%, #ffb475 0%, #ee670f 15%, #893608 33%, transparent 59%),
     linear-gradient(170deg, #703016 0%, #160e09 28%, #090706 65%, #58240d 100%);
 }
+.heading { margin: 0; }
+.name {
+  display: block;
+  font: 750 clamp(40px, 8.9vw, 150px)/1.08 Manrope, Arial, sans-serif;
+  letter-spacing: -.065em;
+}
 .greeting {
   display: block;
-  font: 650 clamp(21px, 3.6vw, 60px)/1.22 Manrope, Arial, sans-serif;
+  font: 550 clamp(17px, 1.9vw, 30px)/1.5 Manrope, Arial, sans-serif;
   letter-spacing: -.045em;
 }
 .online {
   display: inline-block;
   position: relative;
-  margin-top: .04em;
+  margin-top: .07em;
   color: #32180b;
-  font: italic 500 clamp(88px, 14vw, 224px)/1.12 'Playfair Display', Georgia, serif;
+  font: italic 500 clamp(36px, 5.4vw, 88px)/1.12 'Playfair Display', Georgia, serif;
   letter-spacing: -.065em;
   padding: 0 .12em .1em .04em;
   text-decoration: none;
@@ -57,11 +64,49 @@
   background-size: 155% 100%;
   animation: ember-flow 7s cubic-bezier(.45,0,.55,1) infinite alternate;
 }
-.online:focus-visible { outline: 2px solid #83380e; outline-offset: 8px; border-radius: 4px; }
+.enter {
+  position: relative;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  overflow: hidden;
+  margin-top: clamp(26px, 3vw, 44px);
+  min-width: 146px;
+  min-height: 50px;
+  padding: 10px 30px;
+  border: 1px solid #78360e;
+  border-radius: 999px;
+  background: #160d08;
+  color: #fff7ef;
+  box-shadow: 0 6px 16px #43210f25;
+  font: 700 16px/1.4 Manrope, Arial, sans-serif;
+  text-decoration: none;
+}
+.enter::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, transparent, #120903 48%, transparent 90%), var(--embers);
+  background-size: 100% 100%, 155% 115%, 100% 100%;
+  animation: button-glow 7s ease-in-out infinite alternate;
+}
+.enterLabel { display: inline-flex; align-items: center; gap: 16px; animation: label-in .65s cubic-bezier(.2,.75,.25,1) both; }
+.enterLabel span { transition: transform .25s ease-out; }
+.enter:hover .enterLabel span, .enter:focus-visible .enterLabel span { transform: translateX(3px); }
+.enter:focus-visible { outline: 2px solid #83380e; outline-offset: 5px; }
+@keyframes label-in {
+  from { opacity: 0; transform: translateY(100%); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes button-glow {
+  from { background-position: center, 8% 30%, center; }
+  to { background-position: center, 92% 30%, center; }
+}
 @keyframes ember-flow {
   from { background-position: 8% 50%, center; }
   to { background-position: 92% 50%, center; }
 }
 @media (max-width: 720px) { .page :global(.pricing-ornaments) span { width: 88px; } }
-@media (prefers-reduced-motion: reduce) { .online, .online::after { animation: none; } }
-@media (forced-colors: active) { .online { color: LinkText; text-decoration: underline; } }
+@media (prefers-reduced-motion: reduce) { .online, .online::after, .enter::before, .enterLabel { animation: none; } .enterLabel span {transition: none;} }
+@media (forced-colors: active) { .online { color: CanvasText; } .enter { border-color: LinkText; color: LinkText; } }
