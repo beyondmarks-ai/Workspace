@@ -1,0 +1,29 @@
+﻿.section { position: relative; max-width: 1100px; margin: auto; padding: clamp(105px, 15vh, 145px) 42px 80px; color: #271c17; font: 15px/1.5 Arial, sans-serif; }
+.section p { margin: 0; }
+.meta { font: 700 11px/1.5 Arial, sans-serif; letter-spacing: .11em; text-transform: uppercase; color: #755d4b; }
+.title, .hero h3, .dialog h2, .dialog h3 { font-family: Georgia, serif; font-weight: 400; line-height: 1.08; letter-spacing: -.04em; }
+.title { margin: 7px 0 9px; font-size: clamp(36px,4vw,62px); }
+.sub { color: #69594d; }
+.hero { margin-top: 24px; min-height: 300px; display: grid; align-content: end; gap: 15px; padding: clamp(24px,4vw,48px); border-radius: 24px; color: #fff6e6; background: linear-gradient(90deg,#21170ff7,#26190ec4 48%,#28191124), url('/workspace-library.webp') center/cover; }
+.hero .meta { color: inherit; }
+.hero h3 { max-width: 570px; margin: 0; font-size: clamp(34px,4.6vw,66px); }
+.section button { min-height: 44px; cursor: pointer; }
+.hero button { width: fit-content; padding: 11px 17px; color: #342119; background: #fff2dc; border: 0; border-radius: 30px; font: bold 13px Arial,sans-serif; }
+.next { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 15px; }
+.next button { display: flex; align-items: center; gap: 15px; padding: 18px; border: 1px solid #d5c7b6; border-radius: 16px; background: #fcf8f0; text-align: left; color: inherit; font: bold 15px/1.5 Arial,sans-serif; }
+.next small, .next b { color: #94421b; }
+.next b { margin-left: auto; }
+.section button:focus-visible { outline: 3px solid #a94f1c; outline-offset: 3px; }
+.dialog { width: min(550px,92vw); max-height: 80dvh; overflow: auto; margin: auto; padding: 32px; border: 1px solid #d5c7b6; border-radius: 20px; background: #fffaf1; color: #271c17; }
+.dialog::backdrop { background: #1b1510a6; }
+.dialog h2 { margin: 10px 20px 15px 0; font-size: clamp(28px,3vw,44px); }
+.dialog h3 { margin: 24px 0 0; font-size: 23px; }
+.dialog ul { margin: 14px 0 0; padding-left: 20px; }
+.dialog li { margin: 8px 0; }
+.close { position: absolute; top: 8px; right: 8px; width: 44px; border: 0; border-radius: 50%; color: inherit; background: transparent; font-size: 22px; }
+@media (max-width: 650px) {
+  .section { padding: 108px 18px 65px; }
+  .hero { margin-top: 16px; min-height: 260px; }
+  .next { grid-template-columns: 1fr; }
+  .next button { padding: 13px; }
+}

@@ -1,7 +1,9 @@
 .classroom-page { position: relative; isolation: isolate; overflow: clip; min-height: 100dvh; background: #f4efe7; }
+.classroom-page .pricing-ornaments { position: fixed; }
 .classroom-page .pricing-ornaments span { width: clamp(64px, 17vw, 270px); }
 .classroom-island {
   position: fixed;
+  z-index: 2;
   isolation: isolate;
   overflow: hidden;
   top: max(14px, env(safe-area-inset-top));

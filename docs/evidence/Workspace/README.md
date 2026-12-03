@@ -4,3 +4,4 @@
 [Welcome screen](tasks/welcome-online.md)
 [Workspace entrance](tasks/welcome-enter.md)
 [Dashboard floating island](tasks/dashboard-island.md)
+[Classroom Spotlight](tasks/class-spotlight.md)
