@@ -107,3 +107,17 @@ html:has(.auth-overlay) { overflow: hidden; }
 .phone-verification button:disabled { opacity:.55; cursor:wait; }
 .phone-link-entry { position:relative; z-index:3; width:min(480px,calc(100% - 32px)); margin:24px auto; text-align:center; }
 .phone-link-entry .auth-modal { margin-top:16px; }.phone-signin-page { min-height:100svh; display:grid; place-items:center; padding:32px 16px; font-family:'Manrope',Arial,sans-serif; background:#ece8e0 url(/login-background.png) center/cover; } .phone-signin-page .auth-card { width:min(480px,100%); padding:0; } .phone-signin-page .auth-alternative { display:block; margin-top:20px; }
+
+.auth-loading { min-height: 100svh; display: grid; place-items: center; background: #f4efe7; color: #443529; }
+.auth-dialog.auth-home { width: 100%; height: auto; min-height: 100svh; max-height: none; border: 0; border-radius: 0; box-shadow: none; animation: none; }
+.auth-home .auth-scene { min-height: 100svh; background: linear-gradient(90deg,#23180fd1,#23180f65), url('/workspace-library.webp') center/cover; }
+.auth-home .auth-story { align-self: center; padding: 0; }
+.auth-home .auth-story p { color: #f1d8b6; }
+.auth-home .auth-story h2 { color: #fff6ea; font: 500 clamp(44px,6vw,86px)/1 Georgia,serif; }
+.auth-home .auth-brand span:last-child { display: none; }
+.auth-home .auth-card h1 { margin: 22px 0; color: #39281d; font: 500 clamp(30px,3vw,44px)/1.08 Georgia,serif; letter-spacing: -.035em; }
+.auth-home .auth-submit { background: #39281d; }
+.auth-home-modes { display: flex; padding: 3px; border-radius: 24px; background: #eee6da; }
+.auth-home-modes button { flex: 1; min-height: 44px; border: 0; border-radius: 22px; background: transparent; color: #534638; font: 600 14px Arial,sans-serif; cursor: pointer; }
+.auth-home-modes button[aria-pressed=true] { color: white; background: #39281d; }
+@media (max-width:720px) { .auth-home .auth-scene { padding: 32px 14px; } }

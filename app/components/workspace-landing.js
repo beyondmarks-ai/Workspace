@@ -5,7 +5,7 @@ import PricingBackdrop from './PricingBackdrop';
 import { previewDashboardUrl } from './preview-session.mjs';
 import styles from './workspace-landing.module.css';
 
-export default function WorkspaceLanding({ account, onSignIn }) {
+export default function WorkspaceLanding({ account }) {
   const router = useRouter();
   const button = useRef(null);
   const entering = useRef(false);
@@ -15,13 +15,8 @@ export default function WorkspaceLanding({ account, onSignIn }) {
     event.preventDefault();
     if (entering.current) return;
 
-    function openDestination() {
-      if (account === null) onSignIn();
-      else router.push(href);
-    }
-
     if (!document.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      openDestination();
+      router.push(href);
       return;
     }
 
@@ -47,9 +42,9 @@ export default function WorkspaceLanding({ account, onSignIn }) {
 
     try {
       const transition = document.startViewTransition(() => new Promise(resolve => {
-        // Capture the actual destination once Next navigates or the sign-in portal mounts.
+        // Capture the actual destination once Next navigates.
         const observer = new MutationObserver(() => {
-          if (!link.isConnected || document.querySelector('.auth-overlay')) finish();
+          if (!link.isConnected) finish();
         });
         function finish() {
           observer.disconnect();
@@ -58,7 +53,7 @@ export default function WorkspaceLanding({ account, onSignIn }) {
         }
         const timeout = setTimeout(finish, 2500);
         observer.observe(document.body, { childList: true, subtree: true });
-        openDestination();
+        router.push(href);
       }));
       await transition.finished;
     } finally {

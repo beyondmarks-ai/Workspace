@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import { accountRequest, accountChanged } from './use-account';
 import PhoneVerification from './PhoneVerification';
+import SecondFactor from './SecondFactor';
 import IndianPhoneInput from './IndianPhoneInput';
 
 import './auth-dialog.css';
@@ -22,7 +23,7 @@ function PasswordField({ name, label, signup, error }) {
   </div>;
 }
 
-export default function AuthDialog({ onClose, onComplete, plan }) {
+export default function AuthDialog({ onClose, onComplete, plan, standalone = false }) {
   const router = useRouter();
   const dialog = useRef(null);
   const [portal, setPortal] = useState(null);
@@ -32,7 +33,9 @@ export default function AuthDialog({ onClose, onComplete, plan }) {
   const [message, setMessage] = useState('');
   const [passwordError, setPasswordError] = useState('');
 
-  useEffect(() => { setPortal(document.body); }, []);
+  const [challenge, setChallenge] = useState(false);
+
+  useEffect(() => { if (!standalone) setPortal(document.body); }, [standalone]);
   useEffect(() => {
     if (!portal) return;
     const previous = document.activeElement;
@@ -51,6 +54,7 @@ export default function AuthDialog({ onClose, onComplete, plan }) {
 
   function changeMode() {
     setSignup(!signup);
+    setChallenge(false);
     setMessage('');
     setPasswordError('');
   }
@@ -66,43 +70,49 @@ export default function AuthDialog({ onClose, onComplete, plan }) {
     }
     setBusy(true); setMessage('');
     try {
-      await accountRequest(signup ? { action: 'signup', name: fields.name.value, email: fields.email.value, contactNumber: `+91${fields.whatsapp.value}`, referral: fields.referral.value, password: fields.password.value } : { action: 'signin', contact: fields.identifier.value, password: fields.password.value });
-      complete();
+      const result = await accountRequest(signup ? { action: 'signup', name: fields.name.value, email: fields.email.value, contactNumber: `+91${fields.whatsapp.value}`, referral: fields.referral.value, password: fields.password.value } : { action: 'signin', contact: fields.identifier.value, password: fields.password.value });
+      if (result.challenge) setChallenge(true);
+      else complete();
     } catch (error) { setMessage(error.message); }
     finally { setBusy(false); }
   }
 
-  function complete() { accountChanged(); if (onComplete) onComplete(); else router.push('/dashboard'); }
+  function complete() { accountChanged(); if (onComplete) onComplete(); else if (!standalone) router.push('/dashboard'); }
 
-  if (!portal) return null;
+  if (!standalone && !portal) return null;
+  const Container = standalone ? 'main' : 'div';
   // Google mounts its challenge under body; a native modal would make it inert.
-  return createPortal(
-    <div className="auth-overlay" onClick={event => { if (event.target === event.currentTarget) onClose(); }}>
-    <div ref={dialog} className="auth-dialog" role="dialog" aria-modal="true" aria-labelledby="auth-title" onKeyDown={handleKeyDown}>
+  const view = (
+    <Container ref={dialog} className={standalone ? 'auth-dialog auth-home' : 'auth-dialog'}
+      role={standalone ? undefined : 'dialog'} aria-modal={standalone ? undefined : true}
+      aria-labelledby="auth-title" onKeyDown={standalone ? undefined : handleKeyDown}>
       <div className="auth-scene">
-        <button type="button" className="auth-close" aria-label="Close login" onClick={onClose}>
+        {!standalone && <button type="button" className="auth-close" aria-label="Close login" onClick={onClose}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6" /></svg>
-        </button>
-        <div className="auth-story">
+        </button>}
+        <div className="auth-story">{standalone ? <><p>BEYOND MARKS</p><h2>Workspace</h2></> : <>
           <p>YOUR NEXT CHAPTER</p>
           <h2>A little curiosity.<br /><em>Endless possibility.</em></h2>
-          <span>A space to learn, create, and go beyond.</span>
+          <span>A space to learn, create, and go beyond.</span></>}
         </div>
         <div className="auth-panel">
           <div className="auth-brand"><span>BEYOND MARKS</span><span>AI ACADEMY</span></div>
           <section className="auth-card">
             <div className="auth-card-content">
-              <p className="auth-eyebrow">WORKSPACE</p>
-              <h1 id="auth-title">{signup ? <>Begin your <em>story.</em></> : <>Welcome <em>back.</em></>}</h1>
-              <p className="auth-subtitle">{signup ? 'Curiosity brought you here. Let\u2019s make it count.' : 'Good to see you. Your next chapter awaits.'}</p>
+              {standalone ? <div className="auth-home-modes" role="group" aria-label="Account access">
+                <button type="button" aria-pressed={!signup} onClick={() => signup && changeMode()}>Sign in</button>
+                <button type="button" aria-pressed={signup} onClick={() => !signup && changeMode()}>Sign up</button>
+              </div> : <p className="auth-eyebrow">WORKSPACE</p>}
+              <h1 id="auth-title">{standalone ? (signup ? 'Create your account' : 'Welcome back') : signup ? <>Begin your <em>story.</em></> : <>Welcome <em>back.</em></>}</h1>
+              {!standalone && <p className="auth-subtitle">{signup ? 'Curiosity brought you here. Let\u2019s make it count.' : 'Good to see you. Your next chapter awaits.'}</p>}
               {plan && <div className="auth-selected-plan" aria-label="Selected plan">
                 <span>Continue with <strong>{plan.name}</strong></span>
                 <span>&#8377;{plan.price} / {plan.period}</span>
               </div>}
               {!signup && <div className="auth-methods" role="group" aria-label="Login with">
-                {['email', 'phone'].map(method => <button type="button" key={method} aria-pressed={loginMethod === method} onClick={() => { setLoginMethod(method); setMessage(''); }}>{method === 'email' ? 'Email address' : 'Phone number'}</button>)}
+                {['email', 'phone'].map(method => <button type="button" key={method} aria-pressed={loginMethod === method} onClick={() => { setLoginMethod(method); setChallenge(false); setMessage(''); }}>{method === 'email' ? 'Email address' : 'Phone number'}</button>)}
               </div>}
-              {!signup && loginMethod === 'phone' ? <PhoneVerification onComplete={complete} /> : <form key={signup ? 'signup' : 'email'} onSubmit={submit} onInput={event => {
+              {challenge ? <SecondFactor onComplete={complete} onBack={() => setChallenge(false)} /> : !signup && loginMethod === 'phone' ? <PhoneVerification onComplete={complete} /> : <form key={signup ? 'signup' : 'email'} onSubmit={submit} onInput={event => {
                 if (signup) { event.currentTarget.elements.confirmPassword.setCustomValidity(''); setPasswordError(''); }
                 setMessage('');
               }}>
@@ -120,16 +130,20 @@ export default function AuthDialog({ onClose, onComplete, plan }) {
                   </label>
                   <PasswordField name="password" label="Password" />
                 </>}
-                <button className="auth-submit" type="submit" disabled={busy}>{busy ? 'Please wait…' : signup ? 'Create account' : 'Log in'}<span aria-hidden="true">&#8599;</span></button>
+                <button className="auth-submit" type="submit" disabled={busy}>{busy ? 'Please wait…' : signup ? 'Create account' : standalone ? 'Sign in' : 'Log in'}<span aria-hidden="true">&#8599;</span></button>
                 {message && <p className="auth-message" role="status">{message}</p>}
               </form>}
-              <p className="auth-switch">{signup ? 'Already have an account?' : 'New to Workspace?'}{' '}<button type="button" onClick={changeMode}>{signup ? 'Log in' : 'Create account'}</button></p>
-              <div className="auth-footer">A new way to learn. A new place to begin.</div>
+              {!standalone && <><p className="auth-switch">{signup ? 'Already have an account?' : 'New to Workspace?'}{' '}<button type="button" onClick={changeMode}>{signup ? 'Log in' : 'Create account'}</button></p>
+              <div className="auth-footer">A new way to learn. A new place to begin.</div></>}
             </div>
           </section>
         </div>
       </div>
-    </div>
-    </div>, portal
+    </Container>
+  );
+  if (standalone) return view;
+  return createPortal(
+    <div className="auth-overlay" onClick={event => { if (event.target === event.currentTarget) onClose(); }}>{view}</div>,
+    portal
   );
 }

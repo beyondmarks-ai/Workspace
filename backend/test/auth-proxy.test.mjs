@@ -18,10 +18,10 @@ test('proxy handles the public Host behind Next and preserves secure shared cook
   t.mock.method(globalThis, 'fetch', async (url, options) => {
     assert.equal(url, 'https://dashboard.beyondmarks.ai/api/auth');
     assert.equal(options.headers.Origin, 'https://dashboard.beyondmarks.ai');
-    assert.equal(options.headers.Cookie, 'beyondmarks_session=signed');
+    assert.equal(options.headers.Cookie, 'beyondmarks_session=signed; beyondmarks_mfa=challenge');
     return new Response('{"user":{"id":"student"}}', { headers: { 'set-cookie': 'beyondmarks_session=next; Domain=beyondmarks.ai; Path=/; HttpOnly; Secure; SameSite=Lax' } });
   });
-  const request = new Request('http://localhost:3002/api/auth', { method: 'POST', headers: { host: 'beyondmarks.ai', origin: 'https://beyondmarks.ai', cookie: 'private=unrelated; beyondmarks_session=signed', 'content-type': 'application/json' }, body: '{}' });
+  const request = new Request('http://localhost:3002/api/auth', { method: 'POST', headers: { host: 'beyondmarks.ai', origin: 'https://beyondmarks.ai', cookie: 'private=unrelated; beyondmarks_mfa=challenge; beyondmarks_session=signed', 'content-type': 'application/json' }, body: '{}' });
   const response = await forwardAuth(request);
   assert.equal(response.status, 200);
   assert.match(response.headers.get('set-cookie'), /Domain=beyondmarks.ai/);

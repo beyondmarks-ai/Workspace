@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { waitForPhoneChallenge } from '../../lib/phone-challenge.mjs';
+import SecondFactor from './SecondFactor';
 import IndianPhoneInput from './IndianPhoneInput';
 
 // Firebase tokens stay in memory; Azure's HttpOnly cookie owns the application session.
@@ -11,6 +12,7 @@ export default function PhoneVerification({ linking = false, onComplete }) {
   const verifiedToken = useRef(null);
   const firebaseAuth = useRef(null);
   const mounted = useRef(true);
+  const [challenge, setChallenge] = useState(false);
   const [phone, setPhone] = useState('');
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -69,12 +71,15 @@ export default function PhoneVerification({ linking = false, onComplete }) {
       const { signOut } = await import('firebase/auth');
       await signOut(firebaseAuth.current);
       if (!response.ok) throw new Error(result.error || 'Could not verify your phone.');
-      if (mounted.current) onComplete(result.user);
+      if (!mounted.current) return;
+      if (result.challenge) setChallenge(true);
+      else onComplete(result.user);
     } catch (error) {
       if (mounted.current) setMessage(error.code ? 'That code is invalid or expired. Check it or request a new code.' : error.message);
     } finally { if (mounted.current) setBusy(false); }
   }
 
+  if (challenge) return <SecondFactor onComplete={onComplete} onBack={() => { setChallenge(false); setSent(false); verifiedToken.current = null; }} />;
   return <form className="phone-verification auth-form" onSubmit={submit}>
     <p>{linking ? 'Verify a phone for your existing account. Your courses and credits stay with you.' : 'Use a phone you have already linked to your account. First time? Sign in with email, then link your phone.'}</p>
     <label>Phone number<IndianPhoneInput onChange={setPhone} readOnly={sent || busy} /></label>
