@@ -1,4 +1,4 @@
-﻿.section { position: relative; max-width: 1100px; margin: auto; padding: clamp(105px, 15vh, 145px) 42px 80px; color: #271c17; font: 15px/1.5 Arial, sans-serif; }
+﻿.section { position: relative; max-width: 1100px; margin: auto; padding: clamp(32px, 5vh, 56px) 42px 80px; color: #271c17; font: 15px/1.5 Arial, sans-serif; }
 .section p { margin: 0; }
 .meta { font: 700 11px/1.5 Arial, sans-serif; letter-spacing: .11em; text-transform: uppercase; color: #755d4b; }
 .title, .hero h3, .dialog h2, .dialog h3 { font-family: Georgia, serif; font-weight: 400; line-height: 1.08; letter-spacing: -.04em; }
@@ -22,7 +22,7 @@
 .dialog li { margin: 8px 0; }
 .close { position: absolute; top: 8px; right: 8px; width: 44px; border: 0; border-radius: 50%; color: inherit; background: transparent; font-size: 22px; }
 @media (max-width: 650px) {
-  .section { padding: 108px 18px 65px; }
+  .section { padding: 32px 18px 65px; }
   .hero { margin-top: 16px; min-height: 260px; }
   .next { grid-template-columns: 1fr; }
   .next button { padding: 13px; }

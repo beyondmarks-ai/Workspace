@@ -1,3 +1,5 @@
+import PhoneProfile from '../components/PhoneProfile';
+import { needsPhoneName } from '../components/phone-profile.mjs';
 import EmailReminder from '../components/EmailReminder';
 import { PricingOrnaments } from '../components/PricingBackdrop';
 import ClassSpotlight from './class-spotlight';
@@ -13,6 +15,7 @@ export const metadata = { title: 'Your classroom — Flowcus' };
 export default async function Dashboard() {
   const account = await getAccount((await cookies()).get(authCookie)?.value);
   if (!account) redirect('/?signin=1');
+  if (needsPhoneName(account)) return <PhoneProfile account={account} />;
   return <main className="classroom-page" aria-label="Student dashboard">
     <PricingOrnaments />
     <StudentWelcome account={account}/>
