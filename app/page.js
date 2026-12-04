@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect } from 'react';
 import PhoneProfile from './components/PhoneProfile';
 import { needsPhoneName } from './components/phone-profile.mjs';
 import AuthDialog from './components/AuthDialog';
@@ -10,6 +11,17 @@ import headerStyles from './components/home-header.module.css';
 
 export default function Home() {
   const account = useAccount();
+  useEffect(() => {
+    if (!account || needsPhoneName(account)) return;
+    const params = new URLSearchParams(location.search);
+    if (!params.has('signup') && !params.has('signin')) return;
+    const apps = new Map([
+      ['alter','https://alter.beyondmarks.ai/'], ['workshop','https://dashboard.beyondmarks.ai/dashboard'],
+      ['atlas','https://atlas.beyondmarks.ai/' + (location.hash.startsWith('#/') ? location.hash : '')], ['pricing','/pricing?resume=1']
+    ]);
+    const destination = apps.get(params.get('from'));
+    if (destination) window.location.replace(destination);
+  }, [account]);
   let content;
   if (account === undefined) content = <main className="auth-loading" role="status">Opening Workspace…</main>;
   else if (!account) content = <AuthDialog standalone />;

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import AuthDialog from '../components/AuthDialog';
 import { useAccount, accountChanged } from '../components/use-account';
@@ -38,6 +38,17 @@ export default function PlanActions({ plan }) {
   const session = useAccount();
   const router = useRouter();
   const planId = plan.name.toLowerCase().replaceAll(' ', '-');
+
+  useEffect(() => {
+    if (!session || new URLSearchParams(location.search).get('resume') !== '1') return;
+    const raw = sessionStorage.getItem('workspace-plan-resume');
+    if (!raw) return;
+    let saved;
+    try { saved=JSON.parse(raw); } catch { return; }
+    if (saved?.plan !== plan.name || !['pay','preview'].includes(saved.action)) return;
+    sessionStorage.removeItem('workspace-plan-resume');
+    void choose(saved.action,true);
+  }, [session,plan.name]);
 
   async function confirm(result) {
     setConfirmation(result);
@@ -77,6 +88,6 @@ export default function PlanActions({ plan }) {
     </button>
     <button className="plan-preview" type="button" disabled={session === undefined || busy} onClick={() => choose('preview')}>Preview your dashboard &#8599;</button>
     {error && <p className="preview-session-error" role="status">{error}</p>}
-    {loginFor && <AuthDialog plan={plan} onClose={() => setLoginFor('')} onComplete={() => { const action=loginFor; setLoginFor(''); void choose(action,true); }} />}
+    {loginFor && <AuthDialog plan={{...plan, action:loginFor}} onClose={() => setLoginFor('')} onComplete={() => { const action=loginFor; setLoginFor(''); void choose(action,true); }} />}
   </>;
 }
