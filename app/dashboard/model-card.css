@@ -29,6 +29,9 @@
   background: radial-gradient(ellipse at 44% 90%, #fc8b45, transparent 60%);
   opacity: .35;
 }
+.classroom-island h1 { margin: 0; font: inherit; }
+.island-balance { margin: 2px 0 0; font-size: 14px; line-height: 1.15; color: #ffe4c9; }
+.island-balance strong { font-size: clamp(21px, 2.3vw, 26px); font-weight: 750; font-variant-numeric: tabular-nums; }
 @media (prefers-reduced-motion: no-preference) {
   .classroom-island::before { animation: glow-flow-bottom 7s ease-in-out infinite alternate; }
 }

@@ -38,7 +38,7 @@ const plans = [
       },
       {
         label: "Up to 100 AI/API credits every day",
-        demo: "Use daily credits with supported text, voice, image and video AI models.",
+        demo: "Starts when payment is confirmed. Unused plan credits reset every 24 hours during your three months of access.",
       },
     ],
     featured: true,
@@ -53,7 +53,7 @@ const plans = [
       "6 months of classes and notes",
       {
         label: "2,000 AI/API credits every week",
-        demo: "Build and experiment through the Beyond API with a fresh weekly credit allowance.",
+        demo: "Starts when payment is confirmed. Unused plan credits reset every seven days during your six months of access.",
       },
       {
         label: "Current and newly updated AI models",
