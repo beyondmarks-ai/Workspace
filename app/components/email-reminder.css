@@ -1,0 +1,6 @@
+.contact-reminder { position:relative; z-index:2; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; width:min(460px,calc(100% - 32px)); margin:18px auto; padding:12px 18px; border:1px solid #d1bfa9; border-radius:16px; color:#332419; background:#fff9ed; font:14px/1.5 Manrope,Arial,sans-serif; text-align:left; }
+.contact-reminder form {display:flex; flex-wrap:wrap; align-items:end; gap:10px; width:100%;}
+.contact-reminder label {display:grid; gap:4px; flex:1 1 180px;}
+.contact-reminder input {min-width:0; width:100%; padding:9px; border:1px solid #ac9d8b; border-radius:8px; background:white; color:#211910; font:inherit;}
+.contact-reminder button {min-height:40px; border:1px solid #7d644e; border-radius:20px; padding:6px 13px; color:#fff; background:#382a20; cursor:pointer;}
+.contact-reminder p {width:100%; margin:0;}

@@ -93,7 +93,7 @@ export default function PhoneVerification({ linking = false, signupNumber, onPro
 
   if (challenge) return <SecondFactor onComplete={onComplete} onBack={() => { setChallenge(false); setSent(false); verifiedToken.current = null; }} />;
   return <form className="phone-verification auth-form" onSubmit={submit}>
-    <p>{signupNumber ? 'Step 1 of 2. Verify ' + signupNumber + ' by SMS.' : linking ? 'Verify a phone for your existing account. Your courses and credits stay with you.' : 'Use a phone you have already linked to your account. First time? Sign in with email, then link your phone.'}</p>
+    <p>{signupNumber ? 'Step 1 of 2. Verify ' + signupNumber + ' by SMS.' : linking ? 'Verify a phone for your existing account. Your courses and credits stay with you.' : 'Enter your mobile number to sign in by SMS.'}</p>
     {!signupNumber && <label>Phone number<IndianPhoneInput onChange={setPhone} readOnly={sent || busy} /></label>}
     {sent && <>
       <label>Verification code<input name="otp" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" minLength={6} maxLength={6} required /></label>

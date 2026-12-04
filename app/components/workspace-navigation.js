@@ -29,6 +29,6 @@ function AccountNavigation({ pathname, workspaceOrigin }) {
   const activePage = workspaceOrigin ? 'shop' : pathname === '/dashboard' ? 'courses' : pathname.startsWith('/dashboard/projects') ? 'projects' : pathname.startsWith('/dashboard/notes') ? 'notes' : '';
   return <div className="beyondmarks-navigation">
     <DashboardSidebar workspaceOrigin={workspaceOrigin} activePage={activePage} hasCourse={false}
-      profile={{ name: account.name || 'Student', language: account.preferredLanguage || 'English', photo }}/>
+      needsEmail={Boolean(account.verifiedPhone && !account.email)} profile={{ name: account.name || 'Student', language: account.preferredLanguage || 'English', photo }}/>
   </div>;
 }

@@ -29,7 +29,7 @@ export default function SignupVerification({ details, onBack, onComplete }) {
     const emailCode = event.currentTarget.elements.emailCode.value;
     setBusy(true); setMessage('');
     try {
-      await accountRequest({ ...details, action:'signup', challengeId, emailCode });
+      await accountRequest({ ...details, action:'signup', challengeId, emailCode, idToken:phoneProof.current });
       onComplete();
     } catch (error) { setMessage(error.message); }
     finally { setBusy(false); }

@@ -1,3 +1,4 @@
+import EmailReminder from '../components/EmailReminder';
 import { PricingOrnaments } from '../components/PricingBackdrop';
 import ClassSpotlight from './class-spotlight';
 import { course, teachingFormat } from './system-design.mjs';
@@ -15,6 +16,7 @@ export default async function Dashboard() {
   return <main className="classroom-page" aria-label="Student dashboard">
     <PricingOrnaments />
     <StudentWelcome account={account}/>
+    {account.verifiedPhone && !account.email && <EmailReminder />}
     <ClassSpotlight course={course} format={teachingFormat}/>
   </main>;
 }
