@@ -17,6 +17,8 @@
   display: grid;
   justify-items: center;
   text-align: center;
+}
+.welcome, .enter {
   --embers: radial-gradient(ellipse at 50% 85%, #ffb475 0%, #ee670f 15%, #893608 33%, transparent 59%),
     linear-gradient(170deg, #703016 0%, #160e09 28%, #090706 65%, #58240d 100%);
 }

@@ -5,6 +5,8 @@ import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import { accountRequest, accountChanged } from './use-account';
 import PhoneVerification from './PhoneVerification';
+import PricingBackdrop from './PricingBackdrop';
+import landing from './workspace-landing.module.css';
 import SecondFactor from './SecondFactor';
 import IndianPhoneInput from './IndianPhoneInput';
 
@@ -86,17 +88,22 @@ export default function AuthDialog({ onClose, onComplete, plan, standalone = fal
     <Container ref={dialog} className={standalone ? 'auth-dialog auth-home' : 'auth-dialog'}
       role={standalone ? undefined : 'dialog'} aria-modal={standalone ? undefined : true}
       aria-labelledby="auth-title" onKeyDown={standalone ? undefined : handleKeyDown}>
-      <div className="auth-scene">
+      <div className={standalone ? `auth-scene ${landing.page}` : "auth-scene"}>
+        {standalone && <PricingBackdrop />}
         {!standalone && <button type="button" className="auth-close" aria-label="Close login" onClick={onClose}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6" /></svg>
         </button>}
-        <div className="auth-story">{standalone ? <><p>BEYOND MARKS</p><h2>Workspace</h2></> : <>
+        {standalone ? <header className={`auth-home-heading ${landing.welcome}`}>
+          <span className={landing.greeting}>Welcome to</span>
+          <span className={landing.name}>Beyond Marks</span>
+          <span className={landing.online}>Online</span>
+        </header> : <div className="auth-story">
           <p>YOUR NEXT CHAPTER</p>
           <h2>A little curiosity.<br /><em>Endless possibility.</em></h2>
-          <span>A space to learn, create, and go beyond.</span></>}
-        </div>
+          <span>A space to learn, create, and go beyond.</span>
+        </div>}
         <div className="auth-panel">
-          <div className="auth-brand"><span>BEYOND MARKS</span><span>AI ACADEMY</span></div>
+          {!standalone && <div className="auth-brand"><span>BEYOND MARKS</span><span>AI ACADEMY</span></div>}
           <section className="auth-card">
             <div className="auth-card-content">
               {standalone ? <div className="auth-home-modes" role="group" aria-label="Account access">
@@ -130,7 +137,7 @@ export default function AuthDialog({ onClose, onComplete, plan, standalone = fal
                   </label>
                   <PasswordField name="password" label="Password" />
                 </>}
-                <button className="auth-submit" type="submit" disabled={busy}>{busy ? 'Please wait…' : signup ? 'Create account' : standalone ? 'Sign in' : 'Log in'}<span aria-hidden="true">&#8599;</span></button>
+                <button className={standalone ? `auth-submit ${landing.enter}` : "auth-submit"} type="submit" disabled={busy}>{busy ? 'Please wait…' : signup ? 'Create account' : standalone ? 'Sign in' : 'Log in'}<span aria-hidden="true">{standalone ? '\u2192' : '\u2197'}</span></button>
                 {message && <p className="auth-message" role="status">{message}</p>}
               </form>}
               {!standalone && <><p className="auth-switch">{signup ? 'Already have an account?' : 'New to Workspace?'}{' '}<button type="button" onClick={changeMode}>{signup ? 'Log in' : 'Create account'}</button></p>
