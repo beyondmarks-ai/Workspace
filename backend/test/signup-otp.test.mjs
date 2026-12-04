@@ -5,6 +5,15 @@ import { exportJWK, generateKeyPair, SignJWT } from 'jose';
 import { EmailClient } from '@azure/communication-email';
 import { forwardAuth } from '../../lib/auth-proxy.mjs';
 import { acceptCode, issueCode, sendSignupEmail } from '../../lib/signup-otp.mjs';
+import { validRegistrationEmail } from '../../lib/registration-email.mjs';
+
+test('rejects malformed email domains before requesting phone proof or sending mail', async () => {
+  for (const domain of ['example..test', '.example.test', 'example.test.', '-example.test', 'a'.repeat(64) + '.test']) {
+    await assert.rejects(sendSignupEmail({email: 'qa@' + domain, contactNumber: '+919000000000'}), {signupStatus: 400});
+  }
+  assert.ok(validRegistrationEmail("o'brien+qa@sub.example.test"));
+  assert.ok(validRegistrationEmail('qa@' + 'a'.repeat(63) + '.test'));
+});
 
 test('registration binds both contacts, limits guesses and rejects expired or reused codes', async () => {
   process.env.SIGNUP_EMAIL_CONNECTION = 'test-secret';
