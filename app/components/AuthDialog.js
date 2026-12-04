@@ -179,8 +179,7 @@ export default function AuthDialog({ onClose, onComplete, plan, standalone = fal
                 <button className={standalone ? `auth-submit ${landing.enter}` : "auth-submit"} type="submit" disabled={busy}>{busy ? 'Please wait…' : signup ? 'Next' : standalone ? 'Sign in' : 'Log in'}<span aria-hidden="true">{standalone ? '\u2192' : '\u2197'}</span></button>
                 {message && <p className="auth-message" role="status">{message}</p>}
               </form>}
-              {!standalone && <><p className="auth-switch">{signup ? 'Already have an account?' : 'New to Workspace?'}{' '}<a href="/?signup=1&from=pricing" onClick={() => sessionStorage.setItem('workspace-plan-resume',JSON.stringify({plan:plan?.name, action:plan?.action}))}>Create account</a></p>
-              <div className="auth-footer">A new way to learn. A new place to begin.</div></>}
+              {!standalone && <div className="auth-footer">A new way to learn. A new place to begin.</div>}
             </div>
           </section>
         </div>}
