@@ -48,8 +48,9 @@ test('a verified phone and matching email code reach the shared service exactly 
   const token = await new SignJWT({phone_number:contactNumber,auth_time:Math.floor(Date.now()/1000),firebase:{sign_in_provider:'phone'}})
     .setProtectedHeader({alg:'RS256',kid:'fixture'}).setAudience('test-project').setIssuer('https://securetoken.google.com/test-project')
     .setIssuedAt().setExpirationTime('5m').setSubject('fixture-user').sign(privateKey);
-  let code, created=0;
+  let code, created=0, deliveryFails=true;
   t.mock.method(EmailClient.prototype,'beginSend',async message=>{
+    if (deliveryFails) throw new Error('Mail provider unavailable');
     assert.equal(message.recipients.to[0].address,email);
     code = message.content.plainText.match(/\b\d{6}\b/)[0]; return {};
   });
@@ -63,6 +64,12 @@ test('a verified phone and matching email code reach the shared service exactly 
   });
   const post = body=>forwardAuth(new Request('https://beyondmarks.ai/api/auth',{method:'POST',headers:{origin:'https://beyondmarks.ai','content-type':'application/json'},body:JSON.stringify(body)}));
   assert.equal((await post({action:'signup-email',email,contactNumber:'+919999999999',idToken:token})).status,403);
+  const now=Date.now();
+  const previous=issueCode(email,contactNumber,now-61000);
+  assert.equal((await post({action:'signup-email',email,contactNumber,idToken:token})).status,503);
+  assert.equal(acceptCode({name:'Test',password:'test-password',email,contactNumber,challengeId:previous.id,emailCode:previous.code}).email,email);
+  deliveryFails=false;
+  t.mock.method(Date,'now',()=>now+61000);
   const started = await post({action:'signup-email',email,contactNumber,idToken:token});
   assert.equal(started.status,200);
   const {challengeId} = await started.json();
