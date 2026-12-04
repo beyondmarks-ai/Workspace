@@ -37,8 +37,8 @@ export default function HomeHeader() {
 
   return <header ref={header} className={styles.header} onKeyDown={escape}>
     <nav aria-label="Main navigation" className={styles.nav}>
-      {['Products', 'Pricing', 'About', 'Contact'].map(label => label === 'Pricing'
-        ? <Link key={label} className={styles.item} href="/pricing">Pricing</Link>
+      {['Products', 'Pricing', 'About', 'Contact'].map(label => label === 'Pricing' || label === 'About'
+        ? <Link key={label} className={styles.item} href={label === 'Pricing' ? '/pricing' : '/about'}>{label}</Link>
         : <div key={label}>
           <button type="button" className={styles.item} aria-expanded={open === label}
             aria-controls={'home-menu-' + label} onClick={() => setOpen(open === label ? null : label)}>
@@ -49,7 +49,6 @@ export default function HomeHeader() {
               <Link href={href} key={name} className={styles.product} onClick={() => setOpen(null)}>
                 <span><strong>{name}</strong><small>{purpose}</small></span><span aria-hidden="true">↗</span>
               </Link>)}
-            {label === 'About' && <><h2>About Beyond Marks</h2><p>Learn in your language, map ideas in Atlas, and explore them with Alter. One Beyond Marks account connects your classes and AI tools.</p></>}
             {label === 'Contact' && <><h2>Contact Beyond Marks</h2><a className={styles.email} href="mailto:contact@beyondmarks.ai">contact@beyondmarks.ai</a></>}
           </div>
         </div>)}
