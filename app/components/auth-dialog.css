@@ -130,3 +130,11 @@ html:has(.auth-overlay) { overflow: hidden; }
 .auth-home .auth-submit { display: flex; width: fit-content; min-width: 160px; margin: 20px auto 0; color: #fffaf4; background-color: #21140c; border-color: #78360e; }
 .auth-home :is(button,input):focus-visible { outline: 2px solid #813a15; outline-offset: 2px; }
 @media (max-width:720px) { .auth-home .auth-scene { padding: 54px 18px; gap: 22px; } }
+
+.auth-home .auth-open { display: inline-flex; align-items:center; justify-content:center; gap:14px; margin:0; cursor:pointer; }
+.auth-home .auth-scene:has(.auth-open) .auth-home-heading > :nth-child(2) { font-size:clamp(46px,8.9vw,150px); }
+.auth-home .auth-scene:has(.auth-open) .auth-home-heading > :last-child { font-size:clamp(36px,5.4vw,88px); }
+.auth-home .auth-scene:has(.auth-open) .auth-home-heading > :first-child { font-size:clamp(17px,1.9vw,30px); }
+.auth-home .auth-panel { animation: account-form-in .5s cubic-bezier(.2,.75,.2,1) both; }
+@keyframes account-form-in { from { transform: translateY(24px); opacity:0; } to { transform:translateY(0); opacity:1; } }
+@media(prefers-reduced-motion:reduce) { .auth-home .auth-panel { animation:none; } }

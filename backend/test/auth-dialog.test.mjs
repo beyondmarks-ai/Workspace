@@ -15,15 +15,15 @@ function findNode(node, type) {
   return [node.props.children].flat().map(child => findNode(child, type)).find(Boolean);
 }
 
-for (const scenario of ['signup', 'pricing signup', 'failed signup', 'signin', 'pricing signin', 'failed signin', 'phone signin', 'pricing phone signin']) {
-  test(`${scenario} completes in the correct place`, async () => {
+for (const scenario of ['signup', 'pricing signup', 'signin', 'pricing signin', 'failed signin', 'phone signin', 'pricing phone signin']) {
+  test(`${scenario} ${scenario.includes('signup') ? 'starts verification before creating an account' : 'completes in the correct place'}`, async () => {
     const signup = scenario.includes('signup');
     const phone = scenario.includes('phone');
     const state = [{}, signup, phone ? 'phone' : 'email', false, '', ''];
     const PhoneVerification = () => null;
     const calls = [], messages = [];
     const user = { name: 'Test student' };
-    const fakeReact = { ...require('react'), useEffect() {}, useRef: value => ({ current: value }), useState: () => {
+    const fakeReact = { ...require('react'), useEffect() {}, useLayoutEffect() {}, useRef: value => ({ current: value }), useState: () => {
       const value = state.shift();
       return [value, update => messages.push(update)];
     } };
@@ -47,7 +47,8 @@ for (const scenario of ['signup', 'pricing signup', 'failed signup', 'signin', '
     const elements = Object.fromEntries(['name', 'email', 'whatsapp', 'referral', 'identifier', 'password', 'confirmPassword'].map(name => [name, { value: name.includes('assword') ? 'test-only-password' : 'test' }]));
     if (phone) findNode(view, PhoneVerification).props.onComplete(user);
     else await findNode(view, 'form').props.onSubmit({ preventDefault() {}, currentTarget: { elements } });
-    assert.deepEqual(calls, scenario.startsWith('failed') ? [] : scenario.startsWith('pricing') ? ['/dashboard?plan=all-access'] : ['/dashboard']);
+    if (signup) assert.ok(messages.some(value => value?.email === 'test' && value.contactNumber === '+91test'));
+    assert.deepEqual(calls, signup || scenario.startsWith('failed') ? [] : scenario.startsWith('pricing') ? ['/dashboard?plan=all-access'] : ['/dashboard']);
     if (scenario.startsWith('failed')) assert.ok(messages.includes('Authentication failed.'));
   });
 }
