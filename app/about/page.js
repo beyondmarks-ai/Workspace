@@ -3,8 +3,8 @@ import Gallery from './gallery';
 import styles from './about.module.css';
 
 export const metadata = {
-  title: 'About the Academy | Beyond Marks',
-  description: 'Explore Beyond Marks video classes, practical work in Atlas and Alter, academy credits, and the Workspace refund policy.',
+  title: 'About the Academy | Beyond Marks Online',
+  description: 'Explore Beyond Marks Online video classes, practical work in Atlas and Alter, academy credits, and the Workspace refund policy.',
 };
 
 const products = [
@@ -28,7 +28,7 @@ const products = [
   },
   {
     name: 'Alter', href: 'https://alter.beyondmarks.ai', link: 'Open Alter',
-    description: 'Take a problem from class to GPT or another available AI model. Explore a design choice, diagram an idea or create an image using your academy credits. Beyond Marks connects to OpenAI models and Microsoft Azure services.',
+    description: 'Take a problem from class to GPT or another available AI model. Explore a design choice, diagram an idea or create an image using your academy credits. Beyond Marks Online connects to OpenAI models and Microsoft Azure services.',
     slides: [
       ['alter', 'From conversation to diagram', 'An Alter conversation mapping an idea into a diagram'],
       ['alter-models', 'Choose your model', 'The model selector above the Alter message composer'],
@@ -41,12 +41,12 @@ export default function About() {
   return <main className={styles.page}>
     <div className={styles.mast}>
       <header className={styles.header}>
-        <Link className={styles.brand} href="/">Beyond Marks<span>.</span></Link>
+        <Link className={styles.brand} href="/">Beyond Marks Online</Link>
         <nav aria-label="About page"><a href="#refunds">Refund policy</a><Link href="/pricing">Pricing</Link></nav>
       </header>
       <section className={styles.hero}>
         <h1>About the <em>Academy</em></h1>
-        <p>Learn how real systems work. Follow a class, map the idea in Atlas, and build it for yourself in Alter.</p>
+        <p>Study, map and build real systems.</p>
         <a href="#workspace">Inside the academy <span aria-hidden="true">↓</span></a>
       </section>
     </div>
