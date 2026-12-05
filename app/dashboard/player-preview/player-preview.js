@@ -105,31 +105,30 @@ export default function PlayerPreview() {
     } else if (signature.has('sig')) setSource({ url: trialUrl + '?' + signature, title: 'Final trial', notes: trialNotes });
   }, []);
 
+  const changeVideo = source && <button className={styles.change} onClick={() => input.current.click()}>Change video</button>;
   return <section>
     <div className={styles.heading}>
       <div className={styles.lessonHeading}>
         <p>Classroom player preview</p>
-        <div className={styles.titleRow}>
-          <h1>{source?.title || 'Video player'}</h1>
-          {source?.notes && <a className={styles.download} href={source.notes} download>
-            <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M12 3v11m-4-4 4 4 4-4M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" />
-            </svg>
-            Download notes
-          </a>}
-        </div>
+        <h1>{source?.title || 'Video player'}</h1>
       </div>
       <input type="file" accept="video/*,.mp4" ref={input} hidden aria-label="Choose a video" onChange={event => {
         const file = event.target.files?.[0];
         if (file) setSource({ file, title: file.name.replace(/\.[^.]+$/, '') || file.name });
         event.target.value = '';
       }} />
-      {source && <button className={styles.change} onClick={() => input.current.click()}>Change video</button>}
+      {source?.notes ? <a className={styles.download} href={source.notes} download>
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M12 3v11m-4-4 4 4 4-4M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" />
+      </svg>
+      Download notes
+    </a> : changeVideo}
     </div>
     {source ? <IslandPlayer source={source} /> : <div className={styles.empty}>
       <button onClick={() => input.current.click()}>Choose video <span aria-hidden="true">→</span></button>
       <p>Play a video from your device.</p>
     </div>}
+    {source?.notes && <div className={styles.playerFooter}>{changeVideo}</div>}
     {!source?.type && <p><a className={styles.demo} href="?demo=audio">Try a video with multiple audio tracks</a></p>}
   </section>;
 }

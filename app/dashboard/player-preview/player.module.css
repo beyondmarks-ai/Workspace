@@ -4,7 +4,7 @@
 .mast { padding-bottom: 18px; border-bottom: 1px solid #cbbb9f; font: italic clamp(22px,2.2vw,32px)/1.2 Georgia,serif; }
 .mast a,.change { font: 600 14px/1.25 system-ui,sans-serif; color: #613a24; }
 .change { flex: none; border: 1px solid #bcab96; background: transparent; border-radius: 24px; padding: 11px 18px; cursor: pointer; }
-.heading { margin: clamp(20px,3vw,36px) 0 16px; flex-wrap: wrap; }
+.heading { margin: clamp(20px,3vw,36px) 0 16px; }
 .heading p { margin: 0 0 8px; color: #79492e; text-transform: uppercase; letter-spacing: .11em; font: 650 11px/1.6 system-ui,sans-serif; }
 .heading h1 { margin: 0; font: 400 clamp(23px,2vw,30px)/1.15 Georgia,serif; overflow-wrap: anywhere; }
 .screen,.empty { aspect-ratio: 16/9; width: 100%; overflow: hidden; border-radius: 14px; background: #161513; }
@@ -114,7 +114,7 @@
 }
 
 .lessonHeading { min-width: 0; }
-.titleRow { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 18px; }
-.download { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 1px solid #c9b8a6; border-radius: 24px; background: #fffdf8; color: #493222; font: 600 13px/1.2 system-ui,sans-serif; text-decoration: none; }
+.playerFooter { display: flex; justify-content: flex-end; margin-top: 12px; }
+.download { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 1px solid #c9b8a6; border-radius: 24px; background: #fffdf8; color: #493222; font: 600 13px/1.2 system-ui,sans-serif; text-decoration: none; }
 .download:hover { background: #f1e6d8; border-color: #937861; }
 .download:focus-visible { outline: 2px solid #834324; outline-offset: 3px; }
