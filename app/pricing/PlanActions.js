@@ -58,8 +58,13 @@ export default function PlanActions({ plan }) {
       await paymentRequest({ action:'confirm', ...result });
       accountChanged();
       router.push('/dashboard');
-    } catch {
-      setError('Payment confirmation is pending. Check again to see your balance.');
+    } catch (error) {
+      if (error.message === 'This payment was refunded.') {
+        setConfirmation(null);
+        setError(error.message);
+      } else {
+        setError('Payment confirmation is pending. Check again to see your balance.');
+      }
     } finally { setBusy(false); }
   }
 
