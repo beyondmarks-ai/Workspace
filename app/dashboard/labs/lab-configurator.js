@@ -28,9 +28,16 @@ function RentalCountdown({expires}) {
     };
   }, []);
   const seconds = Math.max(0, Math.ceil((expires - now) / 1000));
-  return <div className="labs-countdown" role="timer" aria-label="Rental time remaining">
-    <span>Time left</span>
-    <strong>{Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')}</strong>
+  const minutesLeft = Math.floor(seconds / 60);
+  const secondsLeft = seconds % 60;
+  return <div className="labs-countdown" role="timer" aria-label={`Time remaining: ${minutesLeft} minutes, ${secondsLeft} seconds`}>
+    {[['Minutes', minutesLeft], ['Seconds', secondsLeft]].map(([label, value]) => {
+      const digits = String(value).padStart(2, '0');
+      return <div className="labs-clock-unit" key={label} aria-hidden="true">
+        <strong className="labs-clock-face" key={digits} data-digits={digits}>{digits}</strong>
+        <span>{label}</span>
+      </div>;
+    })}
   </div>;
 }
 
@@ -97,10 +104,8 @@ export default function LabConfigurator() {
     <section className="labs-options" aria-label="Configure a rental">
       {error && <p role="alert">{error}</p>}
       {rental && <section className="labs-session" aria-label="Your rental">
-        <div className="labs-session-heading">
+        {Number.isFinite(rental.expires) && active && rental.state!=='ending' && <RentalCountdown expires={rental.expires}/>}
           <h2>{rental.plan} · {({queued:'Preparing your computer',ready:'Ready to connect',pausing:'Pausing',paused:'Paused',resuming:'Resuming',ending:'Releasing resources',closed:'Rental ended'})[rental.state]}</h2>
-          {Number.isFinite(rental.expires) && active && rental.state!=='ending' && <RentalCountdown expires={rental.expires}/>}
-        </div>
         <p>{regions[rental.region]?.name} · {rental.gb} GB SSD · {rental.rate} credits/min</p>
         {rental.expires && active && <p>Files available until {new Date(rental.expires).toLocaleTimeString()}.</p>}
         {rental.state==='ready' && <code>ssh student@{rental.ip}</code>}
