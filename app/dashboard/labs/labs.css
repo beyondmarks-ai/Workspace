@@ -140,6 +140,18 @@
 .labs-session { padding:20px; background:#201d1b; border:1px solid #655042; border-radius:14px; margin-bottom:24px; }
 .labs-session p,.labs-session code { display:block; margin:8px 0; }
 .labs-session button { margin:6px 8px 0 0; }
+.labs-confirm { width:min(460px,calc(100% - 24px)); max-height:90dvh; overflow:auto; padding:clamp(18px,4vw,28px); border:1px solid #716052; border-radius:16px; background:#211d1a; color:#fcf6f0; font:inherit; box-shadow:0 18px 60px #0008; }
+.labs-confirm::backdrop { background:#090706bf; }
+.labs-confirm h2 { font-size:clamp(22px,4vw,28px); line-height:1.2; }
+.labs-confirm p { margin:14px 0; color:#e1d6ce; font-size:15px; }
+.labs-confirm strong { color:#fff3e6; }
+.labs-confirm footer { display:flex; justify-content:flex-end; align-items:center; flex-wrap:wrap; gap:8px; margin-top:18px; }
+.labs-confirm footer button { margin:0; padding-inline:16px; }
+.labs-confirm form button { background:transparent; color:#f2e3d7; border:1px solid #756050; }
+.labs-confirm form button:hover { background:#403329; }
+.labs-confirm .confirm-pause { background:#efc49e; }
+.labs-confirm .confirm-end { background:#913d32; color:white; }
+.labs-confirm .confirm-end:hover { background:#a5483c; }
 .labs-session { display:flow-root; }
 .labs-countdown { float:right; display:flex; gap:clamp(5px,1vw,10px); margin:0 0 10px clamp(10px,2vw,26px); }
 .labs-clock-unit { display:grid; justify-items:center; gap:6px; perspective:360px; }

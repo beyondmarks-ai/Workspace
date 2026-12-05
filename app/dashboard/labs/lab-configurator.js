@@ -41,6 +41,35 @@ function RentalCountdown({expires}) {
   </div>;
 }
 
+function RentalAction({action, rental, busy, onConfirm}) {
+  const dialog = useRef(null);
+  const pause = action === 'pause';
+  const label = pause ? 'Pause computer' : 'End rental';
+  return <>
+    <button disabled={busy} aria-haspopup="dialog" onClick={() => dialog.current.showModal()}>{label}</button>
+    <dialog ref={dialog} className="labs-confirm" aria-labelledby={action+'-title'} aria-describedby={action+'-details'}>
+      <h2 id={action+'-title'}>{pause ? 'Pause this computer?' : 'End rental and delete files?'}</h2>
+      <div id={action+'-details'}>
+        {pause ? <>
+          <p>Save your work first. Pausing disconnects SSH and stops running programs. Unsaved changes can be lost.</p>
+          <p>Your saved files stay on the rental disk until <strong>{new Date(rental.expires).toLocaleTimeString()}</strong>. The countdown continues. Copy any files you want to keep before it expires.</p>
+          <p>Paused time costs <strong>0 credits</strong>. Time already used is billed at {rental.rate} credits per started minute. Your credits stay reserved until the rental ends.</p>
+        </> : <>
+          <p>This permanently deletes the computer and <strong>all files on its disk</strong>. Download anything you want to keep before continuing.</p>
+          <p>Billing stops when you end the rental. Once cleanup finishes, the wallet settles the time used and releases unused reserved credits.</p>
+        </>}
+      </div>
+      <footer>
+        <form method="dialog"><button>Cancel</button></form>
+        <button className={pause ? 'confirm-pause' : 'confirm-end'} disabled={busy} onClick={() => {
+          dialog.current.close();
+          onConfirm(action);
+        }}>{pause ? 'Confirm pause' : 'End and delete files'}</button>
+      </footer>
+    </dialog>
+  </>;
+}
+
 export default function LabConfigurator() {
   const account = useAccount();
   const [rental,setRental]=useState(null);
@@ -103,7 +132,7 @@ export default function LabConfigurator() {
     </header>
     <section className="labs-options" aria-label="Configure a rental">
       {error && <p role="alert">{error}</p>}
-      {rental && <section className="labs-session" aria-label="Your rental">
+      {rental && <section key={rental.id} className="labs-session" aria-label="Your rental">
         {Number.isFinite(rental.expires) && active && rental.state!=='ending' && <RentalCountdown expires={rental.expires}/>}
           <h2>{rental.plan} · {({queued:'Preparing your computer',ready:'Ready to connect',pausing:'Pausing',paused:'Paused',resuming:'Resuming',ending:'Releasing resources',closed:'Rental ended'})[rental.state]}</h2>
         <p>{regions[rental.region]?.name} · {rental.gb} GB SSD · {rental.rate} credits/min</p>
@@ -111,9 +140,9 @@ export default function LabConfigurator() {
         {rental.state==='ready' && <code>ssh student@{rental.ip}</code>}
         {rental.reason && <p>{rental.reason}</p>}
         {rental.state==='closed' && <p>{rental.charged} credits charged.</p>}
-        {active && <div>{rental.state==='ready' && <button disabled={busy} onClick={()=>act('pause')}>Pause computer</button>}
+        {active && <div>{rental.state==='ready' && <RentalAction action="pause" rental={rental} busy={busy} onConfirm={act}/>}
         {rental.state==='paused' && <button disabled={busy} onClick={()=>act('resume')}>Resume computer</button>}
-        {rental.state!=='ending' && <button disabled={busy} onClick={()=>{if(window.confirm('End this rental and permanently delete its files?'))act('end');}}>End rental</button>}</div>}
+        {rental.state!=='ending' && <RentalAction action="end" rental={rental} busy={busy} onConfirm={act}/>}</div>}
       </section>}
       <fieldset className="labs-plans"><legend>Choose a computer</legend>
         <div className="labs-grid">{plans.map(choice => <label className="labs-card" key={choice.name}>
