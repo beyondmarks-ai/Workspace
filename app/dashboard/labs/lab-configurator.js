@@ -114,22 +114,46 @@ export default function LabConfigurator() {
         <small>Billing starts when your computer is ready.</small></div></div>
     </section>
     <dialog ref={dialog} className="labs-review" aria-labelledby="labs-review-title">
-      <h2 id="labs-review-title">{plan.name} rental</h2>
-      <p>{plan.cpu} vCPUs · {plan.ram} GB RAM</p>
-      <dl><div><dt>Region</dt><dd>{regions[region].name}</dd></div><div><dt>Storage</dt><dd>{disk.gb} GB SSD</dd></div>
-      <div><dt>Rental time</dt><dd>{minutes} minutes</dd></div><div><dt>Computer</dt><dd>{plan.rate} credits/min</dd></div>
-      <div><dt>SSD upgrade</dt><dd>{diskPrice(disk.rate)}</dd></div>
-      <div><dt>Combined rate</dt><dd>{rate} credits/min</dd></div>
-      <div><dt>Maximum charge</dt><dd>{format(total)} credits</dd></div>
-      {account && <div><dt>Your balance</dt><dd>{format(balance)} credits</dd></div>}</dl>
-      <p>Ubuntu Linux · Connect with SSH. We reserve {format(total)} credits now and charge by the started minute while ready. Pause keeps your files until the original end time. Ending or expiry deletes them.</p>
-      {account ? <form className="labs-launch" onSubmit={e=>{e.preventDefault();act('start');}}>
-        <label>RSA SSH public key<textarea required maxLength={1800} placeholder="ssh-rsa AAAA…" value={key} onChange={e=>setKey(e.target.value)}/></label>
-        <small>Create a key with <code>ssh-keygen -t rsa -b 3072</code> and paste the contents of the .pub file.</small>
-        <button disabled={!loaded || busy || active || balance<total}>{active?'Rental already active':balance<total?'Insufficient credits':busy?'Starting…':'Start rental'}</button>
-      </form> : <Link href="/?signin=1">Sign in to rent</Link>}
-      {error && <p role="alert">{error}</p>}
-      <form method="dialog"><button autoFocus>Back to plans</button></form>
+      <div className="labs-review-body">
+        <header className="labs-review-heading">
+          <div><h2 id="labs-review-title">{plan.name} rental</h2><p>Ubuntu Linux ? {regions[region].name}</p></div>
+          <img src={`/labs/computer-${plan.name.toLowerCase()}.webp`} alt="" width="112" height="64" />
+        </header>
+        <div className="labs-review-specs"><span>{plan.cpu} vCPUs</span><span>{plan.ram} GB RAM</span><span>{disk.gb} GB SSD</span></div>
+        <section className="labs-reserve" aria-label="Rental pricing">
+          <div className="labs-reserve-top"><div><span>Maximum reservation</span><strong>{format(total)} <small>credits</small></strong></div>
+            <span className="labs-duration">{minutes} min</span></div>
+          <p>{rate} credits per started minute while ready. Unused credits return to your wallet.</p>
+          <details><summary>Price breakdown</summary><dl>
+            <div><dt>Computer</dt><dd>{plan.rate} credits/min</dd></div>
+            <div><dt>SSD upgrade</dt><dd>{diskPrice(disk.rate)}</dd></div>
+            {account && <div><dt>Current balance</dt><dd>{format(balance)} credits</dd></div>}
+          </dl></details>
+        </section>
+        {account && <form id="labs-launch" className="labs-launch" onSubmit={e=>{e.preventDefault();act('start');}}>
+          <label htmlFor="labs-key">SSH public key</label>
+          <p id="labs-key-help">Your computer uses a pair of keys to sign in to Ubuntu. Paste the public half here and keep the private half on your device.</p>
+          <textarea id="labs-key" aria-describedby="labs-key-help" required maxLength={1800} rows={2} spellCheck={false} autoCapitalize="none" placeholder="ssh-rsa AAAA?" value={key} onChange={e=>{
+            const value=e.target.value;
+            e.target.setCustomValidity(value.trim() && !/^ssh-rsa\s/.test(value.trim())?'Paste the public key beginning with ssh-rsa from your .pub file.':'');
+            setKey(value);
+          }}/>
+          <details className="labs-key-guide"><summary>How do I get my public key?</summary>
+            <p>Open PowerShell on Windows or Terminal on Mac or Linux. If you already have an RSA key, skip to the second step.</p>
+            <ol><li>Generate a key pair. Accept the default location if it is available and follow the passphrase prompt. Keep any existing key when prompted to overwrite it.
+              <code>ssh-keygen -t rsa -b 3072</code></li>
+              <li>Display the public key and copy the whole line beginning with <b>ssh-rsa</b>.
+                <span>Windows PowerShell</span><code>Get-Content ~/.ssh/id_rsa.pub</code>
+                <span>Mac or Linux</span><code>cat ~/.ssh/id_rsa.pub</code></li></ol>
+          </details>
+        </form>}
+        <p className="labs-retention">Pausing keeps your files until the original end time. Ending the rental or reaching that time deletes them.</p>
+        {error && <p role="alert">{error}</p>}
+      </div>
+      <footer className="labs-review-footer">
+        <form method="dialog"><button className="labs-edit" autoFocus>Back to plans</button></form>
+        {account ? <button className="labs-start" form="labs-launch" disabled={!loaded || busy || active || balance<total}>{active?'Rental already active':balance<total?'Insufficient credits':busy?'Starting?':'Start rental'}</button> : <Link className="labs-start" href="/?signin=1">Sign in to rent</Link>}
+      </footer>
     </dialog>
   </main>;
 }

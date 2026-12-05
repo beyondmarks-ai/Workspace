@@ -59,16 +59,10 @@
 .labs-action { text-align: center; }
 .labs-shell button { cursor:pointer; background:#faf4ed; color:#191715; min-height:48px; padding:12px 24px; border:0; border-radius:9px; font:650 15px/1.4 'Manrope',Arial,sans-serif; }
 .labs-shell button:hover { background:#f2dac5; }
-.labs-action button,.labs-review button { width:100%; }
+.labs-action button { width:100%; }
 .labs-action small { display:block; color:#bcb4ad; margin-top:7px; font-size:12px; }
 .labs-card:has(:focus-visible),.labs-shell button:focus-visible,.labs-wallet a:focus-visible { outline:3px solid var(--copper); outline-offset:3px; }
 .labs-time label:has(:focus-visible) { outline:2px solid currentColor; outline-offset:-4px; }
-.labs-review { color:#f6f5f2; background:#1b1917; border:1px solid #756556; border-radius:14px; width:min(430px,calc(100% - 32px)); padding:26px; font:inherit; }
-.labs-review::backdrop { background:#000b; }
-.labs-review h2 { font-size:28px; }
-.labs-review p { margin:10px 0 18px; color:#d5c8bd; }
-.labs-review dl>div { display:flex; justify-content:space-between; gap:12px; padding:9px 0; border-bottom:1px solid #4a443e; }
-.labs-review dd { margin:0; }
 @media (max-width:700px) {
   .beyondmarks-navigation ~ .beyondmarks-page .labs-shell { padding:0 0 calc(155px + env(safe-area-inset-bottom)); }
   .labs-hero { min-height:142px; padding:25px 20px 12px; }
@@ -146,7 +140,42 @@
 .labs-session { padding:20px; background:#201d1b; border:1px solid #655042; border-radius:14px; margin-bottom:24px; }
 .labs-session p,.labs-session code { display:block; margin:8px 0; }
 .labs-session button { margin:6px 8px 0 0; }
-.labs-launch { display:grid; gap:8px; margin:14px 0; }
-.labs-launch textarea { display:block; width:100%; padding:8px; margin-top:4px; font:inherit; }
-.labs-review { max-height:88svh; overflow:auto; }
 .labs-shell button:disabled { opacity:.55; cursor:default; }
+
+.labs-review {
+  width:min(520px,calc(100% - 24px)); max-height:calc(100dvh - 32px); padding:0;
+  color:#f8f3ef; color-scheme:dark; background:#1a1918; border:1px solid #65564b;
+  border-radius:20px; font:inherit; box-shadow:0 24px 100px #0008;
+}
+.labs-review[open] { display:flex; flex-direction:column; }
+.labs-review::backdrop { background:#090706bf; }
+.labs-review-body { padding:clamp(18px,4vw,30px); overflow:auto; overscroll-behavior:contain; }
+.labs-review-heading,.labs-reserve-top,.labs-review-footer { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+.labs-review-heading h2 { font-size:clamp(26px,4vw,36px); line-height:1.12; letter-spacing:-.05em; }
+.labs-review-heading p,.labs-review .labs-launch p,.labs-review .labs-reserve p { margin:6px 0 0; font-size:14px; line-height:1.5; color:#cfc4ba; }
+.labs-review-heading img { width:clamp(72px,20%,100px); height:auto; mix-blend-mode:screen; }
+.labs-review-specs { display:flex; gap:8px 14px; flex-wrap:wrap; margin:14px 0 18px; color:#d0c7bf; font-size:13px; }
+.labs-review-specs span+span { border-left:1px solid #665a50; padding-left:14px; }
+.labs-reserve { padding:16px 18px 4px; border:1px solid #625040; border-radius:14px; background:linear-gradient(115deg,#392e25,#24201d); }
+.labs-reserve-top span,.labs-reserve-top small { font-size:13px; font-weight:500; }
+.labs-reserve-top strong { display:block; font-size:clamp(32px,5vw,42px); letter-spacing:-.045em; line-height:1.15; font-variant-numeric:tabular-nums; }
+.labs-reserve-top strong small { letter-spacing:0; color:#e2c7b2; }
+.labs-duration { border:1px solid #73604f; border-radius:100px; padding:5px 12px; white-space:nowrap; }
+.labs-review summary { cursor:pointer; color:#f2ccac; padding:11px 0; font-size:14px; width:fit-content; }
+.labs-review details summary:focus-visible,.labs-review textarea:focus-visible { outline:2px solid var(--copper); outline-offset:2px; }
+.labs-reserve dl { font-size:14px; margin:0 0 12px; }
+.labs-reserve dl div { display:flex; justify-content:space-between; gap:12px; margin:5px 0; }
+.labs-reserve dd { margin:0; }
+.labs-launch { margin:20px 0 0; }
+.labs-launch label { font-size:18px; font-weight:600; }
+.labs-launch textarea { display:block; width:100%; resize:vertical; min-height:58px; max-height:140px; margin-top:10px; padding:11px 14px; background:#121212; color:#fbf4ef; border:1px solid #706258; border-radius:9px; font:14px/1.5 monospace; }
+.labs-key-guide ol { margin:8px 0 16px; padding-left:20px; color:#d2c8c0; font-size:14px; }
+.labs-key-guide li+li { margin-top:10px; }
+.labs-key-guide li span,.labs-key-guide code { display:block; margin-top:6px; }
+.labs-key-guide code { padding:7px 10px; border-radius:5px; background:#100f0f; color:#f4dfcd; overflow-wrap:anywhere; }
+.labs-review .labs-retention { margin-top:12px; font-size:13px; color:#c5b9ae; }
+.labs-review-footer { flex:none; padding:12px clamp(16px,4vw,30px); border-top:1px solid #423b35; background:#211e1b; }
+.labs-review-footer .labs-edit { color:#e0d6ce; background:transparent; padding-inline:8px; }
+.labs-review-footer .labs-start { border-radius:10px; background:#edc7a5; color:#261b12; padding:12px 22px; text-align:center; font-weight:650; text-decoration:none; }
+.labs-review-footer .labs-start:hover { background:#ffdbbb; }
+.labs-review-footer .labs-edit:hover { background:#302a25; }
