@@ -19,6 +19,7 @@ const plans = [
       "Multilingual notes mixed with English",
       "Full video lesson library",
       "1 month of class access",
+      "0 AI/API credits",
     ],
   },
   {
@@ -37,8 +38,8 @@ const plans = [
         demo: "Hear the answer in your instructor’s voice while the same explanation appears in chat.",
       },
       {
-        label: "1,000 AI/API credits every day",
-        demo: "Starts when payment is confirmed. Unused credits carry forward until your three-month plan expires. Includes GPT-5.3-Codex.",
+        label: "15,000 AI/API credits per 30 days",
+        demo: "500 credits are added daily, starting at payment confirmation. Includes GPT-5.3-Codex.",
       },
       "Unused credits carry forward until plan expiry",
     ],
@@ -53,8 +54,8 @@ const plans = [
       "All Interactive learning features",
       "6 months of classes and notes",
       {
-        label: "7,000 AI/API credits every week",
-        demo: "Starts when payment is confirmed. Unused credits carry forward until your six-month plan expires.",
+        label: "45,000 AI/API credits per 30 days",
+        demo: "1,500 credits are added daily, starting at payment confirmation.",
       },
       "Unused credits carry forward until plan expiry",
       {

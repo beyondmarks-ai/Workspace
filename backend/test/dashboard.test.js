@@ -95,7 +95,7 @@ test('pricing previews keep plan-specific course features and reject unknown pla
   assert.equal(getPreviewPlan('classes').interactive, false);
   assert.equal(getPreviewPlan('classes').credits, null);
   assert.equal(getPreviewPlan('interactive').duration, '3 months');
-  assert.equal(getPreviewPlan('all-access').credits, '7,000 credits / week');
+  assert.equal(getPreviewPlan('all-access').credits, '1,500 credits / day');
   assert.equal(getPreviewPlan('__proto__').name, 'Interactive');
   assert.equal(getPreviewPlan(undefined).name, 'Interactive');
   assert.equal(new Set(lessons.map(lesson => lesson.id)).size, lessons.length);
