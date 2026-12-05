@@ -23,8 +23,8 @@ for (const scenario of ['signup', 'pricing signup', 'signin', 'pricing signin', 
     const PhoneVerification = () => null;
     const calls = [], messages = [];
     const user = { name: 'Test student' };
-    const fakeReact = { ...require('react'), useEffect() {}, useLayoutEffect() {}, useRef: value => ({ current: value }), useState: () => {
-      const value = state.shift();
+    const fakeReact = { ...require('react'), useEffect() {}, useLayoutEffect() {}, useRef: value => ({ current: value }), useState: initial => {
+      const value = state.length ? state.shift() : initial;
       return [value, update => messages.push(update)];
     } };
     const module = { exports: {} };
