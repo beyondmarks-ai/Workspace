@@ -116,7 +116,7 @@ export default function LabConfigurator() {
     <dialog ref={dialog} className="labs-review" aria-labelledby="labs-review-title">
       <div className="labs-review-body">
         <header className="labs-review-heading">
-          <div><h2 id="labs-review-title">{plan.name} rental</h2><p>Ubuntu Linux ? {regions[region].name}</p></div>
+          <div><h2 id="labs-review-title">{plan.name} rental</h2><p>Ubuntu Linux · {regions[region].name}</p></div>
           <img src={`/labs/computer-${plan.name.toLowerCase()}.webp`} alt="" width="112" height="64" />
         </header>
         <div className="labs-review-specs"><span>{plan.cpu} vCPUs</span><span>{plan.ram} GB RAM</span><span>{disk.gb} GB SSD</span></div>
@@ -133,7 +133,7 @@ export default function LabConfigurator() {
         {account && <form id="labs-launch" className="labs-launch" onSubmit={e=>{e.preventDefault();act('start');}}>
           <label htmlFor="labs-key">SSH public key</label>
           <p id="labs-key-help">Your computer uses a pair of keys to sign in to Ubuntu. Paste the public half here and keep the private half on your device.</p>
-          <textarea id="labs-key" aria-describedby="labs-key-help" required maxLength={1800} rows={2} spellCheck={false} autoCapitalize="none" placeholder="ssh-rsa AAAA?" value={key} onChange={e=>{
+          <textarea id="labs-key" aria-describedby="labs-key-help" required maxLength={1800} rows={2} spellCheck={false} autoCapitalize="none" placeholder="ssh-rsa AAAA…" value={key} onChange={e=>{
             const value=e.target.value;
             e.target.setCustomValidity(value.trim() && !/^ssh-rsa\s/.test(value.trim())?'Paste the public key beginning with ssh-rsa from your .pub file.':'');
             setKey(value);
@@ -152,7 +152,7 @@ export default function LabConfigurator() {
       </div>
       <footer className="labs-review-footer">
         <form method="dialog"><button className="labs-edit" autoFocus>Back to plans</button></form>
-        {account ? <button className="labs-start" form="labs-launch" disabled={!loaded || busy || active || balance<total}>{active?'Rental already active':balance<total?'Insufficient credits':busy?'Starting?':'Start rental'}</button> : <Link className="labs-start" href="/?signin=1">Sign in to rent</Link>}
+        {account ? <button className="labs-start" form="labs-launch" disabled={!loaded || busy || active || balance<total}>{active?'Rental already active':balance<total?'Insufficient credits':busy?'Starting…':'Start rental'}</button> : <Link className="labs-start" href="/?signin=1">Sign in to rent</Link>}
       </footer>
     </dialog>
   </main>;
