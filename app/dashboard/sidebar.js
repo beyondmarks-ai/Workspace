@@ -73,7 +73,7 @@ export default function DashboardSidebar({ hasCourse, needsEmail, profile, works
           : <Link href={`${workspaceOrigin}/dashboard`} className="rail-item" data-label="Home" aria-label="Home" aria-current={active === 'courses' ? 'page' : undefined}><Icon name="home"/></Link>}
         <a href="https://dashboard.beyondmarks.ai/dashboard" className="rail-item" style={{ '--item-order': 1 }} data-label="Shop" aria-label="Shop" aria-current={active === 'shop' ? 'page' : undefined}><Icon name="shop"/></a>
         {['Atlas', 'Alter'].map((label, index) => <a key={label} href={`https://${label.toLowerCase()}.beyondmarks.ai/`} className="rail-item" style={{ '--item-order': index + 2 }} data-label={label} aria-label={label}><Icon name={label.toLowerCase()}/></a>)}
-        <Link href={`${workspaceOrigin}/dashboard/labs`} className="rail-item" style={{ '--item-order': 4 }} data-label="Labs" aria-label="Labs" aria-current={active === 'labs' ? 'page' : undefined}>
+        <Link href={`${workspaceOrigin}/labs/enter`} className="rail-item" style={{ '--item-order': 4 }} data-label="Labs" aria-label="Labs" aria-current={active === 'labs' ? 'page' : undefined}>
           <img src={`${workspaceOrigin}/labs/icon.webp`} width="22" height="22" alt="" style={{ objectFit: 'contain' }}/>
         </Link>
       </nav>
