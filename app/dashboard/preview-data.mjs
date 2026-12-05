@@ -1,7 +1,7 @@
 export const plans = {
   classes: { name: 'Classes', duration: '1 month', credits: null, interactive: false },
-  interactive: { name: 'Interactive', duration: '3 months', credits: '100 credits / day', interactive: true },
-  'all-access': { name: 'All Access', duration: '6 months', credits: '2,000 credits / week', interactive: true },
+  interactive: { name: 'Interactive', duration: '3 months', credits: '1,000 credits / day', interactive: true },
+  'all-access': { name: 'All Access', duration: '6 months', credits: '7,000 credits / week', interactive: true },
 };
 
 export function getPreviewPlan(value) {

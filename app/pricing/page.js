@@ -37,9 +37,10 @@ const plans = [
         demo: "Hear the answer in your instructor’s voice while the same explanation appears in chat.",
       },
       {
-        label: "Up to 100 AI/API credits every day",
-        demo: "Starts when payment is confirmed. Unused plan credits reset every 24 hours during your three months of access.",
+        label: "1,000 AI/API credits every day",
+        demo: "Starts when payment is confirmed. Unused credits carry forward until your three-month plan expires. Includes GPT-5.3-Codex.",
       },
+      "Unused credits carry forward until plan expiry",
     ],
     featured: true,
   },
@@ -49,12 +50,13 @@ const plans = [
     period: "6 months",
     description: "The complete learning and AI toolkit for six months.",
     features: [
-      "Everything in Interactive",
+      "All Interactive learning features",
       "6 months of classes and notes",
       {
-        label: "2,000 AI/API credits every week",
-        demo: "Starts when payment is confirmed. Unused plan credits reset every seven days during your six months of access.",
+        label: "7,000 AI/API credits every week",
+        demo: "Starts when payment is confirmed. Unused credits carry forward until your six-month plan expires.",
       },
+      "Unused credits carry forward until plan expiry",
       {
         label: "Current and newly updated AI models",
         demo: "Includes supported ChatGPT models, Sarvam voice, Veo video and more.",
