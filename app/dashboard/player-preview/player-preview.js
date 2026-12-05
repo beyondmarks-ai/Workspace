@@ -41,7 +41,7 @@ function IslandPlayer({ source }) {
         sources: [{ src: localUrl || source.url, type: source.type || source.file?.type || 'video/mp4' }],
         playbackRates: [0.5, 0.75, 1, 1.25, 1.5, 2],
         userActions: { hotkeys: true },
-        bigPlayButton: false,
+        bigPlayButton: false, inactivityTimeout: 0,
         controlBar: {
           children: ['playToggle', 'currentTimeDisplay', 'timeDivider', 'durationDisplay',
             'progressControl', 'volumePanel', 'classroomAudioButton', 'subsCapsButton', 'playbackRateMenuButton', 'fullscreenToggle'],

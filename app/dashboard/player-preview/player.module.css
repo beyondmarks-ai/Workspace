@@ -34,6 +34,7 @@
   transition: transform 240ms ease-out;
   isolation: isolate;
 }
+.screen :global(.video-js.vjs-user-inactive.vjs-playing .vjs-control-bar) { opacity: 1; }
 .screen :global(.vjs-control-bar)::before {
   content: '';
   position: absolute;
