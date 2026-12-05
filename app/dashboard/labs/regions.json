@@ -5,7 +5,8 @@
       "Standard",
       "Basic",
       "Performance"
-    ]
+    ],
+    "area": "Asia Pacific"
   },
   "austriaeast": {
     "name": "Austria East",
@@ -13,7 +14,8 @@
       "Standard",
       "Basic",
       "Performance"
-    ]
+    ],
+    "area": "Europe"
   },
   "belgiumcentral": {
     "name": "Belgium Central",
@@ -21,7 +23,8 @@
       "Standard",
       "Basic",
       "Performance"
-    ]
+    ],
+    "area": "Europe"
   },
   "centralindia": {
     "name": "Central India",
@@ -29,13 +32,15 @@
       "Standard",
       "Basic",
       "Performance"
-    ]
+    ],
+    "area": "Asia Pacific"
   },
   "centralus": {
     "name": "Central US",
     "plans": [
       "Performance"
-    ]
+    ],
+    "area": "North America"
   },
   "chilecentral": {
     "name": "Chile Central",
@@ -43,7 +48,8 @@
       "Standard",
       "Basic",
       "Performance"
-    ]
+    ],
+    "area": "South America"
   },
   "denmarkeast": {
     "name": "Denmark East",
@@ -51,7 +57,8 @@
       "Standard",
       "Basic",
       "Performance"
-    ]
+    ],
+    "area": "Europe"
   },
   "eastasia": {
     "name": "East Asia",
@@ -59,13 +66,15 @@
       "Standard",
       "Basic",
       "Performance"
-    ]
+    ],
+    "area": "Asia Pacific"
   },
   "eastus2": {
     "name": "East US 2",
     "plans": [
       "Performance"
-    ]
+    ],
+    "area": "North America"
   },
   "indiasouthcentral": {
     "name": "India South Central",
@@ -73,7 +82,8 @@
       "Standard",
       "Basic",
       "Performance"
-    ]
+    ],
+    "area": "Asia Pacific"
   },
   "indonesiacentral": {
     "name": "Indonesia Central",
@@ -81,7 +91,8 @@
       "Standard",
       "Basic",
       "Performance"
-    ]
+    ],
+    "area": "Asia Pacific"
   },
   "israelcentral": {
     "name": "Israel Central",
@@ -89,7 +100,8 @@
       "Standard",
       "Basic",
       "Performance"
-    ]
+    ],
+    "area": "Middle East"
   },
   "japaneast": {
     "name": "Japan East",
@@ -97,7 +109,8 @@
       "Standard",
       "Basic",
       "Performance"
-    ]
+    ],
+    "area": "Asia Pacific"
   },
   "japanwest": {
     "name": "Japan West",
@@ -105,7 +118,8 @@
       "Standard",
       "Basic",
       "Performance"
-    ]
+    ],
+    "area": "Asia Pacific"
   },
   "koreacentral": {
     "name": "Korea Central",
@@ -113,7 +127,8 @@
       "Standard",
       "Basic",
       "Performance"
-    ]
+    ],
+    "area": "Asia Pacific"
   },
   "malaysiawest": {
     "name": "Malaysia West",
@@ -121,7 +136,8 @@
       "Standard",
       "Basic",
       "Performance"
-    ]
+    ],
+    "area": "Asia Pacific"
   },
   "mexicocentral": {
     "name": "Mexico Central",
@@ -129,7 +145,8 @@
       "Standard",
       "Basic",
       "Performance"
-    ]
+    ],
+    "area": "North America"
   },
   "newzealandnorth": {
     "name": "New Zealand North",
@@ -137,14 +154,16 @@
       "Standard",
       "Basic",
       "Performance"
-    ]
+    ],
+    "area": "Asia Pacific"
   },
   "northcentralus": {
     "name": "North Central US",
     "plans": [
       "Basic",
       "Performance"
-    ]
+    ],
+    "area": "North America"
   },
   "polandcentral": {
     "name": "Poland Central",
@@ -152,7 +171,8 @@
       "Standard",
       "Basic",
       "Performance"
-    ]
+    ],
+    "area": "Europe"
   },
   "southafricanorth": {
     "name": "South Africa North",
@@ -160,7 +180,8 @@
       "Standard",
       "Basic",
       "Performance"
-    ]
+    ],
+    "area": "Africa"
   },
   "southeastasia": {
     "name": "Southeast Asia",
@@ -168,7 +189,8 @@
       "Standard",
       "Basic",
       "Performance"
-    ]
+    ],
+    "area": "Asia Pacific"
   },
   "southeastasia3": {
     "name": "Southeast Asia 3",
@@ -176,7 +198,8 @@
       "Standard",
       "Basic",
       "Performance"
-    ]
+    ],
+    "area": "Asia Pacific"
   },
   "spaincentral": {
     "name": "Spain Central",
@@ -184,7 +207,8 @@
       "Standard",
       "Basic",
       "Performance"
-    ]
+    ],
+    "area": "Europe"
   },
   "swedencentral": {
     "name": "Sweden Central",
@@ -192,7 +216,8 @@
       "Standard",
       "Basic",
       "Performance"
-    ]
+    ],
+    "area": "Europe"
   },
   "taiwannorth": {
     "name": "Taiwan North",
@@ -200,7 +225,8 @@
       "Standard",
       "Basic",
       "Performance"
-    ]
+    ],
+    "area": "Asia Pacific"
   },
   "uaenorth": {
     "name": "UAE North",
@@ -208,19 +234,22 @@
       "Standard",
       "Basic",
       "Performance"
-    ]
+    ],
+    "area": "Middle East"
   },
   "westeurope": {
     "name": "West Europe",
     "plans": [
       "Standard",
       "Performance"
-    ]
+    ],
+    "area": "Europe"
   },
   "westus": {
     "name": "West US",
     "plans": [
       "Performance"
-    ]
+    ],
+    "area": "North America"
   }
 }

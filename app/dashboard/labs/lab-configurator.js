@@ -11,20 +11,27 @@ const plans = [
   { name: 'Standard', cpu: 2, ram: 8, rate: 14 },
   { name: 'Performance', cpu: 4, ram: 16, rate: 30 }
 ];
+const disks = [
+  { gb: 64, rate: 0 },
+  { gb: 128, rate: 1 },
+  { gb: 256, rate: 3 }
+];
+const diskPrice = rate => rate ? `+${rate} credit${rate === 1 ? '' : 's'}/min` : 'Included';
 const format = number => number.toLocaleString('en-IN');
 
 export default function LabConfigurator() {
   const account = useAccount();
   const [plan, setPlan] = useState(plans[0]);
   const [minutes, setMinutes] = useState(30);
-  const [storage, setStorage] = useState(64);
+  const [disk, setDisk] = useState(disks[0]);
   const [region, setRegion] = useState('centralindia');
   function choosePlan(choice) {
     setPlan(choice);
     if (!regions[region].plans.includes(choice.name)) setRegion('centralindia');
   }
   const dialog = useRef(null);
-  const total = plan.rate * minutes;
+  const rate = plan.rate + disk.rate;
+  const total = rate * minutes;
   const balance = account && Number(account.credits ?? 0);
 
   return <main className="labs-shell">
@@ -47,12 +54,12 @@ export default function LabConfigurator() {
         </label>)}</div>
       </fieldset>
       <fieldset className="labs-plans labs-storage"><legend>Choose storage</legend>
-        <div className="labs-grid">{[64, 128, 256].map(size => <label className="labs-card labs-disk" key={size}>
-          <input type="radio" name="storage" checked={storage === size} onChange={() => setStorage(size)} />
+        <div className="labs-grid">{disks.map(choice => <label className="labs-card labs-disk" key={choice.gb}>
+          <input type="radio" name="storage" checked={disk === choice} onChange={() => setDisk(choice)} />
           <span className="labs-drive" aria-hidden="true"><i/><i/><i/></span>
-          <span className="labs-plan-name">{size} GB</span><span className="labs-spec">Standard SSD</span>
+          <span className="labs-plan-name">{choice.gb} GB</span><span className="labs-spec">Standard SSD</span>
+          <span className="labs-disk-price">{diskPrice(choice.rate)}</span>
         </label>)}</div>
-        <small>64 GB included. Upgrade pricing for larger disks is pending.</small>
       </fieldset>
       <RegionPicker plan={plan.name} region={region} onChange={setRegion}/>
       <div className="labs-checkout"><fieldset className="labs-time"><legend>Rental time</legend>
@@ -64,11 +71,12 @@ export default function LabConfigurator() {
     <dialog ref={dialog} className="labs-review" aria-labelledby="labs-review-title">
       <h2 id="labs-review-title">{plan.name} rental</h2>
       <p>{plan.cpu} vCPUs · {plan.ram} GB RAM</p>
-      <dl><div><dt>Region</dt><dd>{regions[region].name}</dd></div><div><dt>Storage</dt><dd>{storage} GB SSD</dd></div>
-      <div><dt>Rental time</dt><dd>{minutes} minutes</dd></div><div><dt>Price per minute</dt><dd>{plan.rate} credits</dd></div>
-      <div><dt>{storage === 64 ? 'Maximum charge' : 'Compute estimate'}</dt><dd>{format(total)} credits</dd></div>
+      <dl><div><dt>Region</dt><dd>{regions[region].name}</dd></div><div><dt>Storage</dt><dd>{disk.gb} GB SSD</dd></div>
+      <div><dt>Rental time</dt><dd>{minutes} minutes</dd></div><div><dt>Computer</dt><dd>{plan.rate} credits/min</dd></div>
+      <div><dt>SSD upgrade</dt><dd>{diskPrice(disk.rate)}</dd></div>
+      <div><dt>Combined rate</dt><dd>{rate} credits/min</dd></div>
+      <div><dt>Maximum charge</dt><dd>{format(total)} credits</dd></div>
       {account && <div><dt>Your balance</dt><dd>{format(balance)} credits</dd></div>}</dl>
-      {storage > 64 && <p>Storage upgrade pricing is pending and excluded from this estimate.</p>}
       <p>Cloud rentals are not open yet. Reviewing this estimate uses no credits.</p>
       <form method="dialog"><button autoFocus>Back to plans</button></form>
     </dialog>
