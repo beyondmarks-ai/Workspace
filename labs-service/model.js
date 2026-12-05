@@ -1,4 +1,4 @@
-const {randomUUID} = require('node:crypto');
+const {randomUUID,createHash} = require('node:crypto');
 const plans = require('./prices.json');
 const regions = require('./regions.json');
 const disks = {64:0,128:1,256:3};
@@ -15,9 +15,17 @@ function validate(input) {
   if (!/^[a-f0-9-]{36}$/.test(requestId)) fail('Invalid rental request.');
   return {plan,region,gb,minutes,key:'ssh-rsa '+match[1],requestId,previous:input.previous||null,rate:plans[plan].rate+disks[gb]};
 }
+function bookingSignature({plan,region,gb,minutes,key,previous}) {
+  return createHash('sha256').update(JSON.stringify([plan,region,gb,minutes,key,previous||null])).digest('hex');
+}
 function reserve(user,config,rentalId,wallet,now) {
   const last=user.labRental;
-  if(last?.requestId===config.requestId) return;
+  const signature=bookingSignature(config);
+  if(last?.requestId===config.requestId) {
+    const original=last.signature || (last.key && bookingSignature(last));
+    if(original!==signature) fail('This request belongs to a different booking. Review your rental and try again.',409);
+    return;
+  }
   if((last?.id||null)!==(config.previous||null)) fail('Your rental changed. Refresh and try again.',409);
   if(last && last.state!=='closed') fail('Finish your current rental first.',409);
   if(!wallet.canSpendCredits(user)) fail('Your account needs paid usage access.',403);
@@ -27,7 +35,7 @@ function reserve(user,config,rentalId,wallet,now) {
   const sources=wallet.allowanceDebits(user,held);
   for(const s of sources) user.workspacePurchases[s.id].remaining-=s.amount;
   user.credits-=held;
-  user.labRental={...config,id:rentalId,state:'queued',created:now,held,sources,elapsed:0};
+  user.labRental={...config,signature,id:rentalId,state:'queued',created:now,held,sources,elapsed:0};
 }
 function halt(r,now) {
   if(r.runningSince) {r.elapsed+=Math.max(0,Math.min(now,r.expires)-r.runningSince); delete r.runningSince;}
@@ -47,13 +55,14 @@ function settle(user,wallet,now) {
   let spent=r.charged;
   const unused=r.sources.map(s=>{const used=Math.min(spent,s.amount);spent-=used;return {...s,amount:s.amount-used};});
   wallet.refundCharge(user,r.held-r.charged,unused);
+  r.signature??=bookingSignature(r);
   r.state='closed';delete r.key;delete r.sources;
   (user.creditLedgerOutbox??=[]).push({id:r.id,createdAt:new Date(now).toISOString(),studentId:user.id,service:'labs',action:'computer-rental',model:r.plan,region:r.region,status:'completed',creditsUsed:r.charged,balance:user.credits});
 }
 function present(user) {
   const r=user.labRental;
   if(!r) return {credits:user.credits,rental:null};
-  const {key,sources,submitted,...view}=r;
+  const {key,signature,sources,submitted,...view}=r;
   return {credits:user.credits,rental:view};
 }
 module.exports={fail,validate,reserve,command,settle,halt,present,randomUUID};

@@ -33,7 +33,7 @@ module.exports=async(context,req)=>{
         const marker=markers.getBlockBlobClient(id+'/'+rentalId);
         // Write the recovery marker first so a crash after reserving credits cannot strand a wallet.
         const markerData=Buffer.from('1');
-        try {await marker.uploadData(markerData,{conditions:{ifNoneMatch:'*'}});}catch(e){if(![409,412].includes(e.statusCode)) throw e;}
+        await marker.uploadData(markerData);
         user=await edit(id,(u,w)=>reserve(u,config,rentalId,w,Date.now()));
       } else user=await edit(id,u=>command(u.labRental,data.action,data.id,Date.now()));
     }

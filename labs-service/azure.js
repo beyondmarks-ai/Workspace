@@ -26,6 +26,7 @@ function template(r){
   ]}}};
 }
 async function cleanup(n){
+  if(!/^lab-[a-f0-9]{32}$/.test(n))throw Error('Invalid rental resource name');
   const deployment=await arm('GET',types.deploy,n);
   if(deployment && !['Succeeded','Failed','Canceled'].includes(deployment.properties.provisioningState)) {
     await arm('POST',types.deploy,n,undefined,'/cancel'); return false;

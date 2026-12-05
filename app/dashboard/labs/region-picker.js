@@ -5,12 +5,7 @@ import regions from '../../../labs-service/regions.json';
 
 const regionOptions = Object.entries(regions).sort((a, b) => a[1].name.localeCompare(b[1].name));
 
-export function RegionPicker({ plan, region, onChange }) {
-  const picker = useRef(null);
-  const [query, setQuery] = useState('');
-  const choices = regionOptions.filter(([, info]) => info.plans.includes(plan));
-  const visible = choices.filter(([, info]) => (info.name + ' ' + info.area).toLowerCase().includes(query.trim().toLowerCase()));
-  const areas = [...new Set(visible.map(([, info]) => info.area))].sort();
+export function useRegionAvailability(region) {
   const [result, setResult] = useState(null);
   useEffect(() => {
     let active = true;
@@ -42,6 +37,15 @@ export function RegionPicker({ plan, region, onChange }) {
     };
   }, [region]);
 
+  return result;
+}
+
+export function RegionPicker({ plan, region, onChange, result }) {
+  const picker = useRef(null);
+  const [query, setQuery] = useState('');
+  const choices = regionOptions.filter(([, info]) => info.plans.includes(plan));
+  const visible = choices.filter(([, info]) => (info.name + ' ' + info.area).toLowerCase().includes(query.trim().toLowerCase()));
+  const areas = [...new Set(visible.map(([, info]) => info.area))].sort();
   const loading = result?.region !== region;
   const count = result?.slots?.[plan];
   const status = loading ? 'Checking availability…' : count == null ? 'Availability unknown'

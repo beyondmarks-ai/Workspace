@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import regions from '../../../labs-service/regions.json';
-import { RegionPicker } from './region-picker';
+import { RegionPicker, useRegionAvailability } from './region-picker';
 import { useEffect, useRef, useState } from 'react';
 import { accountChanged, useAccount } from '../../components/use-account';
 import catalog from '../../../labs-service/prices.json';
@@ -74,14 +74,16 @@ export default function LabConfigurator() {
   const account = useAccount();
   const [rental,setRental]=useState(null);
   const [key,setKey]=useState('');
-  const [error,setError]=useState('');
+  const [actionError,setError]=useState('');
+  const [pollError,setPollError]=useState('');
+  const error=actionError || pollError;
   const [busy,setBusy]=useState(false);
   const [loaded,setLoaded]=useState(false);
   const operation=useRef(0);
   const requestId=useRef(null);
   const active=rental && rental.state!=='closed';
   useEffect(()=>{
-    if(!account?.id){setLoaded(false);setRental(null);return;}
+    if(!account?.id){setPollError('');setError('');setLoaded(false);setRental(null);return;}
     let alive=true;
     let timer;
     async function refresh(){
@@ -90,17 +92,23 @@ export default function LabConfigurator() {
         const res=await fetch('/api/labs/rental',{cache:'no-store'});
         const data=await res.json();
         if(!res.ok)throw Error(data.error||'Could not load your rental.');
-        if(alive && version===operation.current){setRental(data.rental);setLoaded(true);}
-      }catch(e){if(alive)setError(e.message);}
+        if(alive && version===operation.current){setRental(data.rental);setLoaded(true);setPollError('');}
+      }catch(e){if(alive && version===operation.current)setPollError(e.message);}
       if(alive)timer=setTimeout(refresh,active?7000:30000);
     }
     refresh();
     return ()=>{alive=false;clearTimeout(timer);};
   },[account?.id,Boolean(active)]);
   async function act(action){
-    if(busy)return;
+    if(busy || (action==='start' && !canStart) || (action==='resume' && !(rental?.expires>Date.now())))return;
     operation.current++;setBusy(true);setError('');
-    const payload=action==='start'?{action,plan:plan.name,region,gb:disk.gb,minutes,key,previous:rental?.id||null,requestId:requestId.current??=crypto.randomUUID()}:{action,id:rental.id};
+    let payload={action,id:rental?.id};
+    if(action==='start'){
+      const booking={plan:plan.name,region,gb:disk.gb,minutes,key:key.trim(),previous:rental?.id||null};
+      const selection=JSON.stringify(booking);
+      if(requestId.current?.selection!==selection)requestId.current={selection,id:crypto.randomUUID()};
+      payload={action,...booking,requestId:requestId.current.id};
+    }
     try{
       const res=await fetch('/api/labs/rental',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
       const data=await res.json();
@@ -112,6 +120,15 @@ export default function LabConfigurator() {
   const [minutes, setMinutes] = useState(30);
   const [disk, setDisk] = useState(disks[0]);
   const [region, setRegion] = useState('centralindia');
+  const result=useRegionAvailability(region);
+  const slots=result?.region===region ? result.slots?.[plan.name] : null;
+  const deadline=rental?.expires;
+  const [,refreshExpiry]=useState(0);
+  useEffect(()=>{
+    if(rental?.state!=='paused' || !(deadline>Date.now()))return;
+    const timer=setTimeout(()=>refreshExpiry(v=>v+1),Math.max(0,deadline-Date.now()));
+    return ()=>clearTimeout(timer);
+  },[deadline,rental?.state]);
   function choosePlan(choice) {
     setPlan(choice);
     if (!regions[region].plans.includes(choice.name)) setRegion('centralindia');
@@ -121,6 +138,7 @@ export default function LabConfigurator() {
   const total = rate * minutes;
   const balance = account && Number(account.credits ?? 0);
 
+  const canStart=Boolean(account && loaded && !busy && !active && balance>=total && slots>0);
   return <main className="labs-shell">
     <header className="labs-hero">
       <div className="labs-wallet">{account ? <><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v13c0 4 16 4 16 0V5M4 11c0 4 16 4 16 0"/></svg>{format(balance)} credits</> : account === null ? <Link href="/?signin=1">Sign in</Link> : null}</div>
@@ -141,7 +159,7 @@ export default function LabConfigurator() {
         {rental.reason && <p>{rental.reason}</p>}
         {rental.state==='closed' && <p>{rental.charged} credits charged.</p>}
         {active && <div>{rental.state==='ready' && <RentalAction action="pause" rental={rental} busy={busy} onConfirm={act}/>}
-        {rental.state==='paused' && <button disabled={busy} onClick={()=>act('resume')}>Resume computer</button>}
+        {rental.state==='paused' && <button disabled={busy || !(deadline>Date.now())} onClick={()=>act('resume')}>Resume computer</button>}
         {rental.state!=='ending' && <RentalAction action="end" rental={rental} busy={busy} onConfirm={act}/>}</div>}
       </section>}
       <fieldset className="labs-plans"><legend>Choose a computer</legend>
@@ -161,7 +179,7 @@ export default function LabConfigurator() {
           <span className="labs-disk-price">{diskPrice(choice.rate)}</span>
         </label>)}</div>
       </fieldset>
-      <RegionPicker plan={plan.name} region={region} onChange={setRegion}/>
+      <RegionPicker plan={plan.name} region={region} result={result} onChange={setRegion}/>
       <div className="labs-checkout"><fieldset className="labs-time"><legend>Rental time</legend>
         <div>{[15,30,60].map(n => <label key={n}><input type="radio" name="minutes" checked={minutes === n} onChange={() => setMinutes(n)} />{n} min</label>)}</div>
       </fieldset>
@@ -207,7 +225,7 @@ export default function LabConfigurator() {
       </div>
       <footer className="labs-review-footer">
         <form method="dialog"><button className="labs-edit" autoFocus>Back to plans</button></form>
-        {account ? <button className="labs-start" form="labs-launch" disabled={!loaded || busy || active || balance<total}>{active?'Rental already active':balance<total?'Insufficient credits':busy?'Starting…':'Start rental'}</button> : <Link className="labs-start" href="/?signin=1">Sign in to rent</Link>}
+        {account ? <button className="labs-start" form="labs-launch" disabled={!canStart}>{active?'Rental already active':balance<total?'Insufficient credits':busy?'Starting…':slots===0?'Waiting for capacity':!(slots>0)?'Availability pending':'Start rental'}</button> : <Link className="labs-start" href="/?signin=1">Sign in to rent</Link>}
       </footer>
     </dialog>
   </main>;

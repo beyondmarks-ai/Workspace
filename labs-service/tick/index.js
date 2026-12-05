@@ -19,7 +19,10 @@ async function reconcile(blob){
   let r;
   try{r=(await load(uid)).user.labRental;}catch(e){if(e.statusCode!==404)throw e;}
   if(r?.id!==id || r.state==='closed'){
-    if(Date.now()-new Date(blob.properties.lastModified).getTime()>600000) await marker.deleteIfExists();
+    // A fresh marker can precede the wallet write. Older markers own cleanup until Azure confirms release.
+    if(Date.now()-new Date(blob.properties.lastModified).getTime()>600000 && await cleanup('lab-'+id)){
+      await marker.deleteIfExists({conditions:{ifMatch:blob.properties.etag}});
+    }
     return;
   }
   const n='lab-'+id;
