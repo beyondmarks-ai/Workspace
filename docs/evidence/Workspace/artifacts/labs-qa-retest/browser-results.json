@@ -1,0 +1,338 @@
+[
+  {
+    "area": "Live guest",
+    "name": "Signed-out wallet links to sign-in",
+    "expected": "/?signin=1",
+    "actual": "/?signin=1",
+    "status": "PASS"
+  },
+  {
+    "area": "Live guest",
+    "name": "Guest can review a quote and gets sign-in action",
+    "expected": "/?signin=1",
+    "actual": "/?signin=1",
+    "status": "PASS"
+  },
+  {
+    "area": "Live API",
+    "name": "Read rental without signing in",
+    "expected": "401",
+    "actual": "401",
+    "status": "PASS"
+  },
+  {
+    "area": "Live API",
+    "name": "Central India availability returns three numeric quotas",
+    "expected": "True",
+    "actual": "True",
+    "status": "PASS"
+  },
+  {
+    "area": "Quote",
+    "name": "Signed-in wallet shows available funds",
+    "expected": "True",
+    "actual": "True",
+    "status": "PASS"
+  },
+  {
+    "area": "Quote",
+    "name": "Default Basic 30-minute reservation",
+    "expected": "180 credits",
+    "actual": "180 credits",
+    "status": "PASS"
+  },
+  {
+    "area": "Quote",
+    "name": "Base disk has no upgrade fee",
+    "expected": "1",
+    "actual": "1",
+    "status": "PASS"
+  },
+  {
+    "area": "Quote",
+    "name": "Standard quote uses 14 credits per minute",
+    "expected": "420 credits",
+    "actual": "420 credits",
+    "status": "PASS"
+  },
+  {
+    "area": "Quote",
+    "name": "Start is disabled when quote exceeds balance",
+    "expected": "True",
+    "actual": "True",
+    "status": "PASS"
+  },
+  {
+    "area": "Quote",
+    "name": "Standard with largest SSD for 15 minutes",
+    "expected": "255 credits",
+    "actual": "255 credits",
+    "status": "PASS"
+  },
+  {
+    "area": "Quote",
+    "name": "Empty SSH key fails required field validation",
+    "expected": "False",
+    "actual": "False",
+    "status": "PASS"
+  },
+  {
+    "area": "Quote",
+    "name": "Invalid key stays local",
+    "expected": "0",
+    "actual": "0",
+    "status": "PASS"
+  },
+  {
+    "area": "Confirmation",
+    "name": "Pause computer opens a modal",
+    "expected": "True",
+    "actual": "True",
+    "status": "PASS"
+  },
+  {
+    "area": "Confirmation",
+    "name": "Pause computer explains the consequence",
+    "expected": "True",
+    "actual": "True",
+    "status": "PASS"
+  },
+  {
+    "area": "Confirmation",
+    "name": "Pause computer starts with safe keyboard focus",
+    "expected": "Cancel",
+    "actual": "Cancel",
+    "status": "PASS"
+  },
+  {
+    "area": "Confirmation",
+    "name": "Pause computer Escape dismisses without a request",
+    "expected": "[0, 0]",
+    "actual": "[0, 0]",
+    "status": "PASS"
+  },
+  {
+    "area": "Confirmation",
+    "name": "Pause computer Cancel restores focus without a request",
+    "expected": "[0, True]",
+    "actual": "[0, True]",
+    "status": "PASS"
+  },
+  {
+    "area": "Confirmation",
+    "name": "Pause computer confirms exactly one action",
+    "expected": "[{'action': 'pause', 'id': 'fixture'}]",
+    "actual": "[{'action': 'pause', 'id': 'fixture'}]",
+    "status": "PASS"
+  },
+  {
+    "area": "Confirmation",
+    "name": "End rental opens a modal",
+    "expected": "True",
+    "actual": "True",
+    "status": "PASS"
+  },
+  {
+    "area": "Confirmation",
+    "name": "End rental explains the consequence",
+    "expected": "True",
+    "actual": "True",
+    "status": "PASS"
+  },
+  {
+    "area": "Confirmation",
+    "name": "End rental starts with safe keyboard focus",
+    "expected": "Cancel",
+    "actual": "Cancel",
+    "status": "PASS"
+  },
+  {
+    "area": "Confirmation",
+    "name": "End rental Escape dismisses without a request",
+    "expected": "[0, 0]",
+    "actual": "[0, 0]",
+    "status": "PASS"
+  },
+  {
+    "area": "Confirmation",
+    "name": "End rental Cancel restores focus without a request",
+    "expected": "[0, True]",
+    "actual": "[0, True]",
+    "status": "PASS"
+  },
+  {
+    "area": "Confirmation",
+    "name": "End rental confirms exactly one action",
+    "expected": "[{'action': 'end', 'id': 'fixture'}]",
+    "actual": "[{'action': 'end', 'id': 'fixture'}]",
+    "status": "PASS"
+  },
+  {
+    "area": "Countdown",
+    "name": "Paused timer at phone width fits card",
+    "expected": "True",
+    "actual": "True",
+    "status": "PASS"
+  },
+  {
+    "area": "Countdown",
+    "name": "Time keeps counting down through pause",
+    "expected": "True",
+    "actual": "True",
+    "status": "PASS"
+  },
+  {
+    "area": "Countdown",
+    "name": "Reduced motion disables flip animation",
+    "expected": "none",
+    "actual": "none",
+    "status": "PASS"
+  },
+  {
+    "area": "Lifecycle UI",
+    "name": "Paused state offers resume",
+    "expected": "True",
+    "actual": "True",
+    "status": "PASS"
+  },
+  {
+    "area": "Expiry",
+    "name": "Expired countdown clamps to zero",
+    "expected": "['00', '00']",
+    "actual": "['00', '00']",
+    "status": "PASS"
+  },
+  {
+    "area": "Expiry",
+    "name": "Resume unavailable after the displayed deadline",
+    "expected": "True",
+    "actual": "True",
+    "status": "PASS"
+  },
+  {
+    "area": "Lifecycle UI",
+    "name": "Preparing a computer does not show a ready countdown",
+    "expected": "0",
+    "actual": "0",
+    "status": "PASS"
+  },
+  {
+    "area": "Lifecycle UI",
+    "name": "Preparing rental can be cancelled",
+    "expected": "True",
+    "actual": "True",
+    "status": "PASS"
+  },
+  {
+    "area": "Lifecycle UI",
+    "name": "Ending hides action triggers",
+    "expected": "0",
+    "actual": "0",
+    "status": "PASS"
+  },
+  {
+    "area": "Lifecycle UI",
+    "name": "Closed receipt shows settled credits",
+    "expected": "True",
+    "actual": "True",
+    "status": "PASS"
+  },
+  {
+    "area": "Recovery",
+    "name": "Failed pause explains the error and permits retry",
+    "expected": "['Rental update temporarily unavailable.', True]",
+    "actual": "['Rental update temporarily unavailable.', True]",
+    "status": "PASS"
+  },
+  {
+    "area": "Recovery",
+    "name": "First rental read fails; next poll recovers",
+    "expected": "True",
+    "actual": "True",
+    "status": "PASS"
+  },
+  {
+    "area": "Recovery",
+    "name": "Recovered status clears the old service alert",
+    "expected": "0",
+    "actual": "0",
+    "status": "PASS"
+  },
+  {
+    "area": "Capacity UI",
+    "name": "No quota shows waiting status",
+    "expected": "Waiting for capacity",
+    "actual": "Waiting for capacity",
+    "status": "PASS"
+  },
+  {
+    "area": "Capacity UI",
+    "name": "Start unavailable while region shows zero slots",
+    "expected": "True",
+    "actual": "True",
+    "status": "PASS"
+  },
+  {
+    "area": "Regions",
+    "name": "Unmatched region search gives an empty state",
+    "expected": "True",
+    "actual": "True",
+    "status": "PASS"
+  },
+  {
+    "area": "Expiry regression",
+    "name": "Deadline passes with paused card still open",
+    "expected": "True",
+    "actual": "True",
+    "status": "PASS"
+  },
+  {
+    "area": "Capacity regression",
+    "name": "Unknown quota prevents booking",
+    "expected": "True",
+    "actual": "True",
+    "status": "PASS"
+  },
+  {
+    "area": "Capacity regression",
+    "name": "Capacity returns with review open",
+    "expected": "True",
+    "actual": "True",
+    "status": "PASS"
+  },
+  {
+    "area": "Capacity regression",
+    "name": "Region fills while review is open",
+    "expected": "False",
+    "actual": "False",
+    "status": "PASS"
+  },
+  {
+    "area": "Capacity regression",
+    "name": "Form submission while capacity is zero",
+    "expected": "0",
+    "actual": "0",
+    "status": "PASS"
+  },
+  {
+    "area": "Recovery regression",
+    "name": "Successful poll preserves a failed action message",
+    "expected": "True",
+    "actual": "True",
+    "status": "PASS"
+  },
+  {
+    "area": "Replay regression",
+    "name": "Retry the same selection after a network error",
+    "expected": "True",
+    "actual": "True",
+    "status": "PASS"
+  },
+  {
+    "area": "Replay regression",
+    "name": "Edit storage after error and retry",
+    "expected": "True",
+    "actual": "True",
+    "status": "PASS"
+  }
+]

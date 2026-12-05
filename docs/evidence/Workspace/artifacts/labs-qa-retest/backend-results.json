@@ -1,0 +1,506 @@
+[
+  {
+    "area": "Pricing / wallet",
+    "name": "Basic / 64 GB / 15 min",
+    "expected": "Hold 90 credits once",
+    "actual": "90 held; retry left balance 4910",
+    "status": "PASS"
+  },
+  {
+    "area": "Pricing / wallet",
+    "name": "Basic / 64 GB / 30 min",
+    "expected": "Hold 180 credits once",
+    "actual": "180 held; retry left balance 4820",
+    "status": "PASS"
+  },
+  {
+    "area": "Pricing / wallet",
+    "name": "Basic / 64 GB / 60 min",
+    "expected": "Hold 360 credits once",
+    "actual": "360 held; retry left balance 4640",
+    "status": "PASS"
+  },
+  {
+    "area": "Pricing / wallet",
+    "name": "Basic / 128 GB / 15 min",
+    "expected": "Hold 105 credits once",
+    "actual": "105 held; retry left balance 4895",
+    "status": "PASS"
+  },
+  {
+    "area": "Pricing / wallet",
+    "name": "Basic / 128 GB / 30 min",
+    "expected": "Hold 210 credits once",
+    "actual": "210 held; retry left balance 4790",
+    "status": "PASS"
+  },
+  {
+    "area": "Pricing / wallet",
+    "name": "Basic / 128 GB / 60 min",
+    "expected": "Hold 420 credits once",
+    "actual": "420 held; retry left balance 4580",
+    "status": "PASS"
+  },
+  {
+    "area": "Pricing / wallet",
+    "name": "Basic / 256 GB / 15 min",
+    "expected": "Hold 135 credits once",
+    "actual": "135 held; retry left balance 4865",
+    "status": "PASS"
+  },
+  {
+    "area": "Pricing / wallet",
+    "name": "Basic / 256 GB / 30 min",
+    "expected": "Hold 270 credits once",
+    "actual": "270 held; retry left balance 4730",
+    "status": "PASS"
+  },
+  {
+    "area": "Pricing / wallet",
+    "name": "Basic / 256 GB / 60 min",
+    "expected": "Hold 540 credits once",
+    "actual": "540 held; retry left balance 4460",
+    "status": "PASS"
+  },
+  {
+    "area": "Pricing / wallet",
+    "name": "Standard / 64 GB / 15 min",
+    "expected": "Hold 210 credits once",
+    "actual": "210 held; retry left balance 4790",
+    "status": "PASS"
+  },
+  {
+    "area": "Pricing / wallet",
+    "name": "Standard / 64 GB / 30 min",
+    "expected": "Hold 420 credits once",
+    "actual": "420 held; retry left balance 4580",
+    "status": "PASS"
+  },
+  {
+    "area": "Pricing / wallet",
+    "name": "Standard / 64 GB / 60 min",
+    "expected": "Hold 840 credits once",
+    "actual": "840 held; retry left balance 4160",
+    "status": "PASS"
+  },
+  {
+    "area": "Pricing / wallet",
+    "name": "Standard / 128 GB / 15 min",
+    "expected": "Hold 225 credits once",
+    "actual": "225 held; retry left balance 4775",
+    "status": "PASS"
+  },
+  {
+    "area": "Pricing / wallet",
+    "name": "Standard / 128 GB / 30 min",
+    "expected": "Hold 450 credits once",
+    "actual": "450 held; retry left balance 4550",
+    "status": "PASS"
+  },
+  {
+    "area": "Pricing / wallet",
+    "name": "Standard / 128 GB / 60 min",
+    "expected": "Hold 900 credits once",
+    "actual": "900 held; retry left balance 4100",
+    "status": "PASS"
+  },
+  {
+    "area": "Pricing / wallet",
+    "name": "Standard / 256 GB / 15 min",
+    "expected": "Hold 255 credits once",
+    "actual": "255 held; retry left balance 4745",
+    "status": "PASS"
+  },
+  {
+    "area": "Pricing / wallet",
+    "name": "Standard / 256 GB / 30 min",
+    "expected": "Hold 510 credits once",
+    "actual": "510 held; retry left balance 4490",
+    "status": "PASS"
+  },
+  {
+    "area": "Pricing / wallet",
+    "name": "Standard / 256 GB / 60 min",
+    "expected": "Hold 1020 credits once",
+    "actual": "1020 held; retry left balance 3980",
+    "status": "PASS"
+  },
+  {
+    "area": "Pricing / wallet",
+    "name": "Performance / 64 GB / 15 min",
+    "expected": "Hold 450 credits once",
+    "actual": "450 held; retry left balance 4550",
+    "status": "PASS"
+  },
+  {
+    "area": "Pricing / wallet",
+    "name": "Performance / 64 GB / 30 min",
+    "expected": "Hold 900 credits once",
+    "actual": "900 held; retry left balance 4100",
+    "status": "PASS"
+  },
+  {
+    "area": "Pricing / wallet",
+    "name": "Performance / 64 GB / 60 min",
+    "expected": "Hold 1800 credits once",
+    "actual": "1800 held; retry left balance 3200",
+    "status": "PASS"
+  },
+  {
+    "area": "Pricing / wallet",
+    "name": "Performance / 128 GB / 15 min",
+    "expected": "Hold 465 credits once",
+    "actual": "465 held; retry left balance 4535",
+    "status": "PASS"
+  },
+  {
+    "area": "Pricing / wallet",
+    "name": "Performance / 128 GB / 30 min",
+    "expected": "Hold 930 credits once",
+    "actual": "930 held; retry left balance 4070",
+    "status": "PASS"
+  },
+  {
+    "area": "Pricing / wallet",
+    "name": "Performance / 128 GB / 60 min",
+    "expected": "Hold 1860 credits once",
+    "actual": "1860 held; retry left balance 3140",
+    "status": "PASS"
+  },
+  {
+    "area": "Pricing / wallet",
+    "name": "Performance / 256 GB / 15 min",
+    "expected": "Hold 495 credits once",
+    "actual": "495 held; retry left balance 4505",
+    "status": "PASS"
+  },
+  {
+    "area": "Pricing / wallet",
+    "name": "Performance / 256 GB / 30 min",
+    "expected": "Hold 990 credits once",
+    "actual": "990 held; retry left balance 4010",
+    "status": "PASS"
+  },
+  {
+    "area": "Pricing / wallet",
+    "name": "Performance / 256 GB / 60 min",
+    "expected": "Hold 1980 credits once",
+    "actual": "1980 held; retry left balance 3020",
+    "status": "PASS"
+  },
+  {
+    "area": "Reservation",
+    "name": "One credit short",
+    "expected": "402 and unchanged wallet",
+    "actual": "Rejected with 402",
+    "status": "PASS"
+  },
+  {
+    "area": "Reservation",
+    "name": "Exactly enough credits",
+    "expected": "Reservation succeeds with zero balance",
+    "actual": "Balance 0",
+    "status": "PASS"
+  },
+  {
+    "area": "Reservation",
+    "name": "Student awaiting spending approval",
+    "expected": "403",
+    "actual": "Rejected with 403",
+    "status": "PASS"
+  },
+  {
+    "area": "Reservation",
+    "name": "Second active booking",
+    "expected": "409",
+    "actual": "Rejected with 409",
+    "status": "PASS"
+  },
+  {
+    "area": "Reservation",
+    "name": "Retry ID reused after changing SSD",
+    "expected": "Conflict for a different booking on the same ID",
+    "actual": "Rejected with 409",
+    "status": "PASS"
+  },
+  {
+    "area": "Lifecycle",
+    "name": "Pause during provisioning",
+    "expected": "409",
+    "actual": "Rejected with 409",
+    "status": "PASS"
+  },
+  {
+    "area": "Lifecycle",
+    "name": "Resume exactly at expiry",
+    "expected": "409",
+    "actual": "Rejected with 409",
+    "status": "PASS"
+  },
+  {
+    "area": "Lifecycle",
+    "name": "End already closed rental",
+    "expected": "409",
+    "actual": "Rejected with 409",
+    "status": "PASS"
+  },
+  {
+    "area": "Settlement",
+    "name": "Release after 0 ms",
+    "expected": "Final charge 0 credits",
+    "actual": "0 charged, 5000 remaining",
+    "status": "PASS"
+  },
+  {
+    "area": "Settlement",
+    "name": "Release after 1 ms",
+    "expected": "Final charge 6 credits",
+    "actual": "6 charged, 4994 remaining",
+    "status": "PASS"
+  },
+  {
+    "area": "Settlement",
+    "name": "Release after 59999 ms",
+    "expected": "Final charge 6 credits",
+    "actual": "6 charged, 4994 remaining",
+    "status": "PASS"
+  },
+  {
+    "area": "Settlement",
+    "name": "Release after 60000 ms",
+    "expected": "Final charge 6 credits",
+    "actual": "6 charged, 4994 remaining",
+    "status": "PASS"
+  },
+  {
+    "area": "Settlement",
+    "name": "Release after 60001 ms",
+    "expected": "Final charge 12 credits",
+    "actual": "12 charged, 4988 remaining",
+    "status": "PASS"
+  },
+  {
+    "area": "Settlement",
+    "name": "Release after 899999 ms",
+    "expected": "Final charge 90 credits",
+    "actual": "90 charged, 4910 remaining",
+    "status": "PASS"
+  },
+  {
+    "area": "Settlement",
+    "name": "Release after 900000 ms",
+    "expected": "Final charge 90 credits",
+    "actual": "90 charged, 4910 remaining",
+    "status": "PASS"
+  },
+  {
+    "area": "Settlement",
+    "name": "Release after 945000 ms",
+    "expected": "Final charge 90 credits",
+    "actual": "90 charged, 4910 remaining",
+    "status": "PASS"
+  },
+  {
+    "area": "Settlement",
+    "name": "Paused for rest of term",
+    "expected": "Only pre-pause time billed",
+    "actual": "6 charged",
+    "status": "PASS"
+  },
+  {
+    "area": "Settlement",
+    "name": "Retry settlement after closure",
+    "expected": "Single usage entry and refund",
+    "actual": "1 entry; 5000 available",
+    "status": "PASS"
+  },
+  {
+    "area": "Settlement",
+    "name": "Usage straddles pause and resume",
+    "expected": "Round combined running time once",
+    "actual": "40s total; 6 charged",
+    "status": "PASS"
+  },
+  {
+    "area": "Settlement",
+    "name": "Hold uses allowance and permanent balance",
+    "expected": "Restore unused credit to original sources",
+    "actual": "94 balance including 34 allowance",
+    "status": "PASS"
+  },
+  {
+    "area": "Capacity",
+    "name": "Regional counter cores = 1",
+    "expected": "Available slots 0",
+    "actual": "Slots 0",
+    "status": "PASS"
+  },
+  {
+    "area": "Capacity",
+    "name": "Regional counter standardbasv2family = 3",
+    "expected": "Available slots 1",
+    "actual": "Slots 1",
+    "status": "PASS"
+  },
+  {
+    "area": "Capacity",
+    "name": "Regional counter virtualmachines = 0",
+    "expected": "Available slots 0",
+    "actual": "Slots 0",
+    "status": "PASS"
+  },
+  {
+    "area": "Capacity",
+    "name": "Regional counter standardssddiskcount = null",
+    "expected": "Available slots null",
+    "actual": "Slots null",
+    "status": "PASS"
+  },
+  {
+    "area": "Worker / simulated Azure",
+    "name": "New queue item",
+    "expected": "One Azure deployment request",
+    "actual": "State queued; ARM calls [[\"GET\",\"deploy\"],[\"PUT\",\"deploy\"]]; balance 4910",
+    "status": "PASS"
+  },
+  {
+    "area": "Worker / simulated Azure",
+    "name": "Wallet record gone while a VM still exists",
+    "expected": "Retain a cleanup marker or release its resources",
+    "actual": "State ready; ARM calls []; balance 4910",
+    "status": "PASS"
+  },
+  {
+    "area": "Worker / simulated Azure",
+    "name": "Azure allocation failure",
+    "expected": "Enter cleanup",
+    "actual": "State ending; ARM calls [[\"GET\",\"deploy\"]]; balance 4910",
+    "status": "PASS"
+  },
+  {
+    "area": "Worker / simulated Azure",
+    "name": "Provisioning exceeds 15 minutes",
+    "expected": "Enter cleanup without further provisioning",
+    "actual": "State ending; ARM calls []; balance 4910",
+    "status": "PASS"
+  },
+  {
+    "area": "Worker / simulated Azure",
+    "name": "Paused rental expires offline",
+    "expected": "Enter cleanup",
+    "actual": "State ending; ARM calls []; balance 4910",
+    "status": "PASS"
+  },
+  {
+    "area": "Worker / simulated Azure",
+    "name": "Cleanup incomplete",
+    "expected": "Keep hold until released",
+    "actual": "State ending; ARM calls []; balance 4910",
+    "status": "PASS"
+  },
+  {
+    "area": "Worker / simulated Azure",
+    "name": "Cleanup succeeds",
+    "expected": "Close and refund unused hold",
+    "actual": "State closed; ARM calls []; balance 5000",
+    "status": "PASS"
+  },
+  {
+    "area": "Worker / simulated Azure",
+    "name": "Azure confirms deallocation",
+    "expected": "Show paused",
+    "actual": "State paused; ARM calls [[\"GET\",\"vm\"]]; balance 4910",
+    "status": "PASS"
+  },
+  {
+    "area": "Worker / simulated Azure",
+    "name": "Resume deallocated computer",
+    "expected": "Request Azure start",
+    "actual": "State resuming; ARM calls [[\"GET\",\"vm\"],[\"POST\",\"vm\"]]; balance 4910",
+    "status": "PASS"
+  },
+  {
+    "area": "Replay regression",
+    "name": "Changed plan with same request ID",
+    "expected": "409; original hold and selection preserved",
+    "actual": "Rejected with 409; wallet unchanged",
+    "status": "PASS"
+  },
+  {
+    "area": "Replay regression",
+    "name": "Changed minutes with same request ID",
+    "expected": "409; original hold and selection preserved",
+    "actual": "Rejected with 409; wallet unchanged",
+    "status": "PASS"
+  },
+  {
+    "area": "Replay regression",
+    "name": "Changed region with same request ID",
+    "expected": "409; original hold and selection preserved",
+    "actual": "Rejected with 409; wallet unchanged",
+    "status": "PASS"
+  },
+  {
+    "area": "Replay regression",
+    "name": "Changed key with same request ID",
+    "expected": "409; original hold and selection preserved",
+    "actual": "Rejected with 409; wallet unchanged",
+    "status": "PASS"
+  },
+  {
+    "area": "Replay regression",
+    "name": "Changed previous with same request ID",
+    "expected": "409; original hold and selection preserved",
+    "actual": "Rejected with 409; wallet unchanged",
+    "status": "PASS"
+  },
+  {
+    "area": "Replay regression",
+    "name": "Duplicate request after keys are removed at settlement",
+    "expected": "Replay without rebooking",
+    "actual": "Same closed receipt",
+    "status": "PASS"
+  },
+  {
+    "area": "Replay regression",
+    "name": "Edited booking after settlement",
+    "expected": "409",
+    "actual": "Rejected with 409",
+    "status": "PASS"
+  },
+  {
+    "area": "Replay regression",
+    "name": "Active rental created before change",
+    "expected": "Same request replays; edited choice conflicts",
+    "actual": "Rejected with 409",
+    "status": "PASS"
+  },
+  {
+    "area": "Worker / simulated Azure",
+    "name": "Orphan with cleanup in progress",
+    "expected": "Keep marker until cleanup succeeds",
+    "actual": "State ready; ARM calls []; balance 4910",
+    "status": "PASS"
+  },
+  {
+    "area": "Worker / simulated Azure",
+    "name": "Orphan with completed cleanup",
+    "expected": "Release resources and delete matching marker",
+    "actual": "State ready; ARM calls []; balance 4910",
+    "status": "PASS"
+  },
+  {
+    "area": "Worker / simulated Azure",
+    "name": "Fresh marker predates booking",
+    "expected": "Do not release during creation grace period",
+    "actual": "State ready; ARM calls []; balance 4910",
+    "status": "PASS"
+  },
+  {
+    "area": "Worker / simulated Azure",
+    "name": "Old marker alongside replacement rental",
+    "expected": "Clear only old resources; keep current rental ready",
+    "actual": "State ready; ARM calls []; balance 4910",
+    "status": "PASS"
+  }
+]
