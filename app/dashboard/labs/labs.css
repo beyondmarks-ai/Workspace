@@ -1,4 +1,4 @@
-﻿.labs-shell {
+.labs-shell {
   --edge: #383430;
   --copper: #e9b991;
   min-height: 100svh;
@@ -87,6 +87,6 @@
   .labs-rate strong {font-size:21px;}
   .labs-card::after { top:5px; left:5px; right:auto; width:11px; height:11px; }
   .labs-card:has(input:checked)::after {font-size:8px;line-height:10px;}
-  .labs-checkout { display:grid; margin-top:17px; padding:17px 0 0; gap:15px; }
+  .labs-checkout { display:grid; grid-template-columns:minmax(0,1fr); margin-top:17px; padding:17px 0 0; gap:15px; }
 }
 @media (prefers-reduced-motion:reduce) { .labs-card { transition:none; } }
