@@ -48,6 +48,26 @@ function IslandPlayer({ source }) {
           volumePanel: { inline: false }
         }
       });
+      const bar = player.getChild('controlBar').el();
+      const reveal = document.createElement('button');
+      reveal.type = 'button';
+      reveal.className = styles.reveal;
+      reveal.setAttribute('aria-label', 'Show playback controls');
+      bar.append(reveal);
+      let idleTimer;
+      function wakeControls() {
+        delete bar.dataset.resting;
+        player.clearTimeout(idleTimer);
+        if (!player.paused()) {
+          idleTimer = player.setTimeout(() => { bar.dataset.resting = 'true'; }, 2500);
+        }
+      }
+      reveal.onclick = () => {
+        wakeControls();
+        player.userActive(true);
+        player.controlBar.playToggle.focus();
+      };
+      player.on(['play', 'pause', 'ended', 'pointermove', 'pointerdown', 'pointerup', 'keydown', 'focusin'], wakeControls);
       player.on('error', () => setError(localUrl
         ? 'This file could not be played. Choose an MP4 supported by your browser.'
         : source.type ? 'The audio demo could not load. Refresh the page or choose a video.'
