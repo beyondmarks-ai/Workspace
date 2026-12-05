@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import Link from 'next/link';
 import { useRef, useState } from 'react';
@@ -23,15 +23,19 @@ export default function LabConfigurator() {
     <header className="labs-hero">
       <div className="labs-wallet">{account ? <><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v13c0 4 16 4 16 0V5M4 11c0 4 16 4 16 0"/></svg>{format(balance)} credits</> : account === null ? <Link href="/?signin=1">Sign in</Link> : null}</div>
       <div><h1>Labs</h1><p>Rent a cloud computer.</p></div>
-      <img className="labs-emblem" src="/labs/emblem.webp" alt="" fetchPriority="high" width="440" height="480"/>
+      <picture className="labs-sculpture">
+        <source media="(prefers-reduced-motion: no-preference)" srcSet="/labs/emblem-relief.webp" />
+        <img className="labs-emblem" src="/labs/emblem.webp" alt="" fetchPriority="high" width="320" height="364"/>
+      </picture>
     </header>
     <section className="labs-options" aria-label="Configure a rental">
       <fieldset className="labs-plans"><legend>Choose a computer</legend>
         <div className="labs-grid">{plans.map(choice => <label className="labs-card" key={choice.name}>
           <input type="radio" name="computer" checked={plan === choice} onChange={() => setPlan(choice)} />
+          <span className="labs-plan-art"><img src={`/labs/computer-${choice.name.toLowerCase()}.webp`} alt="" width="440" height="240"/></span>
           <span className="labs-plan-name">{choice.name}</span>
-          <span className="labs-spec">{choice.cpu} vCPUs · {choice.ram} GB RAM</span>
-          <span className="labs-rate">{choice.rate} credits/min</span>
+          <span className="labs-spec">{choice.cpu} vCPUs <span aria-hidden="true">/</span> {choice.ram} GB RAM</span>
+          <span className="labs-rate"><strong>{choice.rate}</strong> credits/min</span>
         </label>)}</div>
       </fieldset>
       <div className="labs-checkout"><fieldset className="labs-time"><legend>Rental time</legend>
