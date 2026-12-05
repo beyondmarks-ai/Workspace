@@ -7,6 +7,8 @@ import paths from './particle-paths';
 export default function LabsEntrance() {
   const canvas = useRef(null);
   const skip = useRef(false);
+  const skipButton = useRef(null);
+  const moveFocus = useRef(false);
   const enter = useRef(null);
   const [finished, setFinished] = useState(false);
   useEffect(() => {
@@ -40,7 +42,11 @@ export default function LabsEntrance() {
           ctx.fillRect(px,py,size,size);
         }
       }
-      if (t===1 && !revealed) { revealed = true; setFinished(true); }
+      if (t===1 && !revealed) {
+        revealed = true;
+        moveFocus.current = document.activeElement === skipButton.current;
+        setFinished(true);
+      }
     }
     function restart() { cancelAnimationFrame(frame); last=-Infinity; draw(performance.now()); }
     restart();
@@ -51,16 +57,17 @@ export default function LabsEntrance() {
     };
   }, []);
   useEffect(() => {
-    if (finished && document.activeElement === document.body) enter.current?.focus({preventScroll:true});
+    if (finished && moveFocus.current) enter.current?.focus({preventScroll:true});
   }, [finished]);
   return <main className="labs-entrance" data-ready={finished} aria-label="Beyond Marks Presents Labs">
     <div className="labs-entrance-stage">
       <canvas ref={canvas} width="960" height="540" role="img" aria-label="Particle spiral forming the Labs emblem"/>
     </div>
     {finished ? <div className="labs-entrance-actions">
-      <h1><small>Beyond Marks Presents</small>Labs</h1>
+      <p>Beyond Marks Presents</p>
+      <h1>Labs</h1>
       <Link ref={enter} replace href="/dashboard/labs">Enter <span aria-hidden="true">→</span></Link>
-    </div> : <button className="labs-intro-skip" onClick={() => { skip.current = true; }}>Skip animation</button>}
+    </div> : <button ref={skipButton} className="labs-intro-skip" onClick={() => { skip.current = true; }}>Skip animation</button>}
     <noscript><a href="/dashboard/labs">Enter Labs</a></noscript>
   </main>;
 }
