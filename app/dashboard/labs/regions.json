@@ -1,0 +1,226 @@
+{
+  "australiaeast": {
+    "name": "Australia East",
+    "plans": [
+      "Standard",
+      "Basic",
+      "Performance"
+    ]
+  },
+  "austriaeast": {
+    "name": "Austria East",
+    "plans": [
+      "Standard",
+      "Basic",
+      "Performance"
+    ]
+  },
+  "belgiumcentral": {
+    "name": "Belgium Central",
+    "plans": [
+      "Standard",
+      "Basic",
+      "Performance"
+    ]
+  },
+  "centralindia": {
+    "name": "Central India",
+    "plans": [
+      "Standard",
+      "Basic",
+      "Performance"
+    ]
+  },
+  "centralus": {
+    "name": "Central US",
+    "plans": [
+      "Performance"
+    ]
+  },
+  "chilecentral": {
+    "name": "Chile Central",
+    "plans": [
+      "Standard",
+      "Basic",
+      "Performance"
+    ]
+  },
+  "denmarkeast": {
+    "name": "Denmark East",
+    "plans": [
+      "Standard",
+      "Basic",
+      "Performance"
+    ]
+  },
+  "eastasia": {
+    "name": "East Asia",
+    "plans": [
+      "Standard",
+      "Basic",
+      "Performance"
+    ]
+  },
+  "eastus2": {
+    "name": "East US 2",
+    "plans": [
+      "Performance"
+    ]
+  },
+  "indiasouthcentral": {
+    "name": "India South Central",
+    "plans": [
+      "Standard",
+      "Basic",
+      "Performance"
+    ]
+  },
+  "indonesiacentral": {
+    "name": "Indonesia Central",
+    "plans": [
+      "Standard",
+      "Basic",
+      "Performance"
+    ]
+  },
+  "israelcentral": {
+    "name": "Israel Central",
+    "plans": [
+      "Standard",
+      "Basic",
+      "Performance"
+    ]
+  },
+  "japaneast": {
+    "name": "Japan East",
+    "plans": [
+      "Standard",
+      "Basic",
+      "Performance"
+    ]
+  },
+  "japanwest": {
+    "name": "Japan West",
+    "plans": [
+      "Standard",
+      "Basic",
+      "Performance"
+    ]
+  },
+  "koreacentral": {
+    "name": "Korea Central",
+    "plans": [
+      "Standard",
+      "Basic",
+      "Performance"
+    ]
+  },
+  "malaysiawest": {
+    "name": "Malaysia West",
+    "plans": [
+      "Standard",
+      "Basic",
+      "Performance"
+    ]
+  },
+  "mexicocentral": {
+    "name": "Mexico Central",
+    "plans": [
+      "Standard",
+      "Basic",
+      "Performance"
+    ]
+  },
+  "newzealandnorth": {
+    "name": "New Zealand North",
+    "plans": [
+      "Standard",
+      "Basic",
+      "Performance"
+    ]
+  },
+  "northcentralus": {
+    "name": "North Central US",
+    "plans": [
+      "Basic",
+      "Performance"
+    ]
+  },
+  "polandcentral": {
+    "name": "Poland Central",
+    "plans": [
+      "Standard",
+      "Basic",
+      "Performance"
+    ]
+  },
+  "southafricanorth": {
+    "name": "South Africa North",
+    "plans": [
+      "Standard",
+      "Basic",
+      "Performance"
+    ]
+  },
+  "southeastasia": {
+    "name": "Southeast Asia",
+    "plans": [
+      "Standard",
+      "Basic",
+      "Performance"
+    ]
+  },
+  "southeastasia3": {
+    "name": "Southeast Asia 3",
+    "plans": [
+      "Standard",
+      "Basic",
+      "Performance"
+    ]
+  },
+  "spaincentral": {
+    "name": "Spain Central",
+    "plans": [
+      "Standard",
+      "Basic",
+      "Performance"
+    ]
+  },
+  "swedencentral": {
+    "name": "Sweden Central",
+    "plans": [
+      "Standard",
+      "Basic",
+      "Performance"
+    ]
+  },
+  "taiwannorth": {
+    "name": "Taiwan North",
+    "plans": [
+      "Standard",
+      "Basic",
+      "Performance"
+    ]
+  },
+  "uaenorth": {
+    "name": "UAE North",
+    "plans": [
+      "Standard",
+      "Basic",
+      "Performance"
+    ]
+  },
+  "westeurope": {
+    "name": "West Europe",
+    "plans": [
+      "Standard",
+      "Performance"
+    ]
+  },
+  "westus": {
+    "name": "West US",
+    "plans": [
+      "Performance"
+    ]
+  }
+}

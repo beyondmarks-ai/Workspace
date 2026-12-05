@@ -1,0 +1,28 @@
+﻿<policies>
+  <inbound>
+    <set-variable name="region" value="@(context.Request.MatchedParameters[&quot;region&quot;])" />
+    <choose><when condition="@(!(&quot;REGION_LIST&quot;.Split('|').Contains((string)context.Variables[&quot;region&quot;])))"><return-response><set-status code="404" reason="Unknown region" /></return-response></when></choose>
+    <send-request mode="new" response-variable-name="usage" timeout="10" ignore-error="true">
+      <set-url>@("https://management.azure.com/subscriptions/SUBSCRIPTION_ID/providers/Microsoft.Compute/locations/" + (string)context.Variables["region"] + "/usages?api-version=2025-04-01")</set-url>
+      <set-method>GET</set-method>
+      <authentication-managed-identity resource="https://management.azure.com/" />
+    </send-request>
+    <choose><when condition="@(context.Variables.GetValueOrDefault&lt;IResponse&gt;(&quot;usage&quot;)?.StatusCode != 200)"><return-response><set-status code="503" reason="Usage unavailable" /></return-response></when></choose>
+    <return-response>
+      <set-status code="200" reason="OK" />
+      <set-header name="Content-Type" exists-action="override"><value>application/json</value></set-header>
+      <set-body>@{
+        var values = (JArray)((IResponse)context.Variables["usage"]).Body.As&lt;JObject&gt;()["value"];
+        var result = new JObject();
+        foreach (var row in values) {
+          var name = ((string)row["name"]["value"]).ToLowerInvariant();
+          if ("cores|virtualmachines|standardssddiskcount|standardbasv2family|standardbsv2family|standarddsv3family".Split('|').Contains(name)) {
+            result[name] = Math.Max(0,(int)row["limit"] - (int)row["currentValue"]);
+          }
+        }
+        return result.ToString();
+      }</set-body>
+    </return-response>
+  </inbound>
+  <backend><base /></backend><outbound><base /></outbound><on-error><return-response><set-status code="503" reason="Usage unavailable" /></return-response></on-error>
+</policies>
