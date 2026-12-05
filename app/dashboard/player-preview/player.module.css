@@ -41,3 +41,13 @@
 @media(prefers-reduced-motion:reduce) {
   .screen :global(.vjs-control-bar) { transition: none; }
 }
+
+.screen :global(.video-js .vjs-control-bar:hover),
+.screen :global(.video-js .vjs-control-bar:focus-within) {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+@media(max-width:650px) {
+  .page { padding-top: 94px; }
+}
