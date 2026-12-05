@@ -93,6 +93,6 @@ export default function PlayerPreview() {
       <button onClick={() => input.current.click()}>Choose video <span aria-hidden="true">→</span></button>
       <p>Play a video from your device.</p>
     </div>}
-    {!source?.type && <p><a className={styles.demo} href="?demo=audio">Try a video with multiple audio tracks ?</a></p>}
+    {!source?.type && <p><a className={styles.demo} href="?demo=audio">Try a video with multiple audio tracks</a></p>}
   </section>;
 }
