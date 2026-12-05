@@ -2,7 +2,7 @@ import PlanActions from "./PlanActions";
 import PricingBackdrop from "../components/PricingBackdrop";
 
 export const metadata = {
-  title: "Pricing — Flowcus",
+  title: "Pricing — Beyond Marks Online",
 };
 
 const plans = [
@@ -10,19 +10,19 @@ const plans = [
     name: "Classes",
     price: "2,000",
     period: "1 month",
-    description: "Multilingual classes and notes for one focused month.",
+    description: "Explore the system design classroom for one month.",
     features: [
       {
-        label: "Classes in 12+ Indian languages",
-        demo: "See how one lesson is adapted across Indian languages with English-mixed notes.",
+        label: "120 system design class outlines",
+        demo: "Read lesson outlines covering fundamentals, distributed systems and practical examples.",
       },
-      "Multilingual notes mixed with English",
-      "Full video lesson library",
-      "1 month of class access",
+      "Video player demo available",
+      "Lesson recordings and translations in development",
+      "1 month classroom plan",
       {
         label: "0 AI/API credits per 30 days",
         daily: "0 credits per day",
-        demo: "Video classes are included in this plan.",
+        demo: "Class outlines and the video demo use zero credits.",
       },
     ],
   },
@@ -30,16 +30,16 @@ const plans = [
     name: "Interactive",
     price: "4,500",
     period: "3 months",
-    description: "Ask the lesson, hear the answer and continue learning.",
+    description: "Explore class topics with Atlas and Alter over three months.",
     features: [
       "Everything in Classes",
       {
-        label: "Timestamp Q&A jumps to the exact explanation",
-        demo: "Ask “How do APIs work?” and the lesson jumps directly to the API explanation.",
+        label: "Visual workflows and subtopics in Atlas",
+        demo: "Use credits to map a workflow or explore a related concept.",
       },
       {
-        label: "Instructor voice and chat answers",
-        demo: "Hear the answer in your instructor’s voice while the same explanation appears in chat.",
+        label: "AI chat and model tools in Alter",
+        demo: "Chat with supported AI models using credits from your balance.",
       },
       {
         label: "15,000 AI/API credits per 30 days",
@@ -54,10 +54,10 @@ const plans = [
     name: "All Access",
     price: "6,000",
     period: "6 months",
-    description: "The complete learning and AI toolkit for six months.",
+    description: "A higher daily credit allowance for six months.",
     features: [
       "All Interactive learning features",
-      "6 months of classes and notes",
+      "6 months classroom plan",
       {
         label: "45,000 AI/API credits per 30 days",
         daily: "1,500 credits per day",
@@ -77,7 +77,7 @@ export default function Pricing() {
     <main className="pricing-page">
       <PricingBackdrop />
       <header className="pricing-heading">
-        <p>Flowcus pricing</p>
+        <p>Beyond Marks Online</p>
         <h1>Choose your flow.</h1>
       </header>
       <section className="pricing-grid" aria-label="Pricing plans">

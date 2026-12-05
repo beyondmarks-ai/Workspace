@@ -100,16 +100,16 @@ test('PDF chat makes real requests, prevents overlap, cancels and ignores late r
   resolveUpload(Response.json({ answer: 'Late answer', citations: [] })); await unmountPending;
   assert.equal(busyChanges.at(-1), 'Finding the right passage');
 });
-test('Notes sidebar opens the protected Notes route instead of Coming soon', async () => {
-  const paths = [], module = { exports: {} };
+test('sidebar keeps retired Notes, Projects and AI Agent entries out of navigation', async () => {
+  const module = { exports: {} };
   vm.runInNewContext(await compile('../../app/dashboard/sidebar.js'), { module, exports: module.exports,
-    require: name => name === 'react' ? { ...React, useState: initial => [initial, () => {}], useRef: () => ({ current: null }), useEffect() {} } : name === 'next/navigation' ? { useRouter: () => ({ push: path => paths.push(path) }) } : name === 'next/link' ? () => null : name.endsWith('.css') || name.includes('use-account') ? {} : require(name),
+    require: name => name === 'react' ? { ...React, useState: initial => [initial, () => {}], useRef: () => ({ current: null }), useEffect() {} } : name === 'next/navigation' ? { useRouter: () => ({}) } : name === 'next/link' ? () => null : name.endsWith('.css') || name.includes('use-account') ? {} : require(name),
   });
   const tree = module.exports.default({ profile: { name: 'Student' }, workspaceOrigin: 'https://beyondmarks.ai' });
-  const notes = find(tree, n => n.props['aria-label'] === 'Notes');
-  assert.equal(notes.props['aria-haspopup'], undefined);
-  notes.props.onClick();
-  assert.deepEqual(paths, ['https://beyondmarks.ai/dashboard/notes']);
+  for (const label of ['Notes', 'Projects', 'AI Agent']) {
+    assert.equal(find(tree, n => n.props['aria-label'] === label),undefined);
+  }
+  assert.equal(find(tree, n => n.props['aria-label'] === 'Labs').props.href,'https://beyondmarks.ai/labs/enter');
 });
 
 test('dot-only renderer caps resolution, stops hidden/reduced motion and releases resources', async () => {

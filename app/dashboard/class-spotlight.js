@@ -23,6 +23,7 @@ export default function ClassSpotlight({ course, format }) {
     <p className={styles.meta}>{course.title}</p>
     <h2 id="spotlight-title" className={styles.title}>Your next class</h2>
     <p className={styles.sub}>{session.title} · {session.lessons.length} classes</p>
+    <p className={styles.sub}>Recordings are in development. <Link href="/dashboard/player-preview?demo=audio">Try the video player demo</Link>.</p>
     <article className={styles.hero}>
       <p className={styles.meta}>Class {number(featured.number)} · {duration} min</p>
       <h3>{featured.title}</h3>
@@ -39,7 +40,6 @@ export default function ClassSpotlight({ course, format }) {
       <p className={styles.meta}>Class {number(selected.lesson.number)} · {duration} min</p>
       <h2 id="spotlight-outline-title">{selected.lesson.title}</h2>
       <p>{selected.session.title} · {selected.session.companies.join(' / ')}</p>
-      <Link href="/dashboard/player-preview">Preview the video player ?</Link>
       <h3>Class format</h3>
       <ul>{format.map(step => <li key={step}>{step}</li>)}</ul>
     </dialog>

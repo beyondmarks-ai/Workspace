@@ -4,13 +4,13 @@ import styles from './about.module.css';
 
 export const metadata = {
   title: 'About the Academy | Beyond Marks Online',
-  description: 'Explore Beyond Marks Online video classes, practical work in Atlas and Alter, academy credits, and the Workspace refund policy.',
+  description: 'Explore Beyond Marks Online class outlines, practical work in Atlas and Alter, academy credits, and the Workspace refund policy.',
 };
 
 const products = [
   {
     name: 'Workspace', href: '/dashboard', link: 'Enter the classroom',
-    description: 'Follow a system design lesson, trace a request from browser to database, then build along with the instructor. Watching videos included in your plan uses zero credits.',
+    description: 'Explore 120 system design outlines, from browser requests to distributed systems. The classroom includes a free video player demo. Lesson recordings are in development.',
     slides: [
       ['workspace-spotlight', 'Your next class', 'Workspace classroom with the featured lesson about entering a URL'],
       ['classroom', 'The class catalogue', 'Illustrated class outlines for browser requests, APIs and DNS'],

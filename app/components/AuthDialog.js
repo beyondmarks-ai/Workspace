@@ -26,6 +26,62 @@ function PasswordField({ name, label, signup, error, defaultValue }) {
   </div>;
 }
 
+function PasswordRecovery({ initialEmail, onBack, onComplete }) {
+  const [email, setEmail] = useState(initialEmail);
+  const [sent, setSent] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState('');
+
+  async function sendCode(address) {
+    await accountRequest({action:'password-reset-send', email:address});
+    setEmail(address);
+    setSent(true);
+    setMessage('If the email matches an account, a reset code will arrive. Check your inbox and spam folder.');
+  }
+  async function run(action) {
+    setBusy(true);
+    setMessage('');
+    try { await action(); }
+    catch (error) { setMessage(error.message); }
+    finally { setBusy(false); }
+  }
+
+  return <div>
+    {sent ? <form onSubmit={event => {
+      event.preventDefault();
+      const fields = new FormData(event.currentTarget);
+      if (fields.get('password') !== fields.get('confirmPassword')) {
+        setMessage('The passwords do not match.');
+        return;
+      }
+      void run(async () => {
+        await accountRequest({action:'password-reset-finish', email, code:fields.get('code'),
+          newPassword:fields.get('password'), secondFactor:fields.get('secondFactor')});
+        onComplete(email);
+      });
+    }}>
+      <label className="auth-field">Email reset code<input name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required autoFocus /></label>
+      <PasswordField name="password" label="New password" signup />
+      <PasswordField name="confirmPassword" label="Confirm password" signup />
+      <label className="auth-field">Authenticator or recovery code (if enabled)<input name="secondFactor" maxLength={32} /></label>
+      <button className="auth-submit" disabled={busy} type="submit">Reset password</button>
+      <div className="auth-options">
+        <button type="button" disabled={busy} onClick={() => void run(() => sendCode(email))}>Resend reset code</button>
+        <button type="button" disabled={busy} onClick={() => { setSent(false); setMessage(''); }}>Change email</button>
+      </div>
+    </form> : <form onSubmit={event => {
+      event.preventDefault();
+      const address = new FormData(event.currentTarget).get('email');
+      void run(() => sendCode(address));
+    }}>
+      <label className="auth-field">Account email<input name="email" autoComplete="email" type="email" defaultValue={email} required autoFocus /></label>
+      <button className="auth-submit" disabled={busy} type="submit">{busy ? 'Sending…' : 'Send reset code'}</button>
+    </form>}
+    {message && <p className="auth-message" role="status">{message}</p>}
+    <button className="auth-alternative" type="button" disabled={busy} onClick={onBack}>Back to sign in</button>
+  </div>;
+}
+
 export default function AuthDialog({ onClose, onComplete, plan, standalone = false }) {
   const router = useRouter();
   const dialog = useRef(null);
@@ -35,6 +91,8 @@ export default function AuthDialog({ onClose, onComplete, plan, standalone = fal
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [passwordError, setPasswordError] = useState('');
+  const [recovery, setRecovery] = useState(null);
+  const [loginEmail, setLoginEmail] = useState('');
 
   const [challenge, setChallenge] = useState(false);
 
@@ -50,6 +108,7 @@ export default function AuthDialog({ onClose, onComplete, plan, standalone = fal
     if (params.has('signup') || params.has('signin')) {
       setSignup(params.has('signup'));
       if (params.get('method') === 'phone') setLoginMethod('phone');
+      if (params.has('recover') && !params.has('signup')) setRecovery('');
       setOpened(true);
     }
   }, [standalone]);
@@ -87,6 +146,7 @@ export default function AuthDialog({ onClose, onComplete, plan, standalone = fal
     lastDetails.current = null;
     setRegistration(null);
     setChallenge(false);
+    setRecovery(null);
     setMessage('');
     setPasswordError('');
   }
@@ -146,19 +206,27 @@ export default function AuthDialog({ onClose, onComplete, plan, standalone = fal
           <section className="auth-card">
             <div className="auth-card-content">
               {standalone ? <div className="auth-home-modes" role="group" aria-label="Account access">
-                <button type="button" aria-pressed={!signup} onClick={() => signup && changeMode()}>Sign in</button>
+                <button type="button" aria-pressed={!signup && recovery === null} onClick={() => {
+                  if (signup) changeMode();
+                  else setRecovery(null);
+                }}>Sign in</button>
                 <button type="button" aria-pressed={signup} onClick={() => !signup && changeMode()}>Sign up</button>
               </div> : <p className="auth-eyebrow">WORKSPACE</p>}
-              <h1 id="auth-title" tabIndex={-1}>{registration ? "Verify your account" : standalone ? (signup ? 'Create your account' : 'Welcome back') : signup ? <>Begin your <em>story.</em></> : <>Welcome <em>back.</em></>}</h1>
+              <h1 id="auth-title" tabIndex={-1}>{recovery !== null ? 'Reset your password' : registration ? "Verify your account" : standalone ? (signup ? 'Create your account' : 'Welcome back') : signup ? <>Begin your <em>story.</em></> : <>Welcome <em>back.</em></>}</h1>
               {!standalone && <p className="auth-subtitle">{signup ? 'Curiosity brought you here. Let\u2019s make it count.' : 'Good to see you. Your next chapter awaits.'}</p>}
               {plan && <div className="auth-selected-plan" aria-label="Selected plan">
                 <span>Continue with <strong>{plan.name}</strong></span>
                 <span>&#8377;{plan.price} / {plan.period}</span>
               </div>}
-              {!signup && <div className="auth-methods" role="group" aria-label="Login with">
+              {!signup && recovery === null && <div className="auth-methods" role="group" aria-label="Login with">
                 {['email', 'phone'].map(method => <button type="button" key={method} aria-pressed={loginMethod === method} onClick={() => { setLoginMethod(method); setChallenge(false); setMessage(''); }}>{method === 'email' ? 'Email address' : 'Phone number'}</button>)}
               </div>}
-              {registration ? <SignupVerification details={registration} onComplete={complete} onBack={() => setRegistration(null)} /> : challenge ? <SecondFactor onComplete={complete} onBack={() => setChallenge(false)} /> : !signup && loginMethod === 'phone' ? <PhoneVerification onComplete={complete} /> : <form key={signup ? 'signup' : 'email'} onSubmit={submit} onInput={event => {
+              {recovery !== null ? <PasswordRecovery initialEmail={recovery} onBack={() => setRecovery(null)} onComplete={email => {
+                setLoginEmail(email);
+                setLoginMethod('email');
+                setRecovery(null);
+                setMessage('Password updated. Sign in with your new password.');
+              }} /> : registration ? <SignupVerification details={registration} onComplete={complete} onBack={() => setRegistration(null)} /> : challenge ? <SecondFactor onComplete={complete} onBack={() => setChallenge(false)} /> : !signup && loginMethod === 'phone' ? <PhoneVerification onComplete={complete} /> : <form key={signup ? 'signup' : 'email'} onSubmit={submit} onInput={event => {
                 if (signup) { event.currentTarget.elements.confirmPassword.setCustomValidity(''); setPasswordError(''); }
                 setMessage('');
               }}>
@@ -171,12 +239,14 @@ export default function AuthDialog({ onClose, onComplete, plan, standalone = fal
                   {passwordError && <p id="auth-password-error" className="auth-field-error auth-wide" role="alert">{passwordError}</p>}
                 </div> : <>
                   <label className="auth-field">{loginMethod === 'email' ? 'Email address' : 'Phone number'}
-                    <input name="identifier" type={loginMethod === 'email' ? 'email' : 'tel'} autoComplete={loginMethod === 'email' ? 'email' : 'tel'} placeholder={loginMethod === 'email' ? 'you@example.com' : '+919876543210'} pattern={loginMethod === 'phone' ? '[+]?[1-9][0-9]{7,14}' : undefined} title={loginMethod === 'phone' ? 'Include country code, without spaces. For example: +919876543210' : undefined} required />
+                    <input name="identifier" type="email" autoComplete="email" placeholder="you@example.com" defaultValue={loginEmail} required />
                   </label>
                   <PasswordField name="password" label="Password" />
                 </>}
                 {signup && <p className="auth-preview-note">Next sends an SMS code to your WhatsApp number. A second code will verify your email.</p>}
                 <button className={standalone ? `auth-submit ${landing.enter}` : "auth-submit"} type="submit" disabled={busy}>{busy ? 'Please wait…' : signup ? 'Next' : standalone ? 'Sign in' : 'Log in'}<span aria-hidden="true">{standalone ? '\u2192' : '\u2197'}</span></button>
+                {!signup && <button className="auth-alternative" type="button" disabled={busy} onClick={event =>
+                  setRecovery(event.currentTarget.form.elements.identifier.value)}>Forgot password?</button>}
                 {message && <p className="auth-message" role="status">{message}</p>}
               </form>}
               {!standalone && <div className="auth-footer">A new way to learn. A new place to begin.</div>}
