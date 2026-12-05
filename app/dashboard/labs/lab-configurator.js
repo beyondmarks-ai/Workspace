@@ -110,7 +110,7 @@ export default function LabConfigurator() {
       <div className="labs-checkout"><fieldset className="labs-time"><legend>Rental time</legend>
         <div>{[15,30,60].map(n => <label key={n}><input type="radio" name="minutes" checked={minutes === n} onChange={() => setMinutes(n)} />{n} min</label>)}</div>
       </fieldset>
-      <div className="labs-action"><button onClick={() => dialog.current.showModal()}>Review {plan.name} · up to {format(total)} credits</button>
+      <div className="labs-action"><button disabled={account===undefined} onClick={() => dialog.current.showModal()}>Review {plan.name} · up to {format(total)} credits</button>
         <small>Billing starts when your computer is ready.</small></div></div>
     </section>
     <dialog ref={dialog} className="labs-review" aria-labelledby="labs-review-title">
