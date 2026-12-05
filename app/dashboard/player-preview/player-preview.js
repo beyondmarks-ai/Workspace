@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { useEffect, useRef, useState } from 'react';
 import 'video.js/dist/video-js.css';
@@ -18,24 +18,39 @@ function IslandPlayer({ source }) {
     setError('');
     import('video.js').then(({ default: videojs }) => {
       if (disposed) return;
+      if (!videojs.getComponent('ClassroomAudioButton')) {
+        const AudioTrackButton = videojs.getComponent('AudioTrackButton');
+        const MenuItem = videojs.getComponent('MenuItem');
+        class ClassroomAudioButton extends AudioTrackButton {
+          createItems() {
+            const items = super.createItems();
+            this.hideThreshold_ = 0;
+            return items.length ? items : [new MenuItem(this.player(), {
+              label: 'Original audio', selectable: true, selected: true
+            })];
+          }
+        }
+        videojs.registerComponent('ClassroomAudioButton', ClassroomAudioButton);
+      }
       const element = document.createElement('video-js');
       element.classList.add('video-js');
       element.setAttribute('aria-label', source.title);
       mount.replaceChildren(element);
       player = videojs(element, {
         controls: true, playsinline: true, preload: 'auto', autoplay: false,
-        sources: [{ src: localUrl || source.url, type: source.file?.type || 'video/mp4' }],
+        sources: [{ src: localUrl || source.url, type: source.type || source.file?.type || 'video/mp4' }],
         playbackRates: [0.5, 0.75, 1, 1.25, 1.5, 2],
         userActions: { hotkeys: true },
         bigPlayButton: false,
         controlBar: {
           children: ['playToggle', 'currentTimeDisplay', 'timeDivider', 'durationDisplay',
-            'progressControl', 'volumePanel', 'subsCapsButton', 'playbackRateMenuButton', 'fullscreenToggle'],
+            'progressControl', 'volumePanel', 'classroomAudioButton', 'subsCapsButton', 'playbackRateMenuButton', 'fullscreenToggle'],
           volumePanel: { inline: false }
         }
       });
       player.on('error', () => setError(localUrl
         ? 'This file could not be played. Choose an MP4 supported by your browser.'
+        : source.type ? 'The audio demo could not load. Refresh the page or choose a video.'
         : 'The trial link may have expired. Choose final trial.mp4 from your device to continue.'));
     }).catch(() => {
       if (!disposed) setError('The player could not load. Refresh the page to try again.');
@@ -59,7 +74,9 @@ export default function PlayerPreview() {
   useEffect(() => {
     // Review links carry a read-only Azure signature in the fragment, outside page requests.
     const signature = new URLSearchParams(window.location.hash.slice(1));
-    if (signature.has('sig')) setSource({ url: trialUrl + '?' + signature, title: 'Final trial' });
+    if (new URLSearchParams(location.search).get('demo') === 'audio') {
+      setSource({ url: '/player/audio-demo.m3u8', type: 'application/x-mpegURL', title: 'Audio track demo' });
+    } else if (signature.has('sig')) setSource({ url: trialUrl + '?' + signature, title: 'Final trial' });
   }, []);
 
   return <section>
@@ -76,5 +93,6 @@ export default function PlayerPreview() {
       <button onClick={() => input.current.click()}>Choose video <span aria-hidden="true">→</span></button>
       <p>Play a video from your device.</p>
     </div>}
+    {!source?.type && <p><a className={styles.demo} href="?demo=audio">Try a video with multiple audio tracks ?</a></p>}
   </section>;
 }

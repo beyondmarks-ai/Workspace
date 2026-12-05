@@ -51,3 +51,9 @@
 @media(max-width:650px) {
   .page { padding-top: 94px; }
 }
+
+.demo { color: #613a24; font: 600 14px/1.5 system-ui,sans-serif; }
+.screen :global(.vjs-audio-button .vjs-menu-content) { max-height: min(10em,26vw); overflow-y: auto; }
+@media(max-width:370px) {
+  .screen :global(.vjs-time-divider), .screen :global(.vjs-duration) { display: none; }
+}
