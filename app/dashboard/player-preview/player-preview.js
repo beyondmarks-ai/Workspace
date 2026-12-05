@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import 'video.js/dist/video-js.css';
 import styles from './player.module.css';
 
+const trialNotes = '/player/final-trial-notes.pdf';
 const trialUrl = 'https://astra617db5store.blob.core.windows.net/workspace-player-preview/final-trial.mp4';
 
 function IslandPlayer({ source }) {
@@ -99,14 +100,25 @@ export default function PlayerPreview() {
     } else if (signature.has('sig') && new URLSearchParams(location.search).get('trial') === 'languages') {
       setSource({
         url: new URL('trial-audio/v1/master.m3u8', trialUrl).href + '?' + signature,
-        type: 'application/x-mpegURL', title: 'Final trial'
+        type: 'application/x-mpegURL', title: 'Final trial', notes: trialNotes
       });
-    } else if (signature.has('sig')) setSource({ url: trialUrl + '?' + signature, title: 'Final trial' });
+    } else if (signature.has('sig')) setSource({ url: trialUrl + '?' + signature, title: 'Final trial', notes: trialNotes });
   }, []);
 
   return <section>
     <div className={styles.heading}>
-      <div><p>Classroom player preview</p><h1>{source?.title || 'Video player'}</h1></div>
+      <div className={styles.lessonHeading}>
+        <p>Classroom player preview</p>
+        <div className={styles.titleRow}>
+          <h1>{source?.title || 'Video player'}</h1>
+          {source?.notes && <a className={styles.download} href={source.notes} download>
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M12 3v11m-4-4 4 4 4-4M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" />
+            </svg>
+            Download notes
+          </a>}
+        </div>
+      </div>
       <input type="file" accept="video/*,.mp4" ref={input} hidden aria-label="Choose a video" onChange={event => {
         const file = event.target.files?.[0];
         if (file) setSource({ file, title: file.name.replace(/\.[^.]+$/, '') || file.name });
