@@ -1,10 +1,23 @@
 const {markers,edit,load}=require('../store');
 const {arm,types,template,cleanup}=require('../azure');
 const {settle,halt}=require('../model');
+const net=require('node:net');
+function sshReady(ip){
+  if(net.isIP(ip)!==4)return false;
+  return new Promise(resolve=>{
+    const socket=net.connect({host:ip,port:22});
+    const done=value=>{socket.destroy();resolve(value);};
+    socket.setTimeout(3500,()=>done(false));
+    socket.once('data',data=>done(data.toString('ascii').startsWith('SSH-')));
+    socket.once('error',()=>done(false));
+    socket.once('close',()=>resolve(false));
+  });
+}
 async function reconcile(blob){
   const [uid,id]=blob.name.split('/');
   const marker=markers.getBlockBlobClient(blob.name);
-  const r=(await load(uid)).user.labRental;
+  let r;
+  try{r=(await load(uid)).user.labRental;}catch(e){if(e.statusCode!==404)throw e;}
   if(r?.id!==id || r.state==='closed'){
     if(Date.now()-new Date(blob.properties.lastModified).getTime()>600000) await marker.deleteIfExists();
     return;
@@ -28,7 +41,7 @@ async function reconcile(blob){
     if(['Failed','Canceled'].includes(status)){await change(v=>{v.state='ending';v.reason='Azure could not allocate this computer in the selected region.';});return;}
     if(status==='Succeeded'){
       const ip=(await arm('GET',types.ip,n))?.properties.ipAddress;
-      if(ip)await change(v=>{v.ip=ip;v.runningSince=now;v.expires=now+v.minutes*60000;v.state='ready';});
+      if(ip && await sshReady(ip))await change(v=>{v.ip=ip;v.runningSince=Date.now();v.expires=v.runningSince+v.minutes*60000;v.state='ready';});
     }
   }
   if(['pausing','resuming'].includes(r.state)){
@@ -37,7 +50,7 @@ async function reconcile(blob){
     if(r.state==='pausing'){
       if(power==='PowerState/deallocated')await change(v=>{v.state='paused';});
       else if(power==='PowerState/running' || power==='PowerState/stopped')await arm('POST',types.vm,n,undefined,'/deallocate');
-    }else if(power==='PowerState/running')await change(v=>{v.state='ready';v.runningSince=now;});
+    }else if(power==='PowerState/running' && await sshReady(r.ip))await change(v=>{v.state='ready';v.runningSince=Date.now();});
     else if(power==='PowerState/deallocated' || power==='PowerState/stopped')await arm('POST',types.vm,n,undefined,'/start');
   }
 }

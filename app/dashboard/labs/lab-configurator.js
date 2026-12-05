@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import regions from './regions.json';
+import regions from '../../../labs-service/regions.json';
 import { RegionPicker } from './region-picker';
 import { useEffect, useRef, useState } from 'react';
 import { accountChanged, useAccount } from '../../components/use-account';

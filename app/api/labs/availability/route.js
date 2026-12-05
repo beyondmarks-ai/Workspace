@@ -1,4 +1,4 @@
-﻿import regions from '../../../dashboard/labs/regions.json';
+﻿import regions from '../../../../labs-service/regions.json';
 import { quotaSlots } from '../../../../lib/lab-capacity.mjs';
 
 export const dynamic = 'force-dynamic';

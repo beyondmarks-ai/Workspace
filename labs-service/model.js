@@ -11,7 +11,7 @@ function validate(input) {
   const raw=Buffer.from(match[1],'base64');
   const exp=raw.length>15 ? raw.readUInt32BE(11) : 0;
   const offset=15+exp;
-  if (raw.readUInt32BE(0)!==7 || raw.toString('ascii',4,11)!=='ssh-rsa' || exp<1 || exp>8 || offset+4>raw.length || raw.readUInt32BE(offset)!==raw.length-offset-4 || raw.length-offset-4<256) fail('Use an RSA public key of at least 2048 bits.');
+  if (raw.length<4 || raw.readUInt32BE(0)!==7 || raw.toString('ascii',4,11)!=='ssh-rsa' || exp<1 || exp>8 || offset+4>raw.length || raw.readUInt32BE(offset)!==raw.length-offset-4 || raw.length-offset-4<256) fail('Use an RSA public key of at least 2048 bits.');
   if (!/^[a-f0-9-]{36}$/.test(requestId)) fail('Invalid rental request.');
   return {plan,region,gb,minutes,key:'ssh-rsa '+match[1],requestId,previous:input.previous||null,rate:plans[plan].rate+disks[gb]};
 }

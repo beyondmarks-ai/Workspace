@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import regions from './regions.json';
+import regions from '../../../labs-service/regions.json';
 
 const regionOptions = Object.entries(regions).sort((a, b) => a[1].name.localeCompare(b[1].name));
 
