@@ -70,7 +70,7 @@ function IslandPlayer({ source }) {
       player.on(['play', 'pause', 'ended', 'pointermove', 'pointerdown', 'pointerup', 'keydown', 'focusin'], wakeControls);
       player.on('error', () => setError(localUrl
         ? 'This file could not be played. Choose an MP4 supported by your browser.'
-        : source.type ? 'The audio demo could not load. Refresh the page or choose a video.'
+        : source.title === 'Audio track demo' ? 'The audio demo could not load. Refresh the page or choose a video.'
         : 'The trial link may have expired. Choose final trial.mp4 from your device to continue.'));
     }).catch(() => {
       if (!disposed) setError('The player could not load. Refresh the page to try again.');
@@ -96,6 +96,11 @@ export default function PlayerPreview() {
     const signature = new URLSearchParams(window.location.hash.slice(1));
     if (new URLSearchParams(location.search).get('demo') === 'audio') {
       setSource({ url: '/player/audio-demo.m3u8', type: 'application/x-mpegURL', title: 'Audio track demo' });
+    } else if (signature.has('sig') && new URLSearchParams(location.search).get('trial') === 'languages') {
+      setSource({
+        url: new URL('trial-audio/v1/master.m3u8', trialUrl).href + '?' + signature,
+        type: 'application/x-mpegURL', title: 'Final trial'
+      });
     } else if (signature.has('sig')) setSource({ url: trialUrl + '?' + signature, title: 'Final trial' });
   }, []);
 
