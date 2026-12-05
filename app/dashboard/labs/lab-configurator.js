@@ -16,6 +16,24 @@ const disks = [
 const diskPrice = rate => rate ? `+${rate} credit${rate === 1 ? '' : 's'}/min` : 'Included';
 const format = number => number.toLocaleString('en-IN');
 
+function RentalCountdown({expires}) {
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    const refresh = () => setNow(Date.now());
+    const timer = window.setInterval(refresh, 1000);
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', refresh);
+    };
+  }, []);
+  const seconds = Math.max(0, Math.ceil((expires - now) / 1000));
+  return <div className="labs-countdown" role="timer" aria-label="Rental time remaining">
+    <span>Time left</span>
+    <strong>{Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')}</strong>
+  </div>;
+}
+
 export default function LabConfigurator() {
   const account = useAccount();
   const [rental,setRental]=useState(null);
@@ -79,7 +97,10 @@ export default function LabConfigurator() {
     <section className="labs-options" aria-label="Configure a rental">
       {error && <p role="alert">{error}</p>}
       {rental && <section className="labs-session" aria-label="Your rental">
-        <h2>{rental.plan} · {({queued:'Preparing your computer',ready:'Ready to connect',pausing:'Pausing',paused:'Paused',resuming:'Resuming',ending:'Releasing resources',closed:'Rental ended'})[rental.state]}</h2>
+        <div className="labs-session-heading">
+          <h2>{rental.plan} · {({queued:'Preparing your computer',ready:'Ready to connect',pausing:'Pausing',paused:'Paused',resuming:'Resuming',ending:'Releasing resources',closed:'Rental ended'})[rental.state]}</h2>
+          {Number.isFinite(rental.expires) && active && rental.state!=='ending' && <RentalCountdown expires={rental.expires}/>}
+        </div>
         <p>{regions[rental.region]?.name} · {rental.gb} GB SSD · {rental.rate} credits/min</p>
         {rental.expires && active && <p>Files available until {new Date(rental.expires).toLocaleTimeString()}.</p>}
         {rental.state==='ready' && <code>ssh student@{rental.ip}</code>}
