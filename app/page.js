@@ -19,6 +19,12 @@ export default function Home() {
       ['alter','https://alter.beyondmarks.ai/'], ['workshop','https://dashboard.beyondmarks.ai/dashboard'],
       ['atlas','https://atlas.beyondmarks.ai/' + (location.hash.startsWith('#/') ? location.hash : '')], ['pricing','/pricing?resume=1']
     ]);
+    const codexRequest = params.get('codex_request');
+    if (codexRequest && codexRequest.length <= 1024) {
+      const authorize = new URL('https://dashboard.beyondmarks.ai/api/codex/authorize');
+      authorize.search = new URLSearchParams(codexRequest);
+      apps.set('codex', authorize.href);
+    }
     const destination = apps.get(params.get('from'));
     if (destination) window.location.replace(destination);
   }, [account]);
