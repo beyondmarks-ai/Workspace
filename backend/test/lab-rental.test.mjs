@@ -1,0 +1,30 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {generateKeyPairSync,randomUUID} from 'node:crypto';
+import {createRequire} from 'node:module';
+import * as wallet from '../../labs-service/workspace-allowance.mjs';
+const require=createRequire(import.meta.url);
+const {reserve,command,settle,validate}=require('../../labs-service/model');
+const pub=generateKeyPairSync('rsa',{modulusLength:2048}).publicKey.export({format:'jwk'});
+const parts=[Buffer.from('ssh-rsa'),Buffer.from(pub.e,'base64url'),Buffer.concat([Buffer.alloc(1),Buffer.from(pub.n,'base64url')])];
+const key='ssh-rsa '+Buffer.concat(parts.flatMap(b=>{const n=Buffer.alloc(4);n.writeUInt32BE(b.length);return [n,b];})).toString('base64');
+const config=validate({plan:'Basic',region:'centralindia',gb:128,minutes:15,key,requestId:randomUUID()});
+test('one hold, rounded running time, early release and idempotent settlement',()=>{
+  const u={id:'test',credits:150,verified:true};
+  reserve(u,config,'r',wallet,100); reserve(u,config,'r',wallet,100);
+  assert.equal(u.credits,45);
+  assert.throws(()=>reserve(u,{...config,requestId:randomUUID()},'other',wallet,101));
+  Object.assign(u.labRental,{state:'ready',runningSince:100,expires:900100});
+  command(u.labRental,'pause','r',60101);
+  u.labRental.state='paused'; command(u.labRental,'resume','r',70000);
+  Object.assign(u.labRental,{state:'ready',runningSince:71000});
+  command(u.labRental,'end','r',72000);settle(u,wallet,73000);settle(u,wallet,74000);
+  assert.equal(u.credits,136);assert.equal(u.creditLedgerOutbox.length,1);
+});
+test('zero charge on provisioning failure, validated options and authorization',()=>{
+  assert.throws(()=>validate({...config,key:'private'}));assert.throws(()=>validate({...config,gb:123}));
+  assert.throws(()=>reserve({credits:10000},config,'r',wallet,100));
+  assert.throws(()=>reserve({verified:true,credits:10},config,'r',wallet,100));
+  const u={verified:true,credits:200};reserve(u,config,'r',wallet,100);settle(u,wallet,500);
+  assert.equal(u.credits,200);assert.equal(u.labRental.charged,0);
+});

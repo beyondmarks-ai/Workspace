@@ -142,3 +142,11 @@
   .labs-disk-price { font-size:11px; }
   .labs-region-status { font-size:12px; }
 }
+.labs-hero h1 small { display:block; margin-bottom:7px; color:var(--copper); font:600 clamp(11px,1vw,14px)/1.2 Manrope,Arial,sans-serif; letter-spacing:.05em; }
+.labs-session { padding:20px; background:#201d1b; border:1px solid #655042; border-radius:14px; margin-bottom:24px; }
+.labs-session p,.labs-session code { display:block; margin:8px 0; }
+.labs-session button { margin:6px 8px 0 0; }
+.labs-launch { display:grid; gap:8px; margin:14px 0; }
+.labs-launch textarea { display:block; width:100%; padding:8px; margin-top:4px; font:inherit; }
+.labs-review { max-height:88svh; overflow:auto; }
+.labs-shell button:disabled { opacity:.55; cursor:default; }
