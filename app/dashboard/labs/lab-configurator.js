@@ -1,0 +1,53 @@
+﻿'use client';
+
+import Link from 'next/link';
+import { useRef, useState } from 'react';
+import { useAccount } from '../../components/use-account';
+
+const plans = [
+  { name: 'Basic', cpu: 2, ram: 4, rate: 6 },
+  { name: 'Standard', cpu: 2, ram: 8, rate: 14 },
+  { name: 'Performance', cpu: 4, ram: 16, rate: 30 }
+];
+const format = number => number.toLocaleString('en-IN');
+
+export default function LabConfigurator() {
+  const account = useAccount();
+  const [plan, setPlan] = useState(plans[0]);
+  const [minutes, setMinutes] = useState(30);
+  const dialog = useRef(null);
+  const total = plan.rate * minutes;
+  const balance = account && Number(account.credits ?? 0);
+
+  return <main className="labs-shell">
+    <header className="labs-hero">
+      <div className="labs-wallet">{account ? <><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v13c0 4 16 4 16 0V5M4 11c0 4 16 4 16 0"/></svg>{format(balance)} credits</> : account === null ? <Link href="/?signin=1">Sign in</Link> : null}</div>
+      <div><h1>Labs</h1><p>Rent a cloud computer.</p></div>
+      <img className="labs-emblem" src="/labs/emblem.webp" alt="" fetchPriority="high" width="440" height="480"/>
+    </header>
+    <section className="labs-options" aria-label="Configure a rental">
+      <fieldset className="labs-plans"><legend>Choose a computer</legend>
+        <div className="labs-grid">{plans.map(choice => <label className="labs-card" key={choice.name}>
+          <input type="radio" name="computer" checked={plan === choice} onChange={() => setPlan(choice)} />
+          <span className="labs-plan-name">{choice.name}</span>
+          <span className="labs-spec">{choice.cpu} vCPUs · {choice.ram} GB RAM</span>
+          <span className="labs-rate">{choice.rate} credits/min</span>
+        </label>)}</div>
+      </fieldset>
+      <div className="labs-checkout"><fieldset className="labs-time"><legend>Rental time</legend>
+        <div>{[15,30,60].map(n => <label key={n}><input type="radio" name="minutes" checked={minutes === n} onChange={() => setMinutes(n)} />{n} min</label>)}</div>
+      </fieldset>
+      <div className="labs-action"><button onClick={() => dialog.current.showModal()}>Review {plan.name} · up to {format(total)} credits</button>
+        <small>Billing starts when your computer is ready.</small></div></div>
+    </section>
+    <dialog ref={dialog} className="labs-review" aria-labelledby="labs-review-title">
+      <h2 id="labs-review-title">{plan.name} rental</h2>
+      <p>{plan.cpu} vCPUs · {plan.ram} GB RAM</p>
+      <dl><div><dt>Rental time</dt><dd>{minutes} minutes</dd></div><div><dt>Price per minute</dt><dd>{plan.rate} credits</dd></div>
+      <div><dt>Maximum charge</dt><dd>{format(total)} credits</dd></div>
+      {account && <div><dt>Your balance</dt><dd>{format(balance)} credits</dd></div>}</dl>
+      <p>Cloud rentals are not open yet. Reviewing this estimate uses no credits.</p>
+      <form method="dialog"><button autoFocus>Back to plans</button></form>
+    </dialog>
+  </main>;
+}
