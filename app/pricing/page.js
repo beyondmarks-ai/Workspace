@@ -19,7 +19,11 @@ const plans = [
       "Multilingual notes mixed with English",
       "Full video lesson library",
       "1 month of class access",
-      "0 AI/API credits",
+      {
+        label: "0 AI/API credits per 30 days",
+        daily: "0 credits per day",
+        demo: "Video classes are included in this plan.",
+      },
     ],
   },
   {
@@ -39,7 +43,8 @@ const plans = [
       },
       {
         label: "15,000 AI/API credits per 30 days",
-        demo: "500 credits are added daily, starting at payment confirmation. Includes GPT-5.3-Codex.",
+        daily: "500 credits per day",
+        demo: "Credits start at payment confirmation. Includes GPT-5.3-Codex.",
       },
       "Unused credits carry forward until plan expiry",
     ],
@@ -55,7 +60,8 @@ const plans = [
       "6 months of classes and notes",
       {
         label: "45,000 AI/API credits per 30 days",
-        demo: "1,500 credits are added daily, starting at payment confirmation.",
+        daily: "1,500 credits per day",
+        demo: "Credits start at payment confirmation.",
       },
       "Unused credits carry forward until plan expiry",
       {
@@ -88,13 +94,16 @@ export default function Pricing() {
                 {plan.features.map(feature => (
                   <li key={typeof feature === "string" ? feature : feature.label}>
                     {typeof feature === "string" ? feature : (
-                      <span
-                        className="feature-demo"
-                        data-demo={feature.demo}
-                        aria-label={`${feature.label}. ${feature.demo}`}
-                        tabIndex="0"
-                      >
-                        {feature.label}
+                      <span>
+                        <span
+                          className="feature-demo"
+                          data-demo={feature.demo}
+                          aria-label={`${feature.label}. ${feature.demo}`}
+                          tabIndex="0"
+                        >
+                          {feature.label}
+                        </span>
+                        {feature.daily && <span className="plan-daily-credits">{feature.daily}</span>}
                       </span>
                     )}
                   </li>

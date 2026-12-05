@@ -387,6 +387,12 @@ button, input, textarea { font: inherit; }
   box-shadow: 0 0 10px rgba(255, 106, 24, .8);
 }
 
+.plan-daily-credits {
+  display: block;
+  margin-top: 4px;
+  color: #ded3ca;
+}
+
 .feature-demo {
   position: relative;
   display: inline-block;
