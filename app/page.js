@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import Image from 'next/image';
 import PhoneProfile from './components/PhoneProfile';
 import { needsPhoneName } from './components/phone-profile.mjs';
 import AuthDialog from './components/AuthDialog';
@@ -34,5 +35,18 @@ export default function Home() {
   else if (!account) content = <AuthDialog standalone />;
   else if (needsPhoneName(account)) content = <PhoneProfile account={account} />;
   else content = <WorkspaceLanding account={account} />;
-  return <div className={headerStyles.home}><HomeHeader />{content}</div>;
+  return <div className={headerStyles.home}>
+    <HomeHeader />
+    {content}
+    {account !== undefined && !needsPhoneName(account) && <footer className={headerStyles.sponsors} aria-label="Sponsors">
+      <p>Sponsored by</p>
+      <div className={headerStyles.sponsorMarks}>
+        <Image className={headerStyles.openaiMark} src="/sponsors/openai-wordmark.svg" alt="OpenAI" width={1212} height={542} unoptimized />
+        <span className={headerStyles.azureMark}>
+          <Image src="/sponsors/microsoft-azure-4k.png" alt="" width={27} height={25} />
+          Microsoft Azure
+        </span>
+      </div>
+    </footer>}
+  </div>;
 }

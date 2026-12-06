@@ -56,7 +56,23 @@
 .product small { color: #6a584a; margin-top: 2px; font-size: 13px; }
 .product > span:last-child, .email { color: #80401f; }
 .email { display: inline-flex; align-items: center; min-height: 44px; margin-inline: 5px; text-underline-offset: 3px; }
-.home :global(.auth-home .auth-scene) { padding-top: max(88px, calc(env(safe-area-inset-top) + 72px)); padding-bottom: 88px; }
+.home :global(.auth-home .auth-scene) { padding-top: max(88px, calc(env(safe-area-inset-top) + 72px)); padding-bottom: 112px; }
+.sponsors {
+  position: absolute;
+  inset-inline: 0;
+  bottom: max(23px, env(safe-area-inset-bottom));
+  width: max-content;
+  max-width: calc(100% - 32px);
+  margin-inline: auto;
+  color: #362920;
+  font-family: Manrope, Arial, sans-serif;
+  text-align: center;
+}
+.sponsors p { margin: 0 0 -4px; color: #625247; font-size: .75rem; font-weight: 650; letter-spacing: .08em; }
+.sponsorMarks { display: flex; align-items: center; gap: clamp(8px, 1.1vw, 16px); }
+.openaiMark { display: block; width: clamp(110px, 14vw, 140px); height: auto; }
+.azureMark { display: flex; align-items: center; gap: 7px; padding-left: clamp(10px, 1.4vw, 19px); border-left: 1px solid #cbbbaf; font-size: clamp(.84rem, 1.1vw, .98rem); font-weight: 700; white-space: nowrap; }
+.azureMark img { display: block; }
 @media (max-width: 600px) {
   .header { top: max(12px, env(safe-area-inset-top)); }
 }
