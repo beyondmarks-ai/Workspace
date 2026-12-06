@@ -82,26 +82,27 @@
 .serviceLinks a:hover, .inlineLink:hover { color: #4f2514; }
 .inlineLink { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: 5px; }
 .mobileLabel { display: none; }
-.scaling { padding: clamp(18px, 4vw, 44px); border: 1px solid #dabc9e; border-radius: 18px; background: #f2e4d5; }
+.scaling { padding: clamp(14px, 3.5vw, 42px); border: 1px solid var(--line); border-radius: 18px; background: #f2e8dc; }
 .scaling h2 { margin-top: 4px; }
-.experiments { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 12px; margin: 20px 0 8px; padding: 0; list-style: none; counter-reset: experiment; }
-.experiments li { position: relative; padding: 17px 16px 16px; border-top: 2px solid #9c5c34; border-radius: 7px; background: var(--paper); counter-increment: experiment; }
-.experiments h3 { font-size: 1rem; color: var(--ink); }
-.experiments h3::before { content: counter(experiment) '. '; color: var(--ember); }
-.experiments p { margin-top: 8px; color: var(--muted); font-size: .875rem; }
-.experiments strong { color: var(--ink); }
+.experimentFrame { margin-block: 22px 6px; }
+.experimentTable thead th:nth-child(1) { width: 28%; }
+.experimentTable thead th:nth-child(2) { width: 39%; }
+.experimentTable thead th:nth-child(3) { width: 33%; }
+.experimentName { display: grid; grid-template-columns: 2rem minmax(0, 1fr); align-items: baseline; gap: 6px; }
+.experimentName > span { color: var(--ember); font-size: .8rem; font-variant-numeric: tabular-nums; }
 .azureSection { margin-top: clamp(44px, 7vw, 90px); }
-.serviceGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); align-items: start; gap: 14px; margin-top: 22px; }
-.serviceGroup { padding: 20px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); }
-.serviceGroup h3 { font: 650 1.15rem/1.28 Manrope, Arial, sans-serif; }
-.serviceGroup dl { margin-top: 10px; }
-.serviceGroup dl > div { padding-block: 10px; border-bottom: 1px solid var(--line); }
-.serviceGroup dl > div:last-child { padding-bottom: 0; border-bottom: 0; }
-.serviceGroup dl > div:target { background: #f4e3d1; outline: 3px solid #f4e3d1; border-radius: 3px; }
-.serviceGroup dt { color: var(--ink); font-weight: 800; }
-.serviceGroup dd, .companions p { margin-top: 3px; color: var(--muted); font-size: .875rem; }
+.serviceDirectory { margin-top: 22px; overflow: hidden; border: 1px solid var(--line); border-radius: 16px; background: var(--paper); }
+.serviceGroup { display: grid; grid-template-columns: minmax(11rem, .7fr) minmax(0, 3fr); }
+.serviceGroup + .serviceGroup { border-top: 1px solid var(--line); }
+.serviceGroup h3 { padding: 18px clamp(14px, 1.9vw, 26px); color: var(--ember); background: #f3e8da; font: 650 1.16rem/1.3 'Playfair Display', Georgia, serif; }
+.serviceGroup dl > div { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 2fr); gap: 8px 20px; padding: 15px clamp(14px, 1.9vw, 26px); overflow-wrap: anywhere; }
+.serviceGroup dl > div + div { border-top: 1px solid var(--line); }
+.serviceGroup dl > div:target { background: #f4e3d1; box-shadow: inset 3px 0 var(--ember); }
+.serviceGroup dt { color: var(--ink); font-size: .875rem; font-weight: 800; }
+.serviceGroup dd, .companions p { color: var(--muted); font-size: .875rem; }
 .companions { margin-top: 24px; }
 .companions h3 { font-size: 1rem; }
+.companions p { margin-top: 3px; }
 .footer { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 5px 20px; margin-top: 38px; border-top: 1px solid var(--line); padding-block: 12px; }
 .footer a { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; color: var(--ember); font-weight: 750; font-size: .875rem; }
 .page [id] { scroll-margin-block-start: 18px; }
@@ -115,10 +116,13 @@
   .moduleTable tbody :is(th, td) { padding: 9px; border: 0; }
   .moduleTable tbody th { grid-column: 1 / -1; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
   .mobileLabel { display: block; margin-bottom: 5px; color: var(--ember); font-size: .8rem; font-weight: 800; }
+  .serviceGroup { grid-template-columns: minmax(0, 1fr); }
+  .serviceGroup h3 { padding-block: 12px; }
 }
 @media (max-width: 540px) {
   .sectionNav { column-gap: 17px; }
   .sectionNav a { font-size: .8rem; }
   .moduleTable tbody tr { grid-template-columns: minmax(0, 1fr); padding: 10px; }
   .moduleTable tbody td { padding-block: 8px; }
+  .serviceGroup dl > div { grid-template-columns: minmax(0, 1fr); gap: 4px; }
 }

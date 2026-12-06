@@ -89,17 +89,28 @@ export default function CoursePage() {
           <p className={styles.eyebrow}>Module 12 lab</p>
           <h2 id="scaling-title">The 100-Student Class</h2>
           <p>Use Codex to write a repeatable load test for the class catalog. Keep the dataset and request pattern fixed, and change one part of the Azure setup per run.</p>
-          <ol className={styles.experiments}>
-            {scalingExperiments.map(([name, action, observation]) => <li key={name}>
-              <h3>{name}</h3><p>{action}</p><p><strong>Observe</strong> {observation}</p>
-            </li>)}
-          </ol>
+          <div className={`${styles.tableFrame} ${styles.experimentFrame}`}>
+            <table className={`${styles.moduleTable} ${styles.experimentTable}`} role="table" aria-labelledby="scaling-title">
+              <thead role="rowgroup"><tr role="row">
+                <th role="columnheader" scope="col">Experiment</th>
+                <th role="columnheader" scope="col">Run in Azure</th>
+                <th role="columnheader" scope="col">What to observe</th>
+              </tr></thead>
+              <tbody role="rowgroup">
+                {scalingExperiments.map(([name, action, observation], index) => <tr role="row" key={name}>
+                  <th role="rowheader" scope="row"><span className={styles.experimentName}><span>{String(index + 1).padStart(2, '0')}</span>{name}</span></th>
+                  <td role="cell"><span className={styles.mobileLabel} aria-hidden="true">Run in Azure</span>{action}</td>
+                  <td role="cell"><span className={styles.mobileLabel} aria-hidden="true">What to observe</span>{observation}</td>
+                </tr>)}
+              </tbody>
+            </table>
+          </div>
           <a className={styles.inlineLink} href="#module-12">Back to Module 12 <span aria-hidden="true">↑</span></a>
         </section>
         <section className={styles.azureSection} id="azure" aria-labelledby="azure-title">
           <h2 id="azure-title">Azure services used in the course</h2>
           <p>Start locally and add each service as your project needs it. More involved setups, such as Kubernetes and network protection, can be demonstrated in a shared instructor environment.</p>
-          <div className={styles.serviceGrid}>
+          <div className={styles.serviceDirectory}>
             {azureGroups.map(group => <section className={styles.serviceGroup} key={group.title}>
               <h3>{group.title}</h3>
               <dl>{Object.entries(group.services).map(([id, [name, description]]) => <div key={id} id={`azure-${id}`}>
