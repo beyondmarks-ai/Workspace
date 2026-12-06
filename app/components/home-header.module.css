@@ -64,14 +64,14 @@
   width: max-content;
   max-width: calc(100% - 32px);
   margin-inline: auto;
-  color: #362920;
+  color: #15110e;
   font-family: Manrope, Arial, sans-serif;
   text-align: center;
 }
-.sponsors p { margin: 0 0 -4px; color: #625247; font-size: .75rem; font-weight: 650; letter-spacing: .08em; }
+.sponsors p { margin: 0 0 -4px; color: #2e231c; font-size: .75rem; font-weight: 800; letter-spacing: .08em; }
 .sponsorMarks { display: flex; align-items: center; gap: clamp(8px, 1.1vw, 16px); }
-.openaiMark, .azureMark { display: flex; align-items: center; font-size: clamp(.84rem, 1.1vw, .98rem); font-weight: 700; white-space: nowrap; }
-.openaiMark img { width: clamp(48px, 5vw, 56px); height: auto; margin-inline: -9px -5px; }
+.openaiMark, .azureMark { display: flex; align-items: center; font-size: clamp(.84rem, 1.1vw, .98rem); font-weight: 800; white-space: nowrap; }
+.openaiMark img { width: clamp(56px, 5.5vw, 64px); height: auto; margin-inline: -10px -6px; }
 .azureMark { gap: 7px; padding-left: clamp(10px, 1.4vw, 19px); border-left: 1px solid #cbbbaf; }
 .azureMark img { display: block; }
 @media (max-width: 600px) {
