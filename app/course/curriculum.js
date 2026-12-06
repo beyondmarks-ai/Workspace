@@ -1,0 +1,108 @@
+﻿export const azureGroups = [
+  { title: 'AI and retrieval', services: {
+    foundry: ['Azure OpenAI in Microsoft Foundry', 'Use configured model deployments for inference and compare them with the direct OpenAI API. Model and fine-tuning access depend on the teaching deployment.'],
+    search: ['Azure AI Search', 'Index lesson chunks and run keyword, vector, and hybrid retrieval with metadata filters.'],
+  } },
+  { title: 'Hosting and background jobs', services: {
+    app: ['Azure App Service', 'Host the API, run instance-scaling experiments, and validate releases in deployment slots.'],
+    functions: ['Azure Functions', 'Run queue and timer triggers, background generation, and cleanup jobs.'],
+    bus: ['Azure Service Bus', 'Queue jobs, publish completion events, and investigate failed jobs in a dead-letter queue.'],
+    vms: ['Azure Virtual Machines', 'Provide an optional remote lab for command-line work, networking, and local replicas.'],
+    aks: ['Azure Kubernetes Service', 'Demonstrate pods, service discovery, readiness, and rolling deployments in a shared instructor environment.'],
+    registry: ['Azure Container Registry', 'Store versioned container images for the Kubernetes deployment.'],
+  } },
+  { title: 'Files and application data', services: {
+    blob: ['Azure Blob Storage', 'Store notes, media, evaluation datasets, and private files. Test temporary file access and recovery.'],
+    postgres: ['Azure Database for PostgreSQL Flexible Server', 'Store lessons, jobs, student progress, and credit transactions. Explore query plans, read replicas, and restore.'],
+  } },
+  { title: 'Networking and security', services: {
+    dns: ['Azure DNS', 'Trace records and resolution using the teaching domain.'],
+    apim: ['Azure API Management', 'Provide a common API endpoint and apply routing, access policies, quotas, and rate limits.'],
+    frontdoor: ['Azure Front Door', 'Demonstrate edge routing, CDN caching, and how public lesson assets are served closer to students.'],
+    waf: ['Azure Web Application Firewall', 'Show an edge policy for public HTTP traffic in an instructor-led security demonstration.'],
+    ddos: ['Azure DDoS Protection', 'Discuss protection for supported Azure network resources in the instructor environment.'],
+    vault: ['Azure Key Vault', 'Store backend credentials and control which service can access them.'],
+    identity: ['Microsoft Entra ID, managed identities, and Azure RBAC', 'Give services identities and grant least-privilege access to Azure resources.'],
+  } },
+  { title: 'Monitoring and load testing', services: {
+    monitor: ['Azure Monitor', 'Collect infrastructure metrics, set alerts, and inspect autoscaling and incidents.'],
+    insights: ['Application Insights', 'Trace requests across the backend, database, model calls, and workers.'],
+    load: ['Azure Load Testing', 'Run a bounded load experiment against staging or compare results with a local load runner.'],
+  } },
+];
+
+export const azureServices = Object.assign({}, ...azureGroups.map(group => group.services));
+
+export const courseParts = [
+  { id: 'build', label: 'Build the app', title: 'Build the first AI app',
+    summary: 'Go from your first terminal command to a study app with chat, images, voice, and video.', modules: [
+    { title: 'How an AI app works', concepts: ['AI tools, models, and APIs', 'What happens when you enter a URL', 'Frontend, backend, and database', 'PowerShell, Git, and Node.js setup', 'API keys, tokens, and cloud credentials', 'Local requests and status codes'],
+      project: ['Your First AI Study Page', 'Build a text input and backend route with Codex. Start with a fixed response so you can trace every step.'], services: ['app'], demo: 'Follow a request in DevTools, stop the local backend, and identify which part failed.' },
+    { title: 'Learn Codex from scratch', concepts: ['What Codex can do', 'CLI installation on Windows', 'Academy device sign-in and credits', 'Task prompts and project context', 'Command permissions and Git diffs', 'Tests, debugging, and commits'],
+      project: ['Build a Lesson Viewer with Codex', 'Have Codex inspect a starter repo, plan a feature, and add a test for an unavailable lesson.'], services: ['vms'], demo: 'Show an initial failing test, the implementation diff, and the passing result. Explain the change yourself.' },
+    { title: 'OpenAI API and chat', concepts: ['OpenAI project and API keys', 'GPT, Claude, and Gemini APIs', 'Prompt engineering', 'Tokens and context windows', 'Streaming and cancellation', 'Conversation history and summaries'],
+      project: ['Study Chat', 'Build a streaming chat interface with saved conversations and a Stop button.'], services: ['app', 'foundry', 'postgres'], demo: 'Compare two prompts and measure input usage for full history versus summarized context.' },
+    { title: 'Images, voice, and video', concepts: ['Image generation', 'Reference-based image editing', 'Text-to-speech', 'Speech-to-text', 'Storyboards and video jobs', 'Captions, audio tracks, and notes downloads'],
+      project: ['Lesson Media Studio', 'Generate a lesson diagram and audio, create a short video preview with an available provider, and build the player.'], services: ['app', 'blob'], demo: 'Switch between English and Kannada audio. Retry a failed media step while keeping the approved outputs.' },
+  ] },
+  { id: 'ai-system', label: 'Engineer AI', title: 'Engineer the AI system',
+    summary: 'Turn model calls into a system that retrieves evidence, uses tools, and can be evaluated.', modules: [
+    { title: 'Structured outputs and tool calling', concepts: ['JSON schemas', 'Output validation and parsing', 'Function calling', 'Tool permissions, timeouts, and retries', 'Connecting tools with LangChain', 'Bounded AI agents'],
+      project: ['Course Finder', 'Turn a student request into a validated course search and render the result as a lesson card. Compare direct API calls with LangChain.'], services: ['app', 'postgres'], demo: 'Send an invalid tool argument and show the backend rejecting it. Then run a valid search.' },
+    { title: 'Data pipelines, embeddings, and RAG', concepts: ['Document ingestion', 'Cleaning, deduplication, and enrichment', 'Chunking notes and transcripts', 'Generating embeddings', 'Vector indexing', 'Document chat and citations'],
+      project: ['Ask My Notes', 'Upload a PDF, extract the text, index chunks, and answer questions with references to the document.'], services: ['blob', 'search', 'app'], demo: 'Open the passage cited by the answer. Edit or delete a document and verify the index changes.' },
+    { title: 'Retrieval and context engineering', concepts: ['Keyword and vector retrieval', 'Hybrid search', 'Metadata and access filters', 'Reranking', 'Context selection and token budgets', 'Retrieval evaluation and reindexing'],
+      project: ['Improve Lesson Search', 'Compare search methods on the same questions, then add reranking and a context budget.'], services: ['search', 'app'], demo: 'Measure retrieval quality and context size. Verify that a second student cannot retrieve private notes from the first account.' },
+    { title: 'Model evaluation, routing, and fine-tuning', concepts: ['Evaluation datasets', 'Accuracy, groundedness, and task success', 'Quality, latency, and cost comparisons', 'Model routing', 'Prompting vs retrieval vs fine-tuning', 'Training and held-out evaluation'],
+      project: ['Model Comparison Lab', 'Build a repeatable evaluation runner and route easier questions to a lower-cost model. Try fine-tuning in a shared demo when supported.'], services: ['foundry', 'blob', 'insights'], demo: 'Compare models on the same dataset and explain a routing decision using quality, time, and cost.' },
+    { title: 'Agent orchestration, safety, and review', concepts: ['Multi-step workflows', 'Agent state and memory', 'Coordination across agents', 'Human approval and escalation', 'Prompt injection defenses and guardrails', 'Privacy, retention, and auditability'],
+      project: ['Lesson Writer and Reviewer', 'Draft, review, and approve a lesson using separate workflow steps. Require a teacher decision before publishing.'], services: ['bus', 'postgres', 'app'], demo: 'Show a draft being rejected, revised, and approved. Verify that text in a document cannot grant an agent extra permissions.' },
+  ] },
+  { id: 'distributed', label: 'Design the backend', title: 'Design the backend and distributed system',
+    summary: 'Follow requests, handle load, and move slow work into reliable background jobs.', modules: [
+    { title: 'Networking and service communication', concepts: ['DNS, records, and TTLs', 'TCP vs UDP', 'HTTP/2 and HTTP/3', 'TLS and encryption in transit', 'REST and gRPC', 'Reverse proxies and load balancers'],
+      project: ['Follow One Request', 'Add a diagnostic route that returns a request ID and the serving instance. Compare a public REST call with an internal gRPC example.'], services: ['dns', 'app', 'frontdoor'], demo: 'Trace a request from the browser to the backend. Identify whether a controlled failure happened at DNS, TLS, or the app.' },
+    { title: 'API gateways and real-time updates', concepts: ['Azure API Management', 'Rate limiting and quotas', 'Server-Sent Events', 'WebSockets', 'Long polling', 'Reliable webhooks'],
+      project: ['Live Job Progress', 'Build a status screen for an image or video job. Prototype three update methods and use the one that fits the workflow.'], services: ['apim', 'app'], demo: 'Reconnect a client, resend a webhook, and check that the final status is correct. Show what changes when the request limit is reached.' },
+    { title: 'Caching, CDNs, and scaling', concepts: ['Cache strategies and invalidation', 'CDNs and edge caching', 'Vertical scaling', 'Horizontal scaling', 'Autoscaling and cooldowns', 'Capacity and bottlenecks'],
+      project: ['The 100-Student Class', 'Load-test the same class catalog on one instance, a larger instance, and multiple instances. Compare caching as a separate experiment.'], services: ['app', 'frontdoor', 'blob', 'insights', 'monitor'], demo: 'Measure throughput, p95 latency, errors, and instance count. Identify when PostgreSQL remains the bottleneck.' },
+    { title: 'Reliability and safe retries', concepts: ['Timeouts and deadlines', 'Retries, exponential backoff, and jitter', 'Circuit breakers', 'Fallbacks and error handling', 'Idempotency keys', 'Backpressure and overload tests'],
+      project: ['The Double-Charge Lab', 'Make generation requests safe to retry when the server saved the job but the student never received the response.'], services: ['app', 'postgres', 'insights'], demo: 'Retry the same request and verify one job, one credit reservation, and a trace showing both attempts.' },
+    { title: 'Queues and event-driven architecture', concepts: ['Message queues', 'Publish/subscribe', 'Event-driven design', 'Duplicate and out-of-order messages', 'Dead-letter queues', 'Cron jobs and scheduled functions'],
+      project: ['Video Generation Pipeline', 'Queue jobs, publish completion events, and schedule cleanup. Isolate repeatedly failing jobs for investigation.'], services: ['bus', 'functions', 'blob'], demo: 'Pause a worker while the API accepts jobs, then restart it and watch the backlog drain. Inspect an isolated failed job.' },
+    { title: 'Build the backend on Azure', concepts: ['Subscriptions, resource groups, and regions', 'App Service deployment', 'Functions and worker triggers', 'Private Blob Storage', 'PostgreSQL networking', 'Key Vault, managed identity, and IAM'],
+      project: ['Deploy the Workspace Backend', 'Move the API and workers from local development into a staged Azure environment with scoped permissions.'], services: ['app', 'functions', 'blob', 'postgres', 'vault', 'identity'], demo: 'Show a worker reading its assigned files. Verify that access to a separate test resource is denied.' },
+  ] },
+  { id: 'data-security', label: 'Data and deployment', title: 'Data, security, and deployment',
+    summary: 'Make the database faster and safer, isolate student accounts, and release changes with a rollback plan.', modules: [
+    { title: 'PostgreSQL performance and schema changes', concepts: ['Relational data models and constraints', 'Database indexing', 'Query optimization with EXPLAIN', 'N+1 queries', 'Connection pooling', 'Migrations and schema versioning'],
+      project: ['Fix a Slow Student Dashboard', 'Seed lesson and progress records, identify the slow query, and tune the database and API.'], services: ['postgres', 'app'], demo: 'Show the before-and-after query plans and timings. Run a migration compatible with the preceding app version.' },
+    { title: 'Database scaling and distributed consistency', concepts: ['Replication and lag', 'Read replicas', 'Table partitioning', 'Sharding and shard keys', 'Leader election', 'CAP, network partitions, and eventual consistency'],
+      project: ['The Stale Progress Problem', 'Mark a lesson complete, observe a lagging reader, and implement a read that sees the student’s latest update.'], services: ['postgres', 'vms'], demo: 'Explain which screens can tolerate stale data. Demonstrate replica lag and compare partitioning, replication, and sharding.' },
+    { title: 'Concurrency, locks, and transactions', concepts: ['Race conditions', 'Thread safety', 'Optimistic locking', 'Pessimistic locking and deadlocks', 'Distributed locks, leases, and clock skew', 'Distributed transactions and the Saga pattern'],
+      project: ['The Credit Wallet', 'Reserve credits, run a background job, then settle or release the reservation.'], services: ['postgres', 'bus'], demo: 'Run simultaneous test spends against one balance. Fail a job and prove that the reservation is released exactly once.' },
+    { title: 'Application security and user privacy', concepts: ['OAuth, OpenID Connect, and authorization', 'Sessions, JWT rotation, and revocation', 'SQL injection and XSS prevention', 'CORS, CSRF, and SSRF defenses', 'Encryption, isolation, and auditing', 'WAF and DDoS protection'],
+      project: ['Private Student Storage', 'Build isolated file access and temporary links. Have Codex write defensive tests for ownership, expiry, and authorization.'], services: ['blob', 'vault', 'identity', 'apim', 'waf', 'ddos'], demo: 'Show that Student A cannot open Student B’s files, and that expired links and revoked credentials are rejected.' },
+    { title: 'Docker, Kubernetes, and infrastructure as code', concepts: ['Docker images and runtime configuration', 'Kubernetes and AKS', 'Service discovery', 'Startup, readiness, and liveness probes', 'Helm charts', 'Infrastructure as code and Terraform'],
+      project: ['Deploy the Same App Two Ways', 'Containerize the API, deploy it with Helm, and describe the Azure environment with Terraform. Use a local cluster for student practice.'], services: ['aks', 'registry', 'app'], demo: 'Watch a pod restart and see when traffic reaches its replacement. Compare the deployment with App Service.' },
+    { title: 'CI/CD and safe releases', concepts: ['AI and application CI/CD', 'Dependency management and build caching', 'API and semantic versioning', 'Feature flags', 'Blue-green, canary, and rolling releases', 'Rollbacks and compatibility'],
+      project: ['Release a New Chat Version', 'Run code, prompt, and model checks in GitHub Actions, then deploy a change to staging behind a feature flag.'], services: ['app', 'aks', 'insights'], demo: 'Catch a bad staging release, roll it back, and verify that the prior app still works with the database.' },
+  ] },
+  { id: 'production', label: 'Run in production', title: 'Run the system in production',
+    summary: 'Measure reliability and cost, then rehearse recovering the app during an incident.', modules: [
+    { title: 'Observability and service objectives', concepts: ['Structured logging and request IDs', 'Metrics, alerts, and monitoring', 'Distributed tracing', 'AI quality drift and usage', 'SLIs and SLOs', 'Error budgets'],
+      project: ['Where Did This Request Slow Down?', 'Instrument chat and background jobs and put their health, performance, and usage on one dashboard.'], services: ['monitor', 'insights'], demo: 'Trace one slow request through the backend and model provider. Define an SLO and explain what consumes its error budget.' },
+    { title: 'Performance and cost optimization', concepts: ['Latency, throughput, p99, and tail latency', 'Streaming, caching, batching, and parallel execution', 'Cold starts and serverless limits', 'Memory leaks and garbage collection', 'Token budgets and cost optimization', 'Credit metering and reconciliation'],
+      project: ['Make the Class Cheaper and Faster', 'Replay a fixed student journey and compare smaller models, caching, and background processing.'], services: ['load', 'insights', 'functions', 'monitor'], demo: 'Compare p50, p99, memory, and cost per successful task. Verify answer quality after the optimization.' },
+    { title: 'Disaster recovery, incidents, and capstone', concepts: ['Backups and restores', 'Failover and multi-region design', 'Recovery objectives and data loss', 'Chaos engineering in staging', 'On-call and incident response', 'Postmortems and the final architecture demo'],
+      project: ['Release-Day Incident', 'Run the complete app, simulate a staging failure, restore the data and queued jobs, and document the incident.'], services: ['postgres', 'blob', 'bus', 'monitor', 'app'], demo: 'Show what was recovered, how long it took, and what would change in a regional outage.' },
+  ] },
+];
+
+export const scalingExperiments = [
+  ['Establish a baseline', 'Run the same class-catalog workload on one App Service instance. Record CPU, throughput, p95 latency, and errors.', 'A baseline to compare each change against.'],
+  ['Scale vertically', 'Run the same test with a larger instance and keep the count at one.', 'Whether more CPU or memory helps this workload.'],
+  ['Scale horizontally', 'Restore the original size and use two instances. Return an instance ID in diagnostic responses.', 'How requests are distributed and why instance-local state matters.'],
+  ['Turn on autoscaling', 'Use a supported App Service plan. Set a bounded autoscale rule and ramp traffic up and down.', 'How instance count changes over time, including scale-out delay and cooldowns.'],
+  ['Move the bottleneck to PostgreSQL', 'Repeat the workload with a deliberately slow test query. Compare fixing the query with caching the public response.', 'Why more backend instances can put more pressure on the same database.'],
+];

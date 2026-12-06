@@ -10,8 +10,9 @@ const products = [
   ['Alter', 'AI chat and creation', 'https://alter.beyondmarks.ai'],
   ['Dashboard', 'Account and credits', 'https://dashboard.beyondmarks.ai/dashboard'],
 ];
+const navigation = [['Products'], ['Course', '/course'], ['Pricing', '/pricing'], ['About', '/about'], ['Contact']];
 
-export default function HomeHeader() {
+export default function HomeHeader({ currentPage } = {}) {
   const [open, setOpen] = useState(null);
   const header = useRef(null);
 
@@ -37,8 +38,8 @@ export default function HomeHeader() {
 
   return <header ref={header} className={styles.header} onKeyDown={escape}>
     <nav aria-label="Main navigation" className={styles.nav}>
-      {['Products', 'Pricing', 'About', 'Contact'].map(label => label === 'Pricing' || label === 'About'
-        ? <Link key={label} className={styles.item} href={label === 'Pricing' ? '/pricing' : '/about'}>{label}</Link>
+      {navigation.map(([label, href]) => href
+        ? <Link key={label} className={styles.item} href={href} aria-current={currentPage === href ? 'page' : undefined}>{label}</Link>
         : <div key={label}>
           <button type="button" className={styles.item} aria-expanded={open === label}
             aria-controls={'home-menu-' + label} onClick={() => setOpen(open === label ? null : label)}>

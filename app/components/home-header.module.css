@@ -34,7 +34,7 @@
   font: 600 clamp(13px, 1.2vw, 15px)/1.2 Manrope, Arial, sans-serif;
   cursor: pointer;
 }
-.item:hover, .item[aria-expanded=true], .product:hover { background: #f0e5d7; }
+.item:hover, .item[aria-expanded=true], .item[aria-current=page], .product:hover { background: #f0e5d7; }
 .item:focus-visible, .panel a:focus-visible { outline: 2px solid #89461f; outline-offset: -2px; }
 .chevron { width: 6px; height: 6px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-2px) rotate(45deg); }
 .item[aria-expanded=true] .chevron { transform: translateY(1px) rotate(225deg); }
@@ -76,4 +76,7 @@
 .azureMark img { display: block; }
 @media (max-width: 600px) {
   .header { top: max(12px, env(safe-area-inset-top)); }
+}
+@media (max-width: 380px) {
+  .item { gap: 4px; padding-inline: 7px; font-size: 12px; }
 }
