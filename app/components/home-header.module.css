@@ -70,8 +70,9 @@
 }
 .sponsors p { margin: 0 0 -4px; color: #625247; font-size: .75rem; font-weight: 650; letter-spacing: .08em; }
 .sponsorMarks { display: flex; align-items: center; gap: clamp(8px, 1.1vw, 16px); }
-.openaiMark { display: block; width: clamp(110px, 14vw, 140px); height: auto; }
-.azureMark { display: flex; align-items: center; gap: 7px; padding-left: clamp(10px, 1.4vw, 19px); border-left: 1px solid #cbbbaf; font-size: clamp(.84rem, 1.1vw, .98rem); font-weight: 700; white-space: nowrap; }
+.openaiMark, .azureMark { display: flex; align-items: center; font-size: clamp(.84rem, 1.1vw, .98rem); font-weight: 700; white-space: nowrap; }
+.openaiMark img { width: clamp(48px, 5vw, 56px); height: auto; margin-inline: -9px -5px; }
+.azureMark { gap: 7px; padding-left: clamp(10px, 1.4vw, 19px); border-left: 1px solid #cbbbaf; }
 .azureMark img { display: block; }
 @media (max-width: 600px) {
   .header { top: max(12px, env(safe-area-inset-top)); }

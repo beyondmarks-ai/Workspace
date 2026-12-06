@@ -41,7 +41,10 @@ export default function Home() {
     {account !== undefined && !needsPhoneName(account) && <footer className={headerStyles.sponsors} aria-label="Sponsors">
       <p>Sponsored by</p>
       <div className={headerStyles.sponsorMarks}>
-        <Image className={headerStyles.openaiMark} src="/sponsors/openai-wordmark.svg" alt="OpenAI" width={1212} height={542} unoptimized />
+        <span className={headerStyles.openaiMark}>
+          <Image src="/sponsors/openai-blossom.svg" alt="" width={54} height={54} unoptimized />
+          OpenAI
+        </span>
         <span className={headerStyles.azureMark}>
           <Image src="/sponsors/microsoft-azure-4k.png" alt="" width={27} height={25} />
           Microsoft Azure
