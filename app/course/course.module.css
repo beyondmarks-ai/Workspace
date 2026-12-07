@@ -53,9 +53,18 @@
 .sectionNav { display: flex; flex-wrap: wrap; gap: 0 26px; padding-block: 5px; border-bottom: 1px solid var(--line); }
 .sectionNav a { display: inline-flex; align-items: center; min-height: 44px; color: #654330; font-size: .875rem; font-weight: 750; text-decoration: none; }
 .sectionNav a:hover { text-decoration: underline; }
+.certificateDemo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr);
+  align-items: center;
+  gap: clamp(20px, 5vw, 72px);
+  padding-block: clamp(28px, 5vw, 64px);
+  border-bottom: 1px solid var(--line);
+}
+.certificateDemo img { display: block; width: 100%; max-width: 640px; height: auto; justify-self: end; }
 .syllabusIntro { margin-top: clamp(36px, 6vw, 76px); }
-.syllabusIntro h2, .scaling h2, .azureSection h2 { font: 500 clamp(2.05rem, 4.3vw, 3.7rem)/1.12 'Playfair Display', Georgia, serif; letter-spacing: -.045em; }
-.syllabusIntro p, .scaling > p:not(.eyebrow), .azureSection > p { max-width: 68ch; margin-top: 10px; color: var(--muted); }
+.certificateDemo h2, .syllabusIntro h2, .scaling h2, .azureSection h2 { font: 500 clamp(2.05rem, 4.3vw, 3.7rem)/1.12 'Playfair Display', Georgia, serif; letter-spacing: -.045em; }
+.certificateDemo p, .syllabusIntro p, .scaling > p:not(.eyebrow), .azureSection > p { max-width: 68ch; margin-top: 10px; color: var(--muted); }
 .part { margin-block: clamp(38px, 6vw, 76px); }
 .partHeading { margin-bottom: 17px; }
 .eyebrow, .moduleNumber { display: block; color: var(--ember); font-size: .75rem; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }
@@ -118,6 +127,10 @@
   .mobileLabel { display: block; margin-bottom: 5px; color: var(--ember); font-size: .8rem; font-weight: 800; }
   .serviceGroup { grid-template-columns: minmax(0, 1fr); }
   .serviceGroup h3 { padding-block: 12px; }
+}
+@media (max-width: 700px) {
+  .certificateDemo { grid-template-columns: minmax(0, 1fr); }
+  .certificateDemo img { justify-self: start; }
 }
 @media (max-width: 540px) {
   .sectionNav { column-gap: 17px; }

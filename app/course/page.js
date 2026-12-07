@@ -1,4 +1,5 @@
-﻿import Link from 'next/link';
+﻿import Image from 'next/image';
+import Link from 'next/link';
 import HomeHeader from '../components/HomeHeader';
 import PricingBackdrop from '../components/PricingBackdrop';
 import { azureGroups, azureServices, courseParts, scalingExperiments } from './curriculum';
@@ -9,6 +10,7 @@ export const metadata = {
   description: 'Explore a 24-module, project-based syllabus. Build an AI Study Workspace with Codex, the OpenAI API, and Microsoft Azure.',
 };
 
+const certificate = '/course/certificate-demo.webp';
 const modules = courseParts.flatMap(part => part.modules);
 const topicCount = modules.reduce((count, module) => count + module.concepts.length, 0);
 
@@ -69,10 +71,21 @@ export default function CoursePage() {
         </div>
       </header>
       <nav className={`${styles.wrap} ${styles.sectionNav}`} aria-label="Course sections">
+        <a href="#certificate">Certificate demo</a>
         {courseParts.map(part => <a href={`#${part.id}`} key={part.id}>{part.label}</a>)}
         <a href="#azure">Azure services</a>
       </nav>
       <div className={styles.wrap}>
+        <section className={styles.certificateDemo} id="certificate" aria-labelledby="certificate-title">
+          <div>
+            <h2 id="certificate-title">Certificate demo</h2>
+            <p>Sample completion certificate for System Design and AI Engineer.</p>
+            <a className={styles.inlineLink} href={certificate}>View full-size certificate <span aria-hidden="true">↗</span></a>
+          </div>
+          <Image src={certificate}
+            alt="Green-and-gold Beyond Marks AI Academy certificate of completion presented to Student. Certificate ID: DEMO."
+            width={1536} height={1024} sizes="(max-width: 700px) 93vw, 640px" />
+        </section>
         <div className={styles.syllabusIntro} id="syllabus">
           <h2>Course syllabus</h2>
           <p>Each module pairs a build with an experiment and a result you can explain. The syllabus outlines planned projects, with shared Azure labs and model access where available.</p>
