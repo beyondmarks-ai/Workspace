@@ -141,8 +141,18 @@ export default function LabConfigurator() {
   const canStart=Boolean(account && loaded && !busy && !active && balance>=total && slots>0);
   return <main className="labs-shell">
     <header className="labs-hero">
-      <div className="labs-wallet">{account ? <><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v13c0 4 16 4 16 0V5M4 11c0 4 16 4 16 0"/></svg>{format(balance)} credits</> : account === null ? <Link href="/?signin=1">Sign in</Link> : null}</div>
-      <div><h1><small>Beyond Marks Presents</small> Labs</h1><p>Rent a cloud computer.</p></div>
+      <div className="labs-wallet">
+        {account ? <div className="labs-wallet-balance" role="status">
+          <span className="labs-wallet-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+              <ellipse cx="12" cy="6" rx="7" ry="3"/>
+              <path d="M5 6v12c0 4 14 4 14 0V6M5 12c0 4 14 4 14 0"/>
+            </svg>
+          </span>
+          <span className="labs-wallet-details"><span>Available credits</span> <strong>{format(balance)}</strong></span>
+        </div> : account === null ? <Link href="/?signin=1">Sign in</Link> : null}
+      </div>
+      <div className="labs-hero-title"><h1><small>Beyond Marks Presents</small> Labs</h1><p>Rent a cloud computer.</p></div>
       <picture className="labs-sculpture">
         <source media="(prefers-reduced-motion: no-preference)" srcSet="/labs/emblem-relief.webp" />
         <img className="labs-emblem" src="/labs/emblem.webp" alt="" fetchPriority="high" width="320" height="364"/>
