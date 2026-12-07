@@ -12,22 +12,21 @@
 .labs-shell fieldset { border: 0; padding: 0; min-width: 0; }
 .labs-hero {
   display: grid;
-  grid-template-areas: 'title sculpture wallet';
-  grid-template-columns: minmax(0,1fr) auto auto;
+  grid-template-columns: minmax(0,1fr) auto;
   align-items: center;
-  gap: clamp(12px,2vw,26px);
-  min-height: 178px;
-  padding: 18px max(5%,calc((100% - 1152px)/2));
+  gap: 16px;
+  padding: 13px max(5%,calc((100% - 1152px)/2));
   padding-right: 4%;
   border-bottom: 1px solid var(--edge);
   background: radial-gradient(ellipse at 68% -60%, #754e36, #382c24 47%, transparent 76%), linear-gradient(105deg,#121212,#1c1a19);
 }
-.labs-hero h1 { font: 500 clamp(54px,5.6vw,86px)/1 'Manrope',Arial,sans-serif; letter-spacing: -.075em; }
-.labs-hero p { margin-top: 6px; color: #c6bdb7; font-size: clamp(15px,1.3vw,20px); }
-.labs-hero-title { grid-area: title; }
-.labs-sculpture { grid-area: sculpture; display: block; width: clamp(96px,11vw,155px); }
-.labs-emblem { display: block; width: 100%; height: 140px; object-fit: contain; filter: drop-shadow(2px 7px 7px #08060466); }
-.labs-wallet { grid-area: wallet; align-self: start; justify-self: end; display: flex; align-items: center; }
+.labs-hero h1 { font: 500 clamp(38px,4vw,54px)/1 'Manrope',Arial,sans-serif; letter-spacing: -.065em; }
+.labs-hero h1 small { display: block; margin-bottom: 4px; color: var(--copper); font: 600 12px/1.2 'Manrope',Arial,sans-serif; letter-spacing: .05em; }
+.labs-heading-mark { display: flex; align-items: center; gap: 11px; }
+.labs-hero p { margin-top: 3px; color: #c6bdb7; font-size: clamp(13px,1.15vw,16px); }
+.labs-sculpture { flex: 0 0 auto; display: block; width: clamp(32px,3vw,46px); }
+.labs-emblem { display: block; width: 100%; height: auto; filter: drop-shadow(1px 3px 4px #08060480); }
+.labs-wallet { justify-self: end; display: flex; align-items: center; }
 .labs-wallet-balance {
   display: flex; align-items: center; gap: 10px; padding: 8px 13px 8px 9px;
   min-width: 148px; border: 1px solid #6d5140; border-radius: 13px;
@@ -76,12 +75,16 @@
 .labs-time label:has(:focus-visible) { outline:2px solid currentColor; outline-offset:-4px; }
 @media (max-width:700px) {
   .beyondmarks-navigation ~ .beyondmarks-page .labs-shell { padding:0 0 calc(155px + env(safe-area-inset-bottom)); }
-  .labs-hero { grid-template-areas:'wallet wallet' 'title sculpture'; grid-template-columns:minmax(0,1fr) auto; gap:4px 14px; min-height:142px; padding:12px 18px 14px; }
-  .labs-wallet { min-height:56px; }
-  .labs-wallet-balance { padding:7px 11px 7px 8px; }
-  .labs-wallet-details strong { font-size:21px; }
-  .labs-sculpture { width:88px; margin:9px 7px 0 0; }
-  .labs-emblem { height:95px; }
+  .labs-hero { gap:10px; padding:11px 14px; }
+  .labs-hero h1 { font-size:36px; }
+  .labs-hero h1 small { font-size:10px; letter-spacing:.025em; }
+  .labs-heading-mark { gap:8px; }
+  .labs-sculpture { width:30px; }
+  .labs-wallet-balance { gap:7px; min-width:0; padding:6px 9px 6px 7px; }
+  .labs-wallet-icon { flex-basis:28px; height:28px; }
+  .labs-wallet-icon svg { width:16px; height:16px; }
+  .labs-wallet-details { font-size:11px; }
+  .labs-wallet-details strong { font-size:20px; }
   .labs-plans legend { margin-bottom:13px; }
   .labs-grid { grid-template-columns:1fr; gap:9px; }
   .labs-card { grid-template-columns:clamp(58px,15vw,94px) 1fr auto; column-gap:10px; align-items:center; padding:15px 12px; border-radius:12px; }
@@ -149,7 +152,6 @@
   .labs-disk-price { font-size:11px; }
   .labs-region-status { font-size:12px; }
 }
-.labs-hero h1 small { display:block; margin-bottom:7px; color:var(--copper); font:600 clamp(11px,1vw,14px)/1.2 Manrope,Arial,sans-serif; letter-spacing:.05em; }
 .labs-session { padding:20px; background:#201d1b; border:1px solid #655042; border-radius:14px; margin-bottom:24px; }
 .labs-session p,.labs-session code { display:block; margin:8px 0; }
 .labs-session button { margin:6px 8px 0 0; }

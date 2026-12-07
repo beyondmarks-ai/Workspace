@@ -141,6 +141,19 @@ export default function LabConfigurator() {
   const canStart=Boolean(account && loaded && !busy && !active && balance>=total && slots>0);
   return <main className="labs-shell">
     <header className="labs-hero">
+      <div className="labs-hero-title">
+        <h1>
+          <small>Beyond Marks Presents</small>
+          <span className="labs-heading-mark">
+            <picture className="labs-sculpture">
+              <source media="(prefers-reduced-motion: no-preference)" srcSet="/labs/emblem-relief.webp" />
+              <img className="labs-emblem" src="/labs/emblem.webp" alt="" fetchPriority="high" width="320" height="364"/>
+            </picture>
+            <span>Labs</span>
+          </span>
+        </h1>
+        <p>Rent a cloud computer.</p>
+      </div>
       <div className="labs-wallet">
         {account ? <div className="labs-wallet-balance" role="status">
           <span className="labs-wallet-icon" aria-hidden="true">
@@ -152,11 +165,6 @@ export default function LabConfigurator() {
           <span className="labs-wallet-details"><span>Available credits</span> <strong>{format(balance)}</strong></span>
         </div> : account === null ? <Link href="/?signin=1">Sign in</Link> : null}
       </div>
-      <div className="labs-hero-title"><h1><small>Beyond Marks Presents</small> Labs</h1><p>Rent a cloud computer.</p></div>
-      <picture className="labs-sculpture">
-        <source media="(prefers-reduced-motion: no-preference)" srcSet="/labs/emblem-relief.webp" />
-        <img className="labs-emblem" src="/labs/emblem.webp" alt="" fetchPriority="high" width="320" height="364"/>
-      </picture>
     </header>
     <section className="labs-options" aria-label="Configure a rental">
       {error && <p role="alert">{error}</p>}
