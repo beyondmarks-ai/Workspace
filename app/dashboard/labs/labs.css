@@ -1,14 +1,14 @@
 .labs-shell {
   --edge: #383430;
   --copper: #e9b991;
+  --labs-rail-inset: 0px;
   min-height: 100svh;
   background: #0c0c0d;
   color: #f6f4f1;
   font: 400 16px/1.45 'Manrope', Arial, sans-serif;
 }
-.beyondmarks-navigation ~ .beyondmarks-page .labs-shell { padding-left: 108px; }
-@media (min-width: 701px) and (min-height: 561px) {
-  .beyondmarks-navigation:has([data-label='Labs'][aria-current='page']) .rail-main { margin-top: 18px; }
+@media (min-width: 701px) {
+  .beyondmarks-navigation ~ .beyondmarks-page .labs-shell { --labs-rail-inset: 108px; padding-left: var(--labs-rail-inset); }
 }
 .labs-shell *, .labs-shell *::before, .labs-shell *::after { box-sizing: border-box; }
 .labs-shell :is(h1,h2,p,fieldset) { margin: 0; }
@@ -18,7 +18,9 @@
   grid-template-columns: minmax(0,1fr) auto;
   align-items: center;
   gap: 16px;
+  margin-left: calc(0px - var(--labs-rail-inset));
   padding: 13px max(5%,calc((100% - 1152px)/2));
+  padding-left: calc(var(--labs-rail-inset) + max(5%, (100% - 1152px) / 2));
   padding-right: 4%;
   border-bottom: 1px solid var(--edge);
   background: radial-gradient(ellipse at 68% -60%, #754e36, #382c24 47%, transparent 76%), linear-gradient(105deg,#121212,#1c1a19);
