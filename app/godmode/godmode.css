@@ -135,6 +135,7 @@
 .gm-models li, .godmode-coupon-list li, .gm-database-list li { display: flex; align-items: center; justify-content: space-between; gap: 9px; flex-wrap: wrap; padding: 11px 0; border-top: 1px solid #ece0d1; }
 .godmode-coupon-list li, .gm-database-list li { padding-inline: clamp(16px, 2.5vw, 30px); }
 .godmode-coupon-list li strong { overflow-wrap: anywhere; font-family: "DM Mono", monospace; }
+.godmode-coupon-note { grid-column: 1 / -1; color: var(--gm-muted); font-size: .8rem; }
 .godmode-shell .admin-card > .admin-actions,
 .godmode-shell .admin-card > .admin-error { margin: 0 clamp(16px, 2.5vw, 30px) 20px; }
 
@@ -153,7 +154,7 @@
   .gm-lock-layout { grid-template-columns: 1fr 1fr; }
   .gm-credit-form { grid-template-columns: 145px 110px minmax(0,1fr); align-items: end; }
   .gm-credit-form .gm-actions { grid-column: 1 / -1; }
-  .godmode-coupon-form { grid-template-columns: minmax(0, 1fr) minmax(0, 140px) auto; align-items: end; max-width: 800px; }
+  .godmode-coupon-form { grid-template-columns: minmax(0, 1fr) minmax(0, 145px) minmax(0, 125px) auto; align-items: end; max-width: 800px; }
   .gm-details dl { grid-template-columns: repeat(3, minmax(0,1fr)); }
 }
 @media (min-width: 800px) {
