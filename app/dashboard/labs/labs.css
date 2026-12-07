@@ -7,6 +7,9 @@
   font: 400 16px/1.45 'Manrope', Arial, sans-serif;
 }
 .beyondmarks-navigation ~ .beyondmarks-page .labs-shell { padding-left: 108px; }
+@media (min-width: 701px) and (min-height: 561px) {
+  .beyondmarks-navigation:has([data-label='Labs'][aria-current='page']) .rail-main { margin-top: 18px; }
+}
 .labs-shell *, .labs-shell *::before, .labs-shell *::after { box-sizing: border-box; }
 .labs-shell :is(h1,h2,p,fieldset) { margin: 0; }
 .labs-shell fieldset { border: 0; padding: 0; min-width: 0; }
