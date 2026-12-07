@@ -40,12 +40,12 @@ const plans = [
       },
       {
         label: "AI chat and model tools in Alter",
-        demo: "Chat with supported AI models using credits from your balance.",
+        demo: "Unlock models in Marketplace, then use credits for each request.",
       },
       {
         label: "15,000 AI/API credits per 30 days",
         daily: "500 credits per day",
-        demo: "Credits start at payment confirmation. Includes GPT-5.3-Codex.",
+        demo: "Credits start at payment confirmation.",
       },
       "Unused credits carry forward until plan expiry",
     ],
@@ -66,8 +66,8 @@ const plans = [
       },
       "Unused credits carry forward until plan expiry",
       {
-        label: "Current and newly updated AI models",
-        demo: "Includes supported ChatGPT models, Sarvam voice, Veo video and more.",
+        label: "Unlock Marketplace models with credits",
+        demo: "Each model has a one-time unlock cost and a per-request credit cost.",
       },
     ],
   },
