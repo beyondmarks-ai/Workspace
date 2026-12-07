@@ -74,7 +74,9 @@ const plans = [
 ];
 
 export default async function Pricing({ searchParams }) {
-  const needsPlan = (await searchParams)?.access === 'required';
+  const params = await searchParams;
+  const needsPlan = params?.access === 'required';
+  const resume = params?.resume === '1';
   return (
     <main className="pricing-page">
       <PricingBackdrop />
@@ -116,7 +118,7 @@ export default async function Pricing({ searchParams }) {
                   </li>
                 ))}
               </ul>
-              <PlanActions plan={{ name: plan.name, price: plan.price, period: plan.period }} />
+              <PlanActions name={plan.name} resume={resume} needsPlan={needsPlan} />
             </div>
           </article>
         ))}

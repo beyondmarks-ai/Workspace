@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import Image from 'next/image';
 import PhoneProfile from './components/PhoneProfile';
 import { needsPhoneName } from './components/phone-profile.mjs';
@@ -12,22 +12,27 @@ import headerStyles from './components/home-header.module.css';
 
 function openSignupCourses(params) {
   const from = params.get('from');
-  if (from && from !== 'workshop' && from !== 'pricing') return false;
+  if (from && from !== 'workshop') return false;
   window.location.replace('/pricing?access=required');
   return true;
 }
 
 export default function Home() {
   const account = useAccount();
+  const redirecting = useRef(false);
   useEffect(() => {
-    if (!account || needsPhoneName(account)) return;
+    if (redirecting.current || !account || needsPhoneName(account)) return;
     const params = new URLSearchParams(location.search);
     if (!params.has('signup') && !params.has('signin')) return;
-    if (params.has('signup') && !account.academyAccess && openSignupCourses(params)) return;
+    if (params.has('signup') && !account.academyAccess && openSignupCourses(params)) {
+      redirecting.current = true;
+      return;
+    }
     const apps = new Map([
       ['alter','https://alter.beyondmarks.ai/'], ['workshop','https://dashboard.beyondmarks.ai/dashboard'],
       ['codex-device','https://dashboard.beyondmarks.ai/api/codex/device'], ['godmode','/godmode'],
-      ['atlas','https://atlas.beyondmarks.ai/' + (location.hash.startsWith('#/') ? location.hash : '')], ['pricing','/pricing?resume=1']
+      ['atlas','https://atlas.beyondmarks.ai/' + (location.hash.startsWith('#/') ? location.hash : '')],
+      ['pricing','/pricing?resume=1' + (params.get('access') === 'required' ? '&access=required' : '')]
     ]);
     const codexRequest = params.get('codex_request');
     if (codexRequest && codexRequest.length <= 1024) {
@@ -36,11 +41,16 @@ export default function Home() {
       apps.set('codex', authorize.href);
     }
     const destination = apps.get(params.get('from'));
-    if (destination) window.location.replace(destination);
+    if (destination) {
+      redirecting.current = true;
+      window.location.replace(destination);
+    }
   }, [account]);
   let content;
   if (account === undefined) content = <main className="auth-loading" role="status">Opening Workspace…</main>;
-  else if (!account) content = <AuthDialog standalone onSignupComplete={() => openSignupCourses(new URLSearchParams(location.search))} />;
+  else if (!account) content = <AuthDialog standalone onSignupComplete={() => {
+    if (!redirecting.current) redirecting.current = openSignupCourses(new URLSearchParams(location.search));
+  }} />;
   else if (needsPhoneName(account)) content = <PhoneProfile account={account} />;
   else content = <WorkspaceLanding account={account} />;
   return <div className={headerStyles.home}>
