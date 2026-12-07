@@ -15,12 +15,10 @@ function findNode(node, type) {
   return [node.props.children].flat().map(child => findNode(child, type)).find(Boolean);
 }
 
-for (const scenario of ['signup', 'pricing signup', 'signin', 'pricing signin', 'failed signin', 'phone signin', 'pricing phone signin']) {
+for (const scenario of ['signup', 'pricing signup', 'signin', 'pricing signin', 'failed signin']) {
   test(`${scenario} ${scenario.includes('signup') ? 'starts verification before creating an account' : 'completes in the correct place'}`, async () => {
     const signup = scenario.includes('signup');
-    const phone = scenario.includes('phone');
-    const state = [{}, signup, phone ? 'phone' : 'email', false, '', ''];
-    const PhoneVerification = () => null;
+    const state = [{}, signup, false, '', ''];
     const calls = [], messages = [];
     const user = { name: 'Test student' };
     const fakeReact = { ...require('react'), useEffect() {}, useLayoutEffect() {}, useRef: value => ({ current: value }), useState: initial => {
@@ -42,7 +40,6 @@ for (const scenario of ['signup', 'pricing signup', 'signin', 'pricing signin', 
         if (scenario.startsWith('failed')) throw new Error('Authentication failed.');
         return { user };
       } };
-      if (name === './PhoneVerification') return PhoneVerification;
       if (name.startsWith('./')) return () => null;
       return require(name);
     } });
@@ -50,8 +47,7 @@ for (const scenario of ['signup', 'pricing signup', 'signin', 'pricing signin', 
     if (scenario.startsWith('pricing')) props.onComplete = () => calls.push('/dashboard?plan=all-access');
     const view = module.exports.default(props);
     const elements = Object.fromEntries(['name', 'email', 'contactNumber', 'referral', 'identifier', 'password', 'confirmPassword'].map(name => [name, { value: name.includes('assword') ? 'test-only-password' : 'test' }]));
-    if (phone) findNode(view, PhoneVerification).props.onComplete(user);
-    else await findNode(view, 'form').props.onSubmit({ preventDefault() {}, currentTarget: { elements } });
+    await findNode(view, 'form').props.onSubmit({ preventDefault() {}, currentTarget: { elements } });
     if (signup) assert.ok(messages.some(value => value?.details?.email === 'test' &&
       value.details.contactNumber === '+91test' && value.challengeId === 'email-only-challenge'));
     assert.deepEqual(calls, signup || scenario.startsWith('failed') ? [] : scenario.startsWith('pricing') ? ['/dashboard?plan=all-access'] : ['/dashboard']);

@@ -5,7 +5,6 @@ import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import { accountRequest, accountChanged } from './use-account';
 import SignupVerification from './SignupVerification';
-import PhoneVerification from './PhoneVerification';
 import PricingBackdrop from './PricingBackdrop';
 import landing from './workspace-landing.module.css';
 import SecondFactor from './SecondFactor';
@@ -87,7 +86,6 @@ export default function AuthDialog({ onClose, onComplete, onSignupComplete, plan
   const dialog = useRef(null);
   const [portal, setPortal] = useState(null);
   const [signup, setSignup] = useState(false);
-  const [loginMethod, setLoginMethod] = useState('email');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [passwordError, setPasswordError] = useState('');
@@ -107,7 +105,6 @@ export default function AuthDialog({ onClose, onComplete, onSignupComplete, plan
     const params = new URLSearchParams(location.search);
     if (params.has('signup') || params.has('signin')) {
       setSignup(params.has('signup'));
-      if (params.get('method') === 'phone') setLoginMethod('phone');
       if (params.has('recover') && !params.has('signup')) setRecovery('');
       setOpened(true);
     }
@@ -185,7 +182,6 @@ export default function AuthDialog({ onClose, onComplete, onSignupComplete, plan
 
   if (!standalone && !portal) return null;
   const Container = standalone ? 'main' : 'div';
-  // Google mounts its challenge under body; a native modal would make it inert.
   const view = (
     <Container ref={dialog} className={standalone ? 'auth-dialog auth-home' : 'auth-dialog'}
       role={standalone ? undefined : 'dialog'} aria-modal={standalone ? undefined : true}
@@ -224,15 +220,11 @@ export default function AuthDialog({ onClose, onComplete, onSignupComplete, plan
                 <span>Continue with <strong>{plan.name}</strong></span>
                 <span>&#8377;{plan.price} / {plan.period}</span>
               </div>}
-              {!signup && recovery === null && <div className="auth-methods" role="group" aria-label="Login with">
-                {['email', 'phone'].map(method => <button type="button" key={method} aria-pressed={loginMethod === method} onClick={() => { setLoginMethod(method); setChallenge(false); setMessage(''); }}>{method === 'email' ? 'Email address' : 'Phone number'}</button>)}
-              </div>}
               {recovery !== null ? <PasswordRecovery initialEmail={recovery} onBack={() => setRecovery(null)} onComplete={email => {
                 setLoginEmail(email);
-                setLoginMethod('email');
                 setRecovery(null);
                 setMessage('Password updated. Sign in with your new password.');
-              }} /> : registration ? <SignupVerification details={registration.details} initialChallengeId={registration.challengeId} onComplete={onSignupComplete || complete} onBack={() => setRegistration(null)} /> : challenge ? <SecondFactor onComplete={complete} onBack={() => setChallenge(false)} /> : !signup && loginMethod === 'phone' ? <PhoneVerification onComplete={complete} /> : <form key={signup ? 'signup' : 'email'} onSubmit={submit} onInput={event => {
+              }} /> : registration ? <SignupVerification details={registration.details} initialChallengeId={registration.challengeId} onComplete={onSignupComplete || complete} onBack={() => setRegistration(null)} /> : challenge ? <SecondFactor onComplete={complete} onBack={() => setChallenge(false)} /> : <form key={signup ? 'signup' : 'email'} onSubmit={submit} onInput={event => {
                 if (signup) { event.currentTarget.elements.confirmPassword.setCustomValidity(''); setPasswordError(''); }
                 setMessage('');
               }}>
@@ -244,7 +236,7 @@ export default function AuthDialog({ onClose, onComplete, onSignupComplete, plan
                   <PasswordField name="confirmPassword" label="Confirm password" defaultValue={lastDetails.current?.password} signup error={passwordError} />
                   {passwordError && <p id="auth-password-error" className="auth-field-error auth-wide" role="alert">{passwordError}</p>}
                 </div> : <>
-                  <label className="auth-field">{loginMethod === 'email' ? 'Email address' : 'Phone number'}
+                  <label className="auth-field">Email address
                     <input name="identifier" type="email" autoComplete="email" placeholder="you@example.com" defaultValue={loginEmail} required />
                   </label>
                   <PasswordField name="password" label="Password" />

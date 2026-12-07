@@ -84,9 +84,6 @@ html:has(.auth-overlay) { overflow: hidden; }
 .auth-wide { grid-column: 1 / -1; }
 .auth-optional { position: absolute; right: 0; top: 2px; color: #737a7d; font-size: 9px; font-weight: 500; }
 .auth-field-error { margin: 0; color: #a02e22; font-size: 12px; }
-.auth-methods { display: flex; gap: 4px; padding: 4px; margin: 0 0 22px; border: 1px solid #dce2e3; border-radius: 12px; background: #eef1f0; }
-.auth-methods button { flex: 1; min-height: 44px; border: 0; border-radius: 8px; background: transparent; color: #65737b; font: 600 12px 'Manrope', Arial, sans-serif; cursor: pointer; }
-.auth-methods button[aria-pressed='true'] { background: #fffefa; color: #1b303d; box-shadow: 0 2px 6px #10293612; }
 .auth-alternative { display: block; min-height: 44px; margin: 6px auto 0; padding: 0 8px; border: 0; background: transparent; color: #304e60; font: 600 11px 'Manrope', Arial, sans-serif; cursor: pointer; }
 .auth-card .auth-otp { font-size: 22px; letter-spacing: .45em; text-align: center; }
 .auth-preview-note { margin: 0; color: #6a7379; font-size: 11px; line-height: 1.6; }
@@ -95,18 +92,9 @@ html:has(.auth-overlay) { overflow: hidden; }
 .auth-options button:hover, .auth-switch button:hover, .auth-alternative:hover { text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 720px) { .auth-signup-fields { grid-template-columns: minmax(0, 1fr); } }
 
-.phone-verification { display:grid; gap:14px; margin-top:18px; text-align:left; }
 .auth-phone-input { position:relative; display:block; min-width:0; }
 .auth-phone-input > span { position:absolute; inset:0 auto 0 14px; display:flex; align-items:center; color:#304e60; font-size:14px; pointer-events:none; }
 .auth-card .auth-phone-input input { padding-left:54px; }
-.phone-verification label { display:grid; gap:6px; font-size:12px; }
-.phone-verification input { width:100%; min-height:44px; padding:10px 12px; border:1px solid #dcd9d2; border-radius:10px; color:#222; background:#fff; font:inherit; }
-.phone-verification p { font-size:12px; line-height:1.6; color:#5f646c; margin:0; }
-.phone-verification .phone-consent { font-size:10px; }
-.phone-captcha { min-width:0; overflow:auto; }
-.phone-verification button:disabled { opacity:.55; cursor:wait; }
-.phone-link-entry { position:relative; z-index:3; width:min(480px,calc(100% - 32px)); margin:24px auto; text-align:center; }
-.phone-link-entry .auth-modal { margin-top:16px; }.phone-signin-page { min-height:100svh; display:grid; place-items:center; padding:32px 16px; font-family:'Manrope',Arial,sans-serif; background:#ece8e0 url(/login-background.png) center/cover; } .phone-signin-page .auth-card { width:min(480px,100%); padding:0; } .phone-signin-page .auth-alternative { display:block; margin-top:20px; }
 
 .auth-loading { min-height: 100svh; display: grid; place-items: center; background: #f4efe7; color: #443529; }
 .auth-dialog.auth-home { width: 100%; height: auto; min-height: 100svh; max-height: none; border: 0; border-radius: 0; box-shadow: none; animation: none; }
@@ -123,9 +111,6 @@ html:has(.auth-overlay) { overflow: hidden; }
 .auth-home-modes { display: flex; width: min(100%,280px); margin: auto; padding: 3px; border: 1px solid #bdad9c; border-radius: 999px; background: #ebe3d7; }
 .auth-home-modes button { flex: 1; min-height: 44px; border: 0; border-radius: 999px; color: #514235; background: transparent; font: 650 14px Manrope,Arial,sans-serif; cursor: pointer; }
 .auth-home-modes button[aria-pressed=true] { color: #fffaf4; background: #291b12; }
-.auth-home .auth-methods { background: #ebe5dc; border-color: #cfc3b4; }
-.auth-home .auth-methods button { color: #574a3d; }
-.auth-home .auth-methods button[aria-pressed=true] { color: #291b12; background: #fffcf7; }
 .auth-home .auth-card input { background: #fffdf9; border-color: #c7baaa; }
 .auth-home .auth-submit { display: flex; width: fit-content; min-width: 160px; margin: 20px auto 0; color: #fffaf4; background-color: #21140c; border-color: #78360e; }
 .auth-home :is(button,input):focus-visible { outline: 2px solid #813a15; outline-offset: 2px; }
