@@ -1,9 +1,8 @@
 "use client";
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import AuthDialog from '../components/AuthDialog';
-import { useAccount, accountChanged } from '../components/use-account';
+import { useAccount } from '../components/use-account';
 
 let loading;
 function loadCheckout() {
@@ -37,7 +36,6 @@ export default function PlanActions({ plan }) {
   const [coupon, setCoupon] = useState('');
   const [quote, setQuote] = useState(null);
   const session = useAccount();
-  const router = useRouter();
   const planId = plan.name.toLowerCase().replaceAll(' ', '-');
 
   async function confirm(result) {
@@ -46,8 +44,7 @@ export default function PlanActions({ plan }) {
     setError('');
     try {
       await paymentRequest({ action:'confirm', ...result });
-      accountChanged();
-      router.push('/dashboard');
+      window.location.replace('/dashboard');
     } catch (error) {
       if (error.message === 'This payment was refunded.') {
         setConfirmation(null);
@@ -70,7 +67,7 @@ export default function PlanActions({ plan }) {
       }
       await loadCheckout();
       const order = await paymentRequest({ action:'create', plan:planId, coupon:coupon.trim() });
-      if (order.confirmed) { accountChanged(); router.push('/dashboard'); return; }
+      if (order.confirmed) { window.location.replace('/dashboard'); return; }
       const checkout = new window.Razorpay({
         key:order.key, order_id:order.id, amount:order.amount, currency:'INR',
         name:'Beyond Marks', description:plan.name,
