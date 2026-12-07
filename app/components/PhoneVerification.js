@@ -5,7 +5,7 @@ import SecondFactor from './SecondFactor';
 import IndianPhoneInput from './IndianPhoneInput';
 
 // Firebase tokens stay in memory; Azure's HttpOnly cookie owns the application session.
-export default function PhoneVerification({ linking = false, signupNumber, onProof, onComplete }) {
+export default function PhoneVerification({ linking = false, onComplete }) {
   const captcha = useRef(null);
   const verifier = useRef(null);
   const confirmation = useRef(null);
@@ -13,7 +13,7 @@ export default function PhoneVerification({ linking = false, signupNumber, onPro
   const firebaseAuth = useRef(null);
   const mounted = useRef(true);
   const [challenge, setChallenge] = useState(false);
-  const [phone, setPhone] = useState(signupNumber || '');
+  const [phone, setPhone] = useState('');
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
@@ -26,11 +26,6 @@ export default function PhoneVerification({ linking = false, signupNumber, onPro
     return () => { mounted.current = false; clearInterval(timer); verifier.current?.clear(); verifier.current = null; };
   }, []);
 
-  useEffect(() => {
-    if (!signupNumber) return;
-    const timer = setTimeout(() => { void send(); }, 0);
-    return () => clearTimeout(timer);
-  }, [signupNumber]);
 
   async function send() {
     if (Date.now() < retryAt) return;
@@ -71,12 +66,6 @@ export default function PhoneVerification({ linking = false, signupNumber, onPro
         verifiedToken.current = await credential.user.getIdToken();
       }
       const idToken = verifiedToken.current;
-      if (onProof) {
-        await onProof(idToken);
-        const {signOut} = await import('firebase/auth');
-        await signOut(firebaseAuth.current);
-        return;
-      }
       const response = await fetch('/api/auth', { method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: linking ? 'phone-link' : 'phone-login', idToken, currentPassword: form.get('currentPassword') }) });
       const result = await response.json();
@@ -93,8 +82,8 @@ export default function PhoneVerification({ linking = false, signupNumber, onPro
 
   if (challenge) return <SecondFactor onComplete={onComplete} onBack={() => { setChallenge(false); setSent(false); verifiedToken.current = null; }} />;
   return <form className="phone-verification auth-form" onSubmit={submit}>
-    <p>{signupNumber ? 'Step 1 of 2. Verify ' + signupNumber + ' by SMS.' : linking ? 'Verify a phone for your existing account. Your courses and credits stay with you.' : 'Enter your mobile number to sign in by SMS.'}</p>
-    {!signupNumber && <label>Phone number<IndianPhoneInput onChange={setPhone} readOnly={sent || busy} /></label>}
+    <p>{linking ? 'Verify a phone for your existing account. Your courses and credits stay with you.' : 'Enter a mobile number already linked to your account to sign in by SMS.'}</p>
+    <label>Phone number<IndianPhoneInput onChange={setPhone} readOnly={sent || busy} /></label>
     {sent && <>
       <label>Verification code<input name="otp" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" minLength={6} maxLength={6} required /></label>
       {linking && <label>Current account password<input name="currentPassword" type="password" autoComplete="current-password" minLength={8} maxLength={128} required /></label>}
@@ -102,9 +91,9 @@ export default function PhoneVerification({ linking = false, signupNumber, onPro
     <p className="phone-consent">Google processes your phone number for verification and abuse prevention. Standard SMS rates may apply.</p>
     <div ref={captcha} className="phone-captcha" />
     {message && <p role="status">{message}</p>}
-    <button className="auth-submit submit-button" disabled={busy} type="submit">{busy ? 'Please wait…' : sent ? signupNumber ? 'Verify phone and send email code' : linking ? 'Verify & link phone' : 'Verify & sign in' : 'Send verification code'}</button>
+    <button className="auth-submit submit-button" disabled={busy} type="submit">{busy ? 'Please wait…' : sent ? linking ? 'Verify & link phone' : 'Verify & sign in' : 'Send verification code'}</button>
     {sent && <div className="auth-options">
-      {!signupNumber && <button type="button" disabled={busy} onClick={() => { setSent(false); confirmation.current = null; setMessage(''); verifier.current?.clear(); }}>Change number</button>}
+      <button type="button" disabled={busy} onClick={() => { setSent(false); confirmation.current = null; verifiedToken.current = null; setMessage(''); verifier.current?.clear(); }}>Change number</button>
       <button type="button" disabled={busy || now < retryAt} onClick={send}>{now < retryAt ? `Resend in ${Math.ceil((retryAt - now) / 1000)}s` : 'Resend code'}</button>
     </div>}
   </form>;

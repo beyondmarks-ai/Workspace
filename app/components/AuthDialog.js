@@ -162,8 +162,14 @@ export default function AuthDialog({ onClose, onComplete, onSignupComplete, plan
     }
     if (signup) {
       if (!fields.name.value.trim()) { setMessage('Enter your full name.'); return; }
-      lastDetails.current = { name: fields.name.value.trim(), email: fields.email.value.trim(), contactNumber: '+91' + fields.whatsapp.value, password: fields.password.value };
-      setRegistration(lastDetails.current);
+      const details = { name: fields.name.value.trim(), email: fields.email.value.trim(), contactNumber: '+91' + fields.contactNumber.value, password: fields.password.value };
+      lastDetails.current = details;
+      setBusy(true); setMessage('');
+      try {
+        const { challengeId } = await accountRequest({ action: 'signup-email', email: details.email, contactNumber: details.contactNumber });
+        setRegistration({ details, challengeId });
+      } catch (error) { setMessage(error.message); }
+      finally { setBusy(false); }
       return;
     }
     setBusy(true); setMessage('');
@@ -206,13 +212,13 @@ export default function AuthDialog({ onClose, onComplete, onSignupComplete, plan
           <section className="auth-card">
             <div className="auth-card-content">
               {standalone ? <div className="auth-home-modes" role="group" aria-label="Account access">
-                <button type="button" aria-pressed={!signup && recovery === null} onClick={() => {
+                <button type="button" disabled={busy} aria-pressed={!signup && recovery === null} onClick={() => {
                   if (signup) changeMode();
                   else setRecovery(null);
                 }}>Sign in</button>
-                <button type="button" aria-pressed={signup} onClick={() => !signup && changeMode()}>Sign up</button>
+                <button type="button" disabled={busy} aria-pressed={signup} onClick={() => !signup && changeMode()}>Sign up</button>
               </div> : <p className="auth-eyebrow">WORKSPACE</p>}
-              <h1 id="auth-title" tabIndex={-1}>{recovery !== null ? 'Reset your password' : registration ? "Verify your account" : standalone ? (signup ? 'Create your account' : 'Welcome back') : signup ? <>Begin your <em>story.</em></> : <>Welcome <em>back.</em></>}</h1>
+              <h1 id="auth-title" tabIndex={-1}>{recovery !== null ? 'Reset your password' : registration ? "Verify your email" : standalone ? (signup ? 'Create your account' : 'Welcome back') : signup ? <>Begin your <em>story.</em></> : <>Welcome <em>back.</em></>}</h1>
               {!standalone && <p className="auth-subtitle">{signup ? 'Curiosity brought you here. Let\u2019s make it count.' : 'Good to see you. Your next chapter awaits.'}</p>}
               {plan && <div className="auth-selected-plan" aria-label="Selected plan">
                 <span>Continue with <strong>{plan.name}</strong></span>
@@ -226,14 +232,14 @@ export default function AuthDialog({ onClose, onComplete, onSignupComplete, plan
                 setLoginMethod('email');
                 setRecovery(null);
                 setMessage('Password updated. Sign in with your new password.');
-              }} /> : registration ? <SignupVerification details={registration} onComplete={onSignupComplete || complete} onBack={() => setRegistration(null)} /> : challenge ? <SecondFactor onComplete={complete} onBack={() => setChallenge(false)} /> : !signup && loginMethod === 'phone' ? <PhoneVerification onComplete={complete} /> : <form key={signup ? 'signup' : 'email'} onSubmit={submit} onInput={event => {
+              }} /> : registration ? <SignupVerification details={registration.details} initialChallengeId={registration.challengeId} onComplete={onSignupComplete || complete} onBack={() => setRegistration(null)} /> : challenge ? <SecondFactor onComplete={complete} onBack={() => setChallenge(false)} /> : !signup && loginMethod === 'phone' ? <PhoneVerification onComplete={complete} /> : <form key={signup ? 'signup' : 'email'} onSubmit={submit} onInput={event => {
                 if (signup) { event.currentTarget.elements.confirmPassword.setCustomValidity(''); setPasswordError(''); }
                 setMessage('');
               }}>
                 {signup ? <div className="auth-signup-fields">
                   <label className="auth-field auth-wide">Full name<input name="name" defaultValue={lastDetails.current?.name} autoComplete="name" placeholder="Your full name" maxLength={80} required /></label>
                   <label className="auth-field auth-wide">Email address<input name="email" defaultValue={lastDetails.current?.email} type="email" autoComplete="email" placeholder="you@example.com" required /></label>
-                  <label className="auth-field auth-wide">WhatsApp number<IndianPhoneInput name="whatsapp" initialNumber={lastDetails.current?.contactNumber} /></label>
+                  <label className="auth-field auth-wide">Contact number<IndianPhoneInput name="contactNumber" initialNumber={lastDetails.current?.contactNumber} /></label>
                   <PasswordField name="password" label="Create password" defaultValue={lastDetails.current?.password} signup />
                   <PasswordField name="confirmPassword" label="Confirm password" defaultValue={lastDetails.current?.password} signup error={passwordError} />
                   {passwordError && <p id="auth-password-error" className="auth-field-error auth-wide" role="alert">{passwordError}</p>}
@@ -243,7 +249,7 @@ export default function AuthDialog({ onClose, onComplete, onSignupComplete, plan
                   </label>
                   <PasswordField name="password" label="Password" />
                 </>}
-                {signup && <p className="auth-preview-note">Next sends an SMS code to your WhatsApp number. A second code will verify your email.</p>}
+                {signup && <p className="auth-preview-note">We’ll send a verification code to your email. We use your phone number for contact only.</p>}
                 <button className={standalone ? `auth-submit ${landing.enter}` : "auth-submit"} type="submit" disabled={busy}>{busy ? 'Please wait…' : signup ? 'Next' : standalone ? 'Sign in' : 'Log in'}<span aria-hidden="true">{standalone ? '\u2192' : '\u2197'}</span></button>
                 {!signup && <button className="auth-alternative" type="button" disabled={busy} onClick={event =>
                   setRecovery(event.currentTarget.form.elements.identifier.value)}>Forgot password?</button>}

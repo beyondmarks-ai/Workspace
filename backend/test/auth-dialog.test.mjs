@@ -33,7 +33,12 @@ for (const scenario of ['signup', 'pricing signup', 'signin', 'pricing signin', 
       if (name === 'react-dom') return { createPortal: node => node };
       if (name === 'next/navigation') return { useRouter: () => ({ push: url => calls.push(url) }) };
       if (name === './use-account') return { accountChanged() {}, accountRequest: async body => {
-        assert.equal(body.action, signup ? 'signup' : 'signin');
+        assert.equal(body.action, signup ? 'signup-email' : 'signin');
+        if (signup) {
+          assert.equal(body.idToken, undefined);
+          assert.equal(body.password, undefined);
+          return { challengeId: 'email-only-challenge' };
+        }
         if (scenario.startsWith('failed')) throw new Error('Authentication failed.');
         return { user };
       } };
@@ -44,10 +49,11 @@ for (const scenario of ['signup', 'pricing signup', 'signin', 'pricing signin', 
     const props = { onClose: () => calls.push('closed') };
     if (scenario.startsWith('pricing')) props.onComplete = () => calls.push('/dashboard?plan=all-access');
     const view = module.exports.default(props);
-    const elements = Object.fromEntries(['name', 'email', 'whatsapp', 'referral', 'identifier', 'password', 'confirmPassword'].map(name => [name, { value: name.includes('assword') ? 'test-only-password' : 'test' }]));
+    const elements = Object.fromEntries(['name', 'email', 'contactNumber', 'referral', 'identifier', 'password', 'confirmPassword'].map(name => [name, { value: name.includes('assword') ? 'test-only-password' : 'test' }]));
     if (phone) findNode(view, PhoneVerification).props.onComplete(user);
     else await findNode(view, 'form').props.onSubmit({ preventDefault() {}, currentTarget: { elements } });
-    if (signup) assert.ok(messages.some(value => value?.email === 'test' && value.contactNumber === '+91test'));
+    if (signup) assert.ok(messages.some(value => value?.details?.email === 'test' &&
+      value.details.contactNumber === '+91test' && value.challengeId === 'email-only-challenge'));
     assert.deepEqual(calls, signup || scenario.startsWith('failed') ? [] : scenario.startsWith('pricing') ? ['/dashboard?plan=all-access'] : ['/dashboard']);
     if (scenario.startsWith('failed')) assert.ok(messages.includes('Authentication failed.'));
   });

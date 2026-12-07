@@ -1,25 +1,28 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { accountRequest } from './use-account';
-import PhoneVerification from './PhoneVerification';
 
-export default function SignupVerification({ details, onBack, onComplete }) {
-  const phoneProof = useRef('');
-  const [challengeId, setChallengeId] = useState('');
+export default function SignupVerification({ details, initialChallengeId, onBack, onComplete }) {
+  const [challengeId, setChallengeId] = useState(initialChallengeId);
+  const [retryAt, setRetryAt] = useState(() => Date.now() + 60000);
+  const [now, setNow] = useState(Date.now);
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
 
-  async function sendEmail(idToken) {
-    const { challengeId: id } = await accountRequest({ action: 'signup-email', email: details.email, contactNumber: details.contactNumber, idToken });
-    phoneProof.current = idToken;
-    setChallengeId(id);
-    setMessage('');
-  }
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, []);
 
   async function resend() {
-    setBusy(true);
-    try { await sendEmail(phoneProof.current); setMessage('A new code was sent.'); }
+    setBusy(true); setMessage('');
+    try {
+      const { challengeId: id } = await accountRequest({ action: 'signup-email', email: details.email, contactNumber: details.contactNumber });
+      setChallengeId(id);
+      setRetryAt(Date.now() + 60000);
+      setMessage('A new code was sent.');
+    }
     catch (error) { setMessage(error.message); }
     finally { setBusy(false); }
   }
@@ -29,20 +32,21 @@ export default function SignupVerification({ details, onBack, onComplete }) {
     const emailCode = event.currentTarget.elements.emailCode.value;
     setBusy(true); setMessage('');
     try {
-      await accountRequest({ ...details, action:'signup', challengeId, emailCode, idToken:phoneProof.current });
+      await accountRequest({ ...details, action:'signup', challengeId, emailCode });
       onComplete();
     } catch (error) { setMessage(error.message); }
     finally { setBusy(false); }
   }
 
+  const seconds = Math.max(0, Math.ceil((retryAt - now) / 1000));
   return <>
-    {challengeId ? <form onSubmit={finish}>
-      <p>Step 2 of 2. Enter the code sent to {details.email}. It expires in 10 minutes.</p>
-      <label className="auth-field">Email verification code<input name="emailCode" autoFocus autoComplete="one-time-code" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} required /></label>
+    <form onSubmit={finish}>
+      <p>Enter the six-digit code sent to {details.email}. It expires in 10 minutes.</p>
+      <label className="auth-field">Email verification code<input key={challengeId} name="emailCode" autoFocus autoComplete="one-time-code" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} required /></label>
       <button type="submit" className="auth-submit" disabled={busy}>Verify and create account</button>
-      <button type="button" className="auth-alternative" disabled={busy} onClick={resend}>Resend email code</button>
+      <button type="button" className="auth-alternative" disabled={busy || seconds > 0} onClick={resend}>{seconds ? `Resend in ${seconds}s` : 'Resend email code'}</button>
       {message && <p className="auth-message" role="status">{message}</p>}
-    </form> : <PhoneVerification signupNumber={details.contactNumber} onProof={sendEmail} />}
+    </form>
     <button type="button" className="auth-alternative" disabled={busy} onClick={onBack}>Back to signup details</button>
   </>;
 }
