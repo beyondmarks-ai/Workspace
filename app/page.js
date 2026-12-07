@@ -18,7 +18,7 @@ export default function Home() {
     if (!params.has('signup') && !params.has('signin')) return;
     const apps = new Map([
       ['alter','https://alter.beyondmarks.ai/'], ['workshop','https://dashboard.beyondmarks.ai/dashboard'],
-      ['codex-device','https://dashboard.beyondmarks.ai/api/codex/device'],
+      ['codex-device','https://dashboard.beyondmarks.ai/api/codex/device'], ['godmode','/godmode'],
       ['atlas','https://atlas.beyondmarks.ai/' + (location.hash.startsWith('#/') ? location.hash : '')], ['pricing','/pricing?resume=1']
     ]);
     const codexRequest = params.get('codex_request');
