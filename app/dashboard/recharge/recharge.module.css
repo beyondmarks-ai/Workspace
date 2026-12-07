@@ -1,0 +1,28 @@
+.page {
+  min-height: 100svh;
+  display: grid;
+  place-items: start center;
+  padding: clamp(38px, 8vw, 100px) 24px 56px 112px;
+  background: #f7f2e9;
+  color: #291c14;
+  font: 500 1rem/1.5 Manrope, Arial, sans-serif;
+}
+.card { width: min(100%, 510px); padding: clamp(20px, 5vw, 40px); border: 1px solid #dfd1c2; border-radius: 18px; background: #fffaf3; }
+.card h1 { margin: 0 0 16px; font: 500 clamp(2.2rem, 6vw, 3.5rem)/1.05 'Playfair Display', Georgia, serif; letter-spacing: -.04em; }
+.card p { margin: 10px 0; }
+.balance,.total { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 16px; }
+.balance { padding-bottom: 17px; border-bottom: 1px solid #e8dac8; }
+.card form { margin-top: 22px; }
+.card label { display: block; margin-bottom: 7px; font-weight: 750; }
+.card input { width: 100%; min-height: 46px; padding: 8px 12px; border: 1px solid #9d816c; border-radius: 8px; background: #fffefa; color: inherit; font: inherit; }
+.card input + p { font-size: .875rem; color: #5d4e42; }
+.card .total { margin-block: 20px; }
+.card :is(button,a) { min-height: 44px; font: inherit; font-weight: 750; }
+.card :is(input,button,a):focus-visible { outline: 2px solid #8c4f2e; outline-offset: 3px; }
+.primary { width: 100%; border: 1px solid #6e381f; border-radius: 8px; color: #fff9ed; background: #6e381f; cursor: pointer; }
+.card button:disabled { opacity: .55; cursor: default; }
+.actions { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; }
+.actions button,.plans { display: inline-flex; align-items: center; padding: 0; border: 0; background: transparent; color: #723c23; text-decoration: underline; cursor: pointer; }
+.message { color: #174a35; }
+.error { color: #8c2921; }
+@media (max-width: 700px) { .page { padding: 30px 14px 155px; } }

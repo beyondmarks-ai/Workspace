@@ -2,31 +2,9 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAccount } from '../components/use-account';
+import { loadCheckout, paymentRequest } from '../components/razorpay-checkout';
 
 const pendingCheckout = 'workspace-pending-checkout';
-let loading;
-function loadCheckout() {
-  if (window.Razorpay) return Promise.resolve();
-  if (!loading) loading = new Promise((resolve, reject) => {
-    const script = document.createElement('script');
-    script.src = 'https://checkout.razorpay.com/v1/checkout.js';
-    script.onload = resolve;
-    script.onerror = () => {
-      script.remove();
-      loading = null;
-      reject(new Error('Checkout could not load. Please try again.'));
-    };
-    document.head.appendChild(script);
-  });
-  return loading;
-}
-
-async function paymentRequest(body) {
-  const response = await fetch('/api/auth/checkout', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body) });
-  const result = await response.json();
-  if (!response.ok) throw new Error(result.error || 'Checkout is temporarily unavailable.');
-  return result;
-}
 
 export default function PlanActions({ name, resume, needsPlan }) {
   const [busy, setBusy] = useState(false);

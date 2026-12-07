@@ -13,6 +13,7 @@ function Icon({ name }) {
     courses: <><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></>,
     home: <><path d="m3 10 9-7 9 7M5 9v11h5v-6h4v6h5V9"/></>,
     shop: <><path d="M4 9v11h16V9M3 9l2-6h14l2 6M3 9c0 4 5 4 5 0 0 4 8 4 8 0 0 4 5 4 5 0M9 20v-6h6v6"/></>,
+    recharge: <><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18m-9 3v4m-2-2h4"/></>,
     agent: <><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3ZM20 2v4M18 4h4"/></>,
     settings: <><path d="M4 6h3m4 0h9M4 12h9m4 0h3M4 18h5m4 0h7"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="11" cy="18" r="2"/></>,
     notifications: <><path d="M5 10a7 7 0 0 1 14 0c0 6 2 6 2 7H3c0-1 2-1 2-7ZM9 21h6"/></>,
@@ -76,6 +77,7 @@ export default function DashboardSidebar({ hasCourse, needsEmail, profile, works
         <Link href={`${workspaceOrigin}/labs/enter`} className="rail-item" style={{ '--item-order': 4 }} data-label="Labs" aria-label="Labs" aria-current={active === 'labs' ? 'page' : undefined}>
           <img src={`${workspaceOrigin}/labs/icon.webp`} width="22" height="22" alt="" style={{ objectFit: 'contain' }}/>
         </Link>
+        <Link href={`${workspaceOrigin}/dashboard/recharge`} className="rail-item" style={{ '--item-order': 5 }} data-label="Recharge" aria-label="Recharge" aria-current={active === 'recharge' ? 'page' : undefined}><Icon name="recharge"/></Link>
       </nav>
       <nav className="rail-footer" aria-label="Account tools">
         <a href="https://dashboard.beyondmarks.ai/account" className="rail-item" data-label="Settings" aria-label="Settings"><Icon name="settings"/></a>
