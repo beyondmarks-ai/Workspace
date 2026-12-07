@@ -1,3 +1,4 @@
+import Link from "next/link";
 import PlanActions from "./PlanActions";
 import PricingBackdrop from "../components/PricingBackdrop";
 
@@ -79,10 +80,14 @@ export default async function Pricing({ searchParams }) {
       <PricingBackdrop />
       <header className="pricing-heading">
         <p>Beyond Marks Online</p>
-        <h1>Choose your flow.</h1>
-        {needsPlan && <p>Choose a plan to continue to the Academy.</p>}
+        <h1>{needsPlan ? 'Choose your course' : 'Choose your flow.'}</h1>
+        {needsPlan && <div className="pricing-course">
+          <h2>AI Engineering &amp; System Design</h2>
+          <div>Choose a plan to unlock the classroom after payment.</div>
+          <Link href="/course">View syllabus</Link>
+        </div>}
       </header>
-      <section className="pricing-grid" aria-label="Pricing plans">
+      <section className="pricing-grid" aria-label={needsPlan ? 'Course plans' : 'Pricing plans'}>
         {plans.map(plan => (
           <article className="plan-card" key={plan.name}>
             <div className="plan-card-content">
@@ -116,6 +121,7 @@ export default async function Pricing({ searchParams }) {
           </article>
         ))}
       </section>
+      {needsPlan && <Link className="pricing-later" href="/">Select later</Link>}
     </main>
   );
 }

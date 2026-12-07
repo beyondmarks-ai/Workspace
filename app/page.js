@@ -10,12 +10,20 @@ import { useAccount } from './components/use-account';
 import HomeHeader from './components/HomeHeader';
 import headerStyles from './components/home-header.module.css';
 
+function openSignupCourses(params) {
+  const from = params.get('from');
+  if (from && from !== 'workshop' && from !== 'pricing') return false;
+  window.location.replace('/pricing?access=required');
+  return true;
+}
+
 export default function Home() {
   const account = useAccount();
   useEffect(() => {
     if (!account || needsPhoneName(account)) return;
     const params = new URLSearchParams(location.search);
     if (!params.has('signup') && !params.has('signin')) return;
+    if (params.has('signup') && !account.academyAccess && openSignupCourses(params)) return;
     const apps = new Map([
       ['alter','https://alter.beyondmarks.ai/'], ['workshop','https://dashboard.beyondmarks.ai/dashboard'],
       ['codex-device','https://dashboard.beyondmarks.ai/api/codex/device'], ['godmode','/godmode'],
@@ -32,7 +40,7 @@ export default function Home() {
   }, [account]);
   let content;
   if (account === undefined) content = <main className="auth-loading" role="status">Opening Workspace…</main>;
-  else if (!account) content = <AuthDialog standalone />;
+  else if (!account) content = <AuthDialog standalone onSignupComplete={() => openSignupCourses(new URLSearchParams(location.search))} />;
   else if (needsPhoneName(account)) content = <PhoneProfile account={account} />;
   else content = <WorkspaceLanding account={account} />;
   return <div className={headerStyles.home}>

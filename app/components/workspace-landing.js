@@ -80,7 +80,7 @@ export default function WorkspaceLanding({ account }) {
             href={href}
             onNavigate={enter}
           >
-            <span className={styles.enterLabel}>{account?.academyAccess ? 'Enter' : 'Choose a plan'} <span aria-hidden="true">&#8594;</span></span>
+            <span className={styles.enterLabel}>{account?.academyAccess ? 'Enter' : 'Choose a course'} <span aria-hidden="true">&#8594;</span></span>
           </Link>
         </div>
       </div>

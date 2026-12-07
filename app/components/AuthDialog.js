@@ -82,7 +82,7 @@ function PasswordRecovery({ initialEmail, onBack, onComplete }) {
   </div>;
 }
 
-export default function AuthDialog({ onClose, onComplete, plan, standalone = false }) {
+export default function AuthDialog({ onClose, onComplete, onSignupComplete, plan, standalone = false }) {
   const router = useRouter();
   const dialog = useRef(null);
   const [portal, setPortal] = useState(null);
@@ -226,7 +226,7 @@ export default function AuthDialog({ onClose, onComplete, plan, standalone = fal
                 setLoginMethod('email');
                 setRecovery(null);
                 setMessage('Password updated. Sign in with your new password.');
-              }} /> : registration ? <SignupVerification details={registration} onComplete={complete} onBack={() => setRegistration(null)} /> : challenge ? <SecondFactor onComplete={complete} onBack={() => setChallenge(false)} /> : !signup && loginMethod === 'phone' ? <PhoneVerification onComplete={complete} /> : <form key={signup ? 'signup' : 'email'} onSubmit={submit} onInput={event => {
+              }} /> : registration ? <SignupVerification details={registration} onComplete={onSignupComplete || complete} onBack={() => setRegistration(null)} /> : challenge ? <SecondFactor onComplete={complete} onBack={() => setChallenge(false)} /> : !signup && loginMethod === 'phone' ? <PhoneVerification onComplete={complete} /> : <form key={signup ? 'signup' : 'email'} onSubmit={submit} onInput={event => {
                 if (signup) { event.currentTarget.elements.confirmPassword.setCustomValidity(''); setPasswordError(''); }
                 setMessage('');
               }}>

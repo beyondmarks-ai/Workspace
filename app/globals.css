@@ -235,6 +235,27 @@ button, input, textarea { font: inherit; }
   letter-spacing: -.055em;
 }
 
+.pricing-course {
+  margin-top: 12px;
+  color: #634432;
+  font-size: .95rem;
+  line-height: 1.5;
+}
+
+.pricing-course h2 { margin: 0 0 4px; color: #34231a; font-size: clamp(1.2rem, 3vw, 1.6rem); }
+.pricing-course a, .pricing-later {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #703b21;
+  font-weight: 750;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.pricing-course a:focus-visible, .pricing-later:focus-visible { outline: 2px solid #87421f; outline-offset: 3px; }
+
 .pricing-grid {
   position: relative;
   z-index: 1;
