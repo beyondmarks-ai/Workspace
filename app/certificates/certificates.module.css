@@ -1,0 +1,49 @@
+.page {
+  min-height: 100svh;
+  padding: 0 clamp(18px, 6vw, 94px) clamp(44px, 9vw, 96px);
+  background: radial-gradient(ellipse at top, #fbf7ef, #f3ece1 85%);
+  color: #24231c;
+  font: 500 1rem/1.55 Manrope, Arial, sans-serif;
+}
+.page :is(h1, h2, p, dl, dd) { margin: 0; }
+.page a { color: #154739; text-underline-offset: 4px; }
+.page :is(a, button, input):focus-visible { outline: 2px solid #7a471b; outline-offset: 3px; }
+.header {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 0 1rem; min-height: 72px; border-bottom: 1px solid #d9cfbe;
+}
+.header a { display: inline-flex; align-items: center; min-height: 44px; font-size: .875rem; }
+.header .brand { color: inherit; font: italic bold clamp(20px, 2vw, 30px) Georgia, serif; text-decoration: none; }
+.main { max-width: 38rem; margin: clamp(38px, 7vw, 82px) auto 0; }
+.main h1 { font: 500 clamp(2.3rem, 6.4vw, 4.5rem)/1.08 'Playfair Display', Georgia, serif; letter-spacing: -.06em; }
+.main .intro { margin-top: 14px; color: #584c41; }
+.form {
+  margin-top: 28px; padding: clamp(16px, 4vw, 32px);
+  border: 1px solid #d8ccbc; border-radius: 14px; background: #fffaf3;
+}
+.form label { display: inline-block; margin-bottom: 8px; font-weight: 750; }
+.field { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; }
+.field input {
+  width: 100%; min-width: 0; min-height: 48px; padding: 8px 12px;
+  border: 1px solid #998674; border-radius: 7px; background: #fffefa; color: inherit; font: inherit;
+}
+.page .button {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 9px 17px;
+  border: 1px solid #143a2f; border-radius: 7px; background: #143a2f; color: #fff9ee;
+  font: inherit; font-weight: 750; text-decoration: none; cursor: pointer;
+}
+.page .button:hover { background: #235644; }
+.sample { display: inline-flex; align-items: center; min-height: 44px; margin-top: 3px; font-size: .875rem; }
+.result {
+  margin-top: 20px; padding: clamp(16px, 4vw, 32px);
+  border: 1px solid #c5d0c4; border-radius: 14px; background: #f9faf2;
+}
+.result h2 { font: 500 clamp(1.65rem, 4vw, 2.35rem)/1.15 'Playfair Display', Georgia, serif; }
+.result p { margin-top: 9px; color: #51493f; }
+.result dl { display: grid; gap: 12px; margin: 17px 0; }
+.result dt { color: #51493f; font-size: .875rem; }
+.result dd { font-weight: 750; }
+.identifier { overflow-wrap: anywhere; }
+@media (max-width: 410px) {
+  .field { grid-template-columns: minmax(0, 1fr); }
+}

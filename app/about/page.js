@@ -1,10 +1,12 @@
+import Image from 'next/image';
 import Link from 'next/link';
+import { demoCertificate } from '../../lib/academy-certificates.mjs';
 import Gallery from './gallery';
 import styles from './about.module.css';
 
 export const metadata = {
   title: 'About the Academy | Beyond Marks Online',
-  description: 'Explore Beyond Marks Online class outlines, practical work in Atlas and Alter, academy credits, and the Workspace refund policy.',
+  description: 'Explore Beyond Marks Online class outlines, practical work in Atlas and Alter, course certificates, and the Workspace refund policy.',
 };
 
 const products = [
@@ -42,7 +44,9 @@ export default function About() {
     <div className={styles.mast}>
       <header className={styles.header}>
         <Link className={styles.brand} href="/">Beyond Marks Online</Link>
-        <nav aria-label="About page"><a href="#refunds">Refund policy</a><Link href="/pricing">Pricing</Link></nav>
+        <nav aria-label="About page">
+          <a href="#certificate">Certificates</a><a href="#refunds">Refund policy</a><Link href="/pricing">Pricing</Link>
+        </nav>
       </header>
       <section className={styles.hero}>
         <h1>About the <em>Academy</em></h1>
@@ -60,6 +64,17 @@ export default function About() {
       </div>
       <Gallery name={product.name} slides={product.slides}/>
     </section>)}
+      <section id="certificate" className={styles.certificate} aria-labelledby="certificate-heading">
+        <h2 id="certificate-heading">Course certificates</h2>
+        <Link className={styles.verify} href="/certificates">Verify a certificate</Link>
+        <figure>
+          <a href={demoCertificate.image} aria-label="View full-size sample certificate">
+            <Image src={demoCertificate.image} alt="Green-and-gold Beyond Marks AI Academy certificate presented to Student, with DEMO as the certificate ID."
+              width={1536} height={1024} sizes="(max-width: 960px) 88vw, 840px" />
+          </a>
+          <figcaption>Sample certificate for System Design and AI Engineer</figcaption>
+        </figure>
+      </section>
       <section id="refunds" className={styles.policy} aria-labelledby="policy-heading">
         <div><h2 id="policy-heading">Refund policy</h2><p>For Classes, Interactive and All Access purchases.</p></div>
         <div className={styles.terms}>

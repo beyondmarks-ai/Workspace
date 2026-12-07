@@ -34,6 +34,25 @@
 .controls span { font:13px/1.5 'DM Mono',monospace; margin-right:12px; }
 .controls button { border:0; border-bottom:1px solid currentColor; border-radius:0; padding:0; min-width:44px; min-height:44px; color:inherit; background:none; font:26px/1 Georgia,serif; cursor:pointer; }
 .controls button:disabled { opacity:.3; cursor:default; }
+.certificate {
+  padding:clamp(42px,6vw,88px) var(--gutter);
+  background:#f4efe5;
+  text-align:center;
+}
+.certificate h2 { font-size:clamp(2.4rem,6vw,5.3rem); }
+.certificate .verify {
+  display:inline-flex; align-items:center; min-height:46px; margin-top:16px;
+  padding:8px 18px; border-radius:6px; color:#fff8e8; background:#153b31;
+  font-size:.9rem; font-weight:750; text-decoration:none;
+}
+.certificate .verify:hover { background:#235644; }
+.certificate figure { max-width:840px; margin:clamp(22px,3.5vw,44px) auto 0; }
+.certificate figure a { display:block; }
+.certificate img {
+  display:block; width:100%; height:auto; border-radius:8px;
+  box-shadow:0 14px 32px #28322827;
+}
+.certificate figcaption { margin-top:14px; color:#544b3e; font-size:.9rem; }
 .policy { padding-block:clamp(50px,8vw,110px); }
 .policy h2 { font-size:clamp(42px,5vw,76px); }
 .policy p { margin:12px 0; }
