@@ -71,7 +71,9 @@ export default function AzureDatabaseControls() {
   return <section className="admin-card" aria-labelledby="academy-postgres-title">
     <div className="admin-card-heading">
       <div><h2 id="academy-postgres-title">Shared Azure PostgreSQL</h2><p>Pausing stops compute billing for the server. Disk charges continue. Azure restarts a stopped server after seven days.</p></div>
-      <strong role="status">{server?.configured ? labels[status] : server ? "Setup pending" : "Checking status…"}</strong>
+      <strong className={status === "running" ? "gm-status gm-status-paid" : "gm-status"} role="status">
+        {server?.configured ? labels[status] || "Status unavailable" : server ? "Setup pending" : "Checking status…"}
+      </strong>
     </div>
     <div className="admin-actions">
       <button type="button" disabled={busy || Boolean(transition)} onClick={() => change()}>Refresh status</button>

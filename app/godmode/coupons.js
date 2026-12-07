@@ -8,7 +8,7 @@ export async function updateAcademy(payload) {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
   });
   const result = await response.json();
-  if (!response.ok) throw new Error(result.error || 'Could not save this change.');
+  if (!response.ok) throw Object.assign(new Error(result.error || 'Could not save this change.'), { status: response.status });
   return result;
 }
 
@@ -45,13 +45,15 @@ export default function Coupons() {
     <form className="godmode-coupon-form" onSubmit={event => { event.preventDefault(); void save({ action: 'create-coupon', code, percent: Number(percent) }); }}>
       <label>Coupon code<input value={code} onChange={event => setCode(event.target.value.toUpperCase())} required minLength={3} maxLength={24} pattern="[A-Z0-9][A-Z0-9_\-]{2,23}" /></label>
       <label>Discount (%)<input value={percent} onChange={event => setPercent(event.target.value)} required type="number" min="1" max="99" step="1" /></label>
-      <button className="admin-verify-button" type="submit" disabled={busy || !coupons}>Create coupon</button>
+      <button className="gm-primary" type="submit" disabled={busy || !coupons}>Create coupon</button>
     </form>
     {error && <p className="admin-error" role="alert">{error}</p>}
+    {!error && !coupons && <div className="gm-empty"><p role="status">Loading coupons…</p></div>}
+    {coupons?.length === 0 && <div className="gm-empty"><strong>No coupons yet</strong></div>}
     {coupons?.length > 0 && <ul className="godmode-coupon-list">
       {coupons.map(coupon => <li key={coupon.code}>
         <strong>{coupon.code}</strong><span>{coupon.percent}% off</span>
-        {coupon.disabledAt ? <span>Disabled</span> : <button className="admin-logout-button" type="button" disabled={busy} onClick={() => save({ action: 'disable-coupon', code: coupon.code })}>Disable</button>}
+        {coupon.disabledAt ? <span className="gm-status">Disabled</span> : <button type="button" disabled={busy} onClick={() => save({ action: 'disable-coupon', code: coupon.code })}>Disable</button>}
       </li>)}
     </ul>}
   </section>;
