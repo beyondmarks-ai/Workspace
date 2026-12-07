@@ -17,6 +17,7 @@ module.exports=async(context,req)=>{
     else {
       const data=req.body||{};
       if(data.action==='start'){
+        if(identity.verified!==true) fail('Activate a Workspace plan to start a rental.',403);
         const config=validate(data);
         const rentalId=createHash('sha256').update(id+config.requestId).digest('hex').slice(0,32);
         const preview=(await load(id)).user;

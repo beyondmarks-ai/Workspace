@@ -473,6 +473,15 @@ button, input, textarea { font: inherit; }
 .plan-preview { border: 0; background: transparent; font-family: inherit; cursor: pointer; text-align: center; margin-top: 8px; min-height: 44px; display: grid; place-items: center; color: #ffdcc0; font-size: 10px; text-decoration: none; }
 .plan-preview:hover { color: #fff; text-decoration: underline; }
 .plan-preview:focus-visible { outline: 2px solid #fff; outline-offset: 2px; border-radius: 4px; }
+.plan-coupon { color: #ffdcc0; font-size: .82rem; }
+.plan-coupon summary { min-height: 44px; cursor: pointer; padding: 12px 0; }
+.plan-coupon div { display: flex; gap: 8px; }
+.plan-coupon input, .plan-coupon button { min-height: 44px; border: 1px solid #ffe0b26b; border-radius: 8px; padding: 0 10px; }
+.plan-coupon input { min-width: 0; flex: 1; background: #160d0ac4; color: #fff; }
+.plan-coupon input::placeholder { color: #e7c6ad; }
+.plan-coupon button { background: #f8dfc6; color: #2b160d; cursor: pointer; }
+.plan-coupon button:disabled { opacity: .6; cursor: default; }
+.plan-coupon :is(summary, input, button):focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 
 @keyframes glow-flow-bottom {
   0% { transform: translate3d(-12%, 7%, 0) scale(.92); }

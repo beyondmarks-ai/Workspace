@@ -9,7 +9,7 @@ export default function WorkspaceLanding({ account }) {
   const router = useRouter();
   const button = useRef(null);
   const entering = useRef(false);
-  const href = previewDashboardUrl(account?.plan);
+  const href = account?.academyAccess ? previewDashboardUrl(account.plan) : '/pricing?access=required';
 
   async function enter(event) {
     event.preventDefault();
@@ -80,7 +80,7 @@ export default function WorkspaceLanding({ account }) {
             href={href}
             onNavigate={enter}
           >
-            <span className={styles.enterLabel}>Enter <span aria-hidden="true">&#8594;</span></span>
+            <span className={styles.enterLabel}>{account?.academyAccess ? 'Enter' : 'Choose a plan'} <span aria-hidden="true">&#8594;</span></span>
           </Link>
         </div>
       </div>

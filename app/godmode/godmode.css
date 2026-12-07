@@ -130,3 +130,10 @@
 .godmode-shell .admin-gate form button { background: #f1d9bf; color: #221911; font-size: .85rem; }
 .godmode-shell .admin-gate form button:hover { background: #ffe8cd; }
 .godmode-shell .admin-gate form button:disabled { opacity: .7; cursor: wait; }
+.godmode-coupon-form { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin-bottom: 16px; }
+.godmode-coupon-form label { display: grid; gap: 6px; color: #e4d5c6; font-size: .85rem; }
+.godmode-coupon-form input { min-height: 44px; max-width: 100%; padding: 0 10px; background: #121110; color: #fff; border: 1px solid #ffffff40; border-radius: 8px; }
+.godmode-coupon-form button { min-height: 44px; align-self: end; }
+.godmode-coupon-list { margin: 0; padding: 0; list-style: none; }
+.godmode-coupon-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; min-height: 52px; border-top: 1px solid #ffffff26; }
+.godmode-coupon-list span { color: #e4d5c6; }

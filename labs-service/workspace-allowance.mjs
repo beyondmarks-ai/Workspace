@@ -25,7 +25,8 @@ export function paidUsage(user, now=Date.now()) {
 }
 
 export function canSpendCredits(user) {
-  return user?.role === 'admin' || user?.verified === true || paidUsage(user);
+  return user?.email === 'contact@beyondmarks.ai' || user?.academyGrant === true ||
+    user?.role === 'admin' || user?.verified === true || paidUsage(user);
 }
 
 export function refreshAllowances(user, now=Date.now()) {

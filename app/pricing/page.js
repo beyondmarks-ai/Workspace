@@ -72,13 +72,15 @@ const plans = [
   },
 ];
 
-export default function Pricing() {
+export default async function Pricing({ searchParams }) {
+  const needsPlan = (await searchParams)?.access === 'required';
   return (
     <main className="pricing-page">
       <PricingBackdrop />
       <header className="pricing-heading">
         <p>Beyond Marks Online</p>
         <h1>Choose your flow.</h1>
+        {needsPlan && <p>Choose a plan to continue to the Academy.</p>}
       </header>
       <section className="pricing-grid" aria-label="Pricing plans">
         {plans.map(plan => (
