@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
+import { PricingOrnaments } from '../../components/PricingBackdrop';
 import styles from './community.module.css';
 
 const boardUrl = '/dashboard/community';
@@ -80,20 +81,11 @@ function Thread({ thread, onChange, onRemove }) {
   return <section className={styles.thread} aria-labelledby="discussion-title">
     <Link href={boardUrl} scroll={false} className={styles.back}>Back to discussions</Link>
     <article className={styles.original}>
-      <div className={styles.topic}>{categories[thread.category]}</div>
+      <div className={styles.rowTop}><PostMeta {...thread} /><span className={styles.topic}>{categories[thread.category]}</span></div>
       <h2 id="discussion-title" ref={heading} tabIndex={-1}>{thread.title}</h2>
-      <PostMeta {...thread} />
       <p className={styles.postBody}>{thread.body}</p>
       {thread.canRemove && <button className={styles.removeLink} type="button" onClick={() => onRemove({ discussion: thread.id })}>Remove discussion</button>}
     </article>
-    <div className={styles.threadHeading}><h3>{replyLabel(thread.replyCount)}</h3></div>
-    {thread.replies.length > 0 ? <ol className={styles.replies}>
-      {thread.replies.map(item => <li key={item.id} className={styles.reply}>
-        <PostMeta {...item} />
-        <p className={styles.postBody}>{item.body}</p>
-        {item.canRemove && <button className={styles.removeLink} type="button" onClick={() => onRemove({ discussion: thread.id, reply: item.id })}>Remove reply<span className={styles.srOnly}> by {item.author}</span></button>}
-      </li>)}
-    </ol> : <p className={styles.threadHint}>Be the first to reply.</p>}
     <form className={styles.replyForm} onSubmit={sendReply}>
       <label htmlFor="community-reply">Your reply</label>
       <textarea id="community-reply" rows={4} maxLength={2000} value={reply} onChange={event => setReply(event.target.value)} required disabled={busy} />
@@ -103,6 +95,14 @@ function Thread({ thread, onChange, onRemove }) {
         <button className={styles.primary} type="submit" disabled={busy || !reply.trim()}>{busy ? 'Posting...' : 'Post reply'}</button>
       </div>
     </form>
+    <div className={styles.threadHeading}><h3>{replyLabel(thread.replyCount)}</h3></div>
+    {thread.replies.length > 0 ? <ol className={styles.replies}>
+      {thread.replies.map(item => <li key={item.id} className={styles.reply}>
+        <PostMeta {...item} />
+        <p className={styles.postBody}>{item.body}</p>
+        {item.canRemove && <button className={styles.removeLink} type="button" onClick={() => onRemove({ discussion: thread.id, reply: item.id })}>Remove reply<span className={styles.srOnly}> by {item.author}</span></button>}
+      </li>)}
+    </ol> : <p className={styles.threadHint}>Be the first to reply.</p>}
   </section>;
 }
 
@@ -235,9 +235,11 @@ export default function CommunityBoard() {
   const preventCloseWhileSending = event => { if (actionPending.current) event.preventDefault(); };
   return <main className={styles.page}>
     <header className={styles.hero}>
-      <div>
+      <PricingOrnaments />
+      <div className={styles.heroCopy}>
+        <p className={styles.membership}>Academy members only</p>
         <h1>Developer Community</h1>
-        <p>Ask questions, get feedback, and find collaborators in your Academy.</p>
+        <p>Get help with a build, swap feedback, or find people to work with.</p>
       </div>
       <button type="button" className={styles.primary} onClick={() => { setActionError(''); createDialog.current.showModal(); }}>Start a discussion</button>
     </header>
@@ -272,14 +274,28 @@ export default function CommunityBoard() {
         </div>}
         {feed.threads.length > 0 && <ul className={styles.threads}>
           {feed.threads.map(thread => <li key={thread.id} className={styles.row}>
-            <div className={styles.rowTop}><span className={styles.topic}>{categories[thread.category]}</span><span className={styles.replyCount}>{replyLabel(thread.replyCount)}</span></div>
-            <h3><Link href={threadUrl(thread.id)} scroll={false}>{thread.title}</Link></h3>
-            <p className={styles.preview}>{thread.preview}</p>
-            <PostMeta {...thread} />
+            <article>
+              <div className={styles.rowTop}><PostMeta {...thread} /><span className={styles.topic}>{categories[thread.category]}</span></div>
+              <h3><Link href={threadUrl(thread.id)} scroll={false}>{thread.title}</Link></h3>
+              <p className={styles.preview}>{thread.preview}</p>
+              <div className={styles.postActions}>
+                <Link href={threadUrl(thread.id)} scroll={false} className={styles.replyLink} aria-label={replyLabel(thread.replyCount) + ' on ' + thread.title}>
+                  <span className={styles.replyIcon} aria-hidden="true" />{replyLabel(thread.replyCount)}
+                </Link>
+              </div>
+            </article>
           </li>)}
         </ul>}
         {feed.nextCursor && <button type="button" className={styles.secondary} disabled={moreLoading} onClick={loadMore}>{moreLoading ? 'Loading...' : 'Load older discussions'}</button>}
       </section>}
+      <aside className={styles.guide} aria-labelledby="community-guide-heading">
+        <h2 id="community-guide-heading">Posting tips</h2>
+        <ul>
+          <li>Give your post a specific title.</li>
+          <li>Share what you tried and where you got stuck.</li>
+          <li>Say what kind of feedback would help.</li>
+        </ul>
+      </aside>
     </div>
 
     <dialog ref={createDialog} className={styles.dialog} aria-labelledby="community-create-title"
