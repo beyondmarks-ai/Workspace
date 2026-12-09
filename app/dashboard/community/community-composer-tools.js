@@ -27,18 +27,25 @@ function loadEmojis() {
     .then(async response => {
       if (!response.ok) throw new Error();
       const entries = await response.json();
+      if (!Array.isArray(entries)) throw new Error();
       const names = new Map(emojis);
       const all = new Map(favoriteEmojis.map(emoji => [emoji.character, emoji]));
+      let loaded = false;
       for (const entry of entries) {
-        if (typeof entry.character !== 'string' || typeof entry.unicodeName !== 'string') continue;
+        if (typeof entry?.character !== 'string' || !entry.character || typeof entry.unicodeName !== 'string') continue;
+        loaded = true;
         const name = names.get(entry.character) || entry.unicodeName;
-        const terms = [name, entry.unicodeName, ...(entry.keywords || [])].join(' ').toLowerCase();
+        const keywords = Array.isArray(entry.keywords) ? entry.keywords.filter(value => typeof value === 'string') : [];
+        const terms = [name, entry.unicodeName, ...keywords].join(' ').toLowerCase();
         all.set(entry.character, { character: entry.character, name, terms });
-        for (const variant of entry.variants || []) {
+        const variants = Array.isArray(entry.variants) ? entry.variants : [];
+        for (const variant of variants) {
+          if (typeof variant?.character !== 'string' || typeof variant.slug !== 'string' || typeof entry.slug !== 'string') continue;
           const tone = variant.slug.slice(entry.slug.length + 1).replaceAll('-', ' ');
           all.set(variant.character, { character: variant.character, name: `${name}, ${tone}`, terms: `${terms} ${name.toLowerCase()} ${tone}` });
         }
       }
+      if (!loaded) throw new Error();
       return [...all.values()];
     }).catch(() => { emojiRequest = null; return null; });
   return emojiRequest;
@@ -69,6 +76,7 @@ export default function ComposerTools({ input, onText, onGif, disabled }) {
   const [retry, setRetry] = useState(0);
   const [catalog, setCatalog] = useState(null);
   const [emojiLoading, setEmojiLoading] = useState(false);
+  const [emojiUnavailable, setEmojiUnavailable] = useState(false);
   const [emojiLimit, setEmojiLimit] = useState(emojiPageSize);
   const [emojiCount, setEmojiCount] = useState(0);
   const query = search.trim();
@@ -88,14 +96,16 @@ export default function ComposerTools({ input, onText, onGif, disabled }) {
     const timer = window.setTimeout(async () => {
       try {
         const params = { limit: 18, offset, rating: 'pg', ...(query && { q: query }) };
-        const { data, pagination } = await requestGiphy(query ? '/search' : '/trending', key, params, controller.signal);
+        const { data, pagination } = (await requestGiphy(query ? '/search' : '/trending', key, params, controller.signal)) || {};
         if (!Array.isArray(data)) throw new Error('GIPHY is unavailable. Try again.');
+        const gifs = data.map(giphyResult).filter(Boolean);
+        if (data.length && !gifs.length) throw new Error('GIPHY is unavailable. Try again.');
         if (controller.signal.aborted) return;
         const next = offset + data.length;
         setPage(previous => {
-          const gifs = data.map(giphyResult);
           const earlier = offset && previous?.query === query ? previous.gifs : [];
-          return { query, gifs: [...earlier, ...gifs], next: data.length && next < pagination?.total_count && next <= 4999 ? next : 0 };
+          const unique = new Map([...earlier, ...gifs].map(gif => [gif.id, gif]));
+          return { query, gifs: [...unique.values()], next: data.length && next < pagination?.total_count && next <= 4999 ? next : 0 };
         });
       } catch (cause) {
         if (!controller.signal.aborted) setError(cause.message.startsWith('GIPHY') ? cause.message : 'GIPHY is unavailable. Try again.');
@@ -110,13 +120,15 @@ export default function ComposerTools({ input, onText, onGif, disabled }) {
     if (picker !== 'emoji' || catalog) return;
     let active = true;
     setEmojiLoading(true);
+    setEmojiUnavailable(false);
     loadEmojis().then(items => {
       if (!active) return;
       setEmojiLoading(false);
+      setEmojiUnavailable(!items);
       setCatalog(items);
     });
     return () => { active = false; };
-  }, [picker, catalog]);
+  }, [picker, catalog, retry]);
 
   function open(kind) {
     setEmojiCount(0);
@@ -195,7 +207,11 @@ export default function ComposerTools({ input, onText, onGif, disabled }) {
               </button>)}
             </div>}
           </> : <>
-            {matchingEmoji.length === 0 && <p role="status">{emojiLoading ? 'Loading emojis...' : 'No matching emojis.'}</p>}
+            {emojiUnavailable && <div className={styles.pickerFooter}>
+              <p className={styles.error} role="alert">The emoji catalogue is unavailable. Built-in emojis are still available.</p>
+              <button type="button" className={styles.secondary} onClick={() => setRetry(value => value + 1)}>Retry</button>
+            </div>}
+            {!emojiUnavailable && matchingEmoji.length === 0 && <p role="status">{emojiLoading ? 'Loading emojis...' : 'No matching emojis.'}</p>}
             <div className={styles.emojiGrid}>
               {matchingEmoji.slice(0, emojiLimit).map(({ character, name }) => <button type="button" aria-label={name} title={name} key={character} onClick={() => insert(character)}>{character}</button>)}
             </div>

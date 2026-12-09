@@ -123,11 +123,15 @@ export default function CommunityActivity({ openOnNavigate }) {
       </div>}
       {!inbox.loaded && !inbox.error && <p role="status">Loading replies...</p>}
       {inbox.loaded && inbox.notifications.length === 0 && !inbox.error && <p>No community replies yet.</p>}
+      {gifs.failed?.size > 0 && <div className={styles.activityHeading}>
+        <p>Some GIF previews are unavailable.</p>
+        <button type="button" className={styles.secondary} onClick={gifs.retry}>Retry GIF previews</button>
+      </div>}
       {inbox.notifications.length > 0 && <ul className={styles.activityList}>
         {inbox.notifications.map(item => {
           const href = '/dashboard/community?' + new URLSearchParams({ discussion: item.discussion, reply: item.reply });
           const gif = item.attachment?.provider === 'giphy' ? item.attachment : null;
-          const resolved = gif?.catalog ? gifs?.get(gif.id) : null;
+          const resolved = gif?.catalog ? gifs.byId?.get(gif.id) : null;
           const thumbnail = gif && (gif.catalog ? resolved?.still : giphySource(gif.id, true));
           const content = <>
             <span className={styles.activityAuthor}>
