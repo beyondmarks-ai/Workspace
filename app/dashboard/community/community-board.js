@@ -106,9 +106,10 @@ function Thread({ thread, onChange, onRemove }) {
   </section>;
 }
 
-export default function CommunityBoard() {
+export default function CommunityBoard({ initialTheme }) {
   const selected = useSearchParams().get('discussion');
   const router = useRouter();
+  const [theme, setTheme] = useState(initialTheme);
   const [category, setCategory] = useState('');
   const [feed, setFeed] = useState(initialFeed);
   const [feedLoading, setFeedLoading] = useState(true);
@@ -233,7 +234,13 @@ export default function CommunityBoard() {
   }
 
   const preventCloseWhileSending = event => { if (actionPending.current) event.preventDefault(); };
-  return <main className={styles.page}>
+  function toggleTheme() {
+    const nextTheme = theme === 'dark' ? 'light' : 'dark';
+    document.cookie = `academy-community-theme=${nextTheme}; Path=${boardUrl}; Max-Age=31536000; SameSite=Lax${location.protocol === 'https:' ? '; Secure' : ''}`;
+    setTheme(nextTheme);
+  }
+
+  return <main className={styles.page} data-theme={theme}>
     <header className={styles.hero}>
       <PricingOrnaments />
       <div className={styles.heroCopy}>
@@ -241,7 +248,13 @@ export default function CommunityBoard() {
         <h1>Developer Community</h1>
         <p>Get help with a build, swap feedback, or find people to work with.</p>
       </div>
-      <button type="button" className={styles.primary} onClick={() => { setActionError(''); createDialog.current.showModal(); }}>Start a discussion</button>
+      <div className={styles.heroActions}>
+        <button type="button" className={`${styles.secondary} ${styles.themeSwitch}`} role="switch" aria-checked={theme === 'dark'} onClick={toggleTheme}>
+          <span className={styles.switchTrack} aria-hidden="true" />
+          Dark mode
+        </button>
+        <button type="button" className={styles.primary} onClick={() => { setActionError(''); createDialog.current.showModal(); }}>Start a discussion</button>
+      </div>
     </header>
     <div className={styles.board}>
       <aside className={styles.filters} aria-label="Discussion categories">
