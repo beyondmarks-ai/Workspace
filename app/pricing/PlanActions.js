@@ -5,8 +5,10 @@ import { useAccount } from '../components/use-account';
 import { loadCheckout, paymentRequest } from '../components/razorpay-checkout';
 
 const pendingCheckout = 'workspace-pending-checkout';
+const rupees = new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2, trailingZeroDisplay: 'stripIfInteger' });
+const confettiColors = ['#ffc75e', '#ff6da8', '#66deff', '#a995ff', '#b7f379'];
 
-export default function PlanActions({ name, resume, needsPlan }) {
+export default function PlanActions({ name, price, period, resume, needsPlan, children }) {
   const [busy, setBusy] = useState(false);
   const [confirmation, setConfirmation] = useState(null);
   const [error, setError] = useState('');
@@ -38,6 +40,7 @@ export default function PlanActions({ name, resume, needsPlan }) {
     setBusy(true);
     try {
       if (action === 'quote') {
+        setQuote(null);
         setQuote(await paymentRequest({ action:'quote', plan:planId, coupon:couponCode }));
         setBusy(false);
         return;
@@ -82,7 +85,28 @@ export default function PlanActions({ name, resume, needsPlan }) {
     window.location.assign('/?signin=1&from=pricing' + (needsPlan ? '&access=required' : ''));
   }
 
+  const discounted = quote && quote.amount < quote.originalAmount;
   return <>
+    <div className="plan-price-wrap">
+      <p className="plan-price">
+        {discounted && <del aria-label={'Original price ₹' + rupees.format(quote.originalAmount / 100)}>₹{rupees.format(quote.originalAmount / 100)}</del>}
+        <span aria-label={discounted ? 'Discounted price ₹' + rupees.format(quote.amount / 100) : undefined}><sup>₹</sup>{discounted ? rupees.format(quote.amount / 100) : price}</span><small>/ {period}</small>
+      </p>
+      {discounted && <div className="plan-confetti" aria-hidden="true">
+        {Array.from({ length: 20 }, (_, index) => {
+          const angle = index * Math.PI / 10;
+          const distance = 90 + (index % 4) * 23;
+          return <i key={index} style={{
+            '--confetti-x': `${Math.round(Math.cos(angle) * distance)}px`,
+            '--confetti-y': `${Math.round(Math.sin(angle) * distance)}px`,
+            '--confetti-color': confettiColors[index % confettiColors.length],
+            '--confetti-delay': `${(index % 4) * 28}ms`,
+            '--confetti-spin': `${index % 2 === 0 ? 280 : -280}deg`,
+          }} />;
+        })}
+      </div>}
+    </div>
+    {children}
     <button className="plan-cta" type="button" disabled={session === undefined || busy} onClick={() => confirmation ? confirm(confirmation) : select('pay')}>
       {busy ? 'Please wait…' : confirmation ? 'Check payment status' : 'Choose ' + name}
     </button>
@@ -92,7 +116,7 @@ export default function PlanActions({ name, resume, needsPlan }) {
         <input aria-label={name + ' coupon code'} placeholder="Coupon code" maxLength={24} value={coupon} onChange={event => { setCoupon(event.target.value.toUpperCase()); setQuote(null); }} disabled={busy || !!confirmation} />
         <button type="button" disabled={session === undefined || busy || !coupon.trim() || !!confirmation} onClick={() => select('quote')}>Apply</button>
       </div>
-      {quote && <p role="status">Coupon applied. Pay {new Intl.NumberFormat('en-IN', { style:'currency', currency:'INR' }).format(quote.amount / 100)}.</p>}
+      {quote && <p role="status">Coupon applied. Pay ₹{rupees.format(quote.amount / 100)}.</p>}
     </details>
     {error && <p className="preview-session-error" role="status">{error}</p>}
   </>;

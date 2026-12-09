@@ -97,28 +97,28 @@ export default async function Pricing({ searchParams }) {
                 <h2>{plan.name}</h2>
                 {plan.featured && <span>Most popular</span>}
               </div>
-              <p className="plan-price"><sup>₹</sup>{plan.price}<small>/ {plan.period}</small></p>
-              <p className="plan-description">{plan.description}</p>
-              <ul>
-                {plan.features.map(feature => (
-                  <li key={typeof feature === "string" ? feature : feature.label}>
-                    {typeof feature === "string" ? feature : (
-                      <span>
-                        <span
-                          className="feature-demo"
-                          data-demo={feature.demo}
-                          aria-label={`${feature.label}. ${feature.demo}`}
-                          tabIndex="0"
-                        >
-                          {feature.label}
+              <PlanActions name={plan.name} price={plan.price} period={plan.period} resume={resume} needsPlan={needsPlan}>
+                <p className="plan-description">{plan.description}</p>
+                <ul>
+                  {plan.features.map(feature => (
+                    <li key={typeof feature === "string" ? feature : feature.label}>
+                      {typeof feature === "string" ? feature : (
+                        <span>
+                          <span
+                            className="feature-demo"
+                            data-demo={feature.demo}
+                            aria-label={`${feature.label}. ${feature.demo}`}
+                            tabIndex="0"
+                          >
+                            {feature.label}
+                          </span>
+                          {feature.daily && <span className="plan-daily-credits">{feature.daily}</span>}
                         </span>
-                        {feature.daily && <span className="plan-daily-credits">{feature.daily}</span>}
-                      </span>
-                    )}
-                  </li>
-                ))}
-              </ul>
-              <PlanActions name={plan.name} resume={resume} needsPlan={needsPlan} />
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </PlanActions>
             </div>
           </article>
         ))}
