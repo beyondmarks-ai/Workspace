@@ -3,7 +3,7 @@
 import { useRef, useState } from 'react';
 import styles from './community.module.css';
 
-export const attachmentTypes = 'image/jpeg,image/png,image/webp,video/mp4,video/webm';
+export const attachmentTypes = 'image/jpeg,image/png,image/gif,image/webp,video/mp4,video/webm';
 
 export async function publishAttachment(prepared, file) {
   if (prepared.thread) return prepared;

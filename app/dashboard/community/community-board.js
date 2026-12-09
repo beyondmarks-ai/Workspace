@@ -276,7 +276,7 @@ export default function CommunityBoard({ initialTheme }) {
     setActionError('');
     const limit = file?.type.startsWith('image/') ? 10 : 50;
     if (file && (!attachmentTypes.split(',').includes(file.type) || !file.size || file.size > limit * 1024 * 1024)) {
-      setActionError('Choose a JPG, PNG or WebP image up to 10 MB, or an MP4 or WebM video up to 50 MB.');
+      setActionError('Choose a JPG, PNG, GIF or WebP image up to 10 MB, or an MP4 or WebM video up to 50 MB.');
       input.value = '';
       setAttachment(null);
       return;
@@ -417,7 +417,7 @@ export default function CommunityBoard({ initialTheme }) {
           </div>
           <input ref={attachmentInput} id="community-attachment" type="file" accept={attachmentTypes} aria-describedby="community-upload-hint"
             onChange={chooseAttachment} disabled={actionBusy} />
-          <p id="community-upload-hint">JPG, PNG or WebP up to 10 MB. MP4 or WebM up to 50 MB.</p>
+          <p id="community-upload-hint">JPG, PNG, GIF or WebP up to 10 MB. MP4 or WebM up to 50 MB.</p>
         </div>
         {actionError && <p className={styles.error} role="alert">{actionError}</p>}
         <div className={styles.dialogActions}>
