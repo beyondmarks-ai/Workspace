@@ -2,11 +2,10 @@
 .classroom-page .pricing-ornaments { position: fixed; }
 .classroom-page .pricing-ornaments span { width: clamp(64px, 17vw, 270px); }
 .classroom-island {
-  position: sticky;
+  position: relative;
   z-index: 3;
   isolation: isolate;
   overflow: hidden;
-  top: max(14px, env(safe-area-inset-top));
   width: max-content;
   max-width: calc(100% - 32px);
   margin: 0 auto;
@@ -34,4 +33,16 @@
 .island-balance strong { font-size: clamp(21px, 2.3vw, 26px); font-weight: 750; font-variant-numeric: tabular-nums; }
 @media (prefers-reduced-motion: no-preference) {
   .classroom-island::before { animation: glow-flow-bottom 7s ease-in-out infinite alternate; }
+  @supports (animation-timeline: scroll(root block)) {
+    .classroom-island {
+      animation: classroom-island-scroll linear both;
+      animation-duration: auto;
+      animation-timeline: scroll(root block);
+      animation-range: 0px 96px;
+    }
+  }
+}
+
+@keyframes classroom-island-scroll {
+  to { opacity: 0; transform: translateY(-16px); }
 }
