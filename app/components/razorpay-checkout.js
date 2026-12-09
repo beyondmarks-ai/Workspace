@@ -19,6 +19,6 @@ export function loadCheckout() {
 export async function paymentRequest(body) {
   const response = await fetch('/api/auth/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   const result = await response.json();
-  if (!response.ok) throw new Error(result.error || 'Checkout is temporarily unavailable.');
+  if (!response.ok) throw Object.assign(new Error(result.error || 'Checkout is temporarily unavailable.'), { details: result });
   return result;
 }

@@ -1,12 +1,16 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { useAccount } from '../components/use-account';
 import { loadCheckout, paymentRequest } from '../components/razorpay-checkout';
 
 const pendingCheckout = 'workspace-pending-checkout';
 const rupees = new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2, trailingZeroDisplay: 'stripIfInteger' });
 const confettiColors = ['#ffc75e', '#ff6da8', '#66deff', '#a995ff', '#b7f379'];
+
+const planNames = { classes: 'Classes', interactive: 'Interactive', 'all-access': 'All Access' };
+const date = new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium', timeZone: 'Asia/Kolkata' });
+const money = amount => '\u20b9' + rupees.format(amount / 100);
 
 export default function PlanActions({ name, price, period, resume, needsPlan, children }) {
   const [busy, setBusy] = useState(false);
@@ -15,6 +19,10 @@ export default function PlanActions({ name, price, period, resume, needsPlan, ch
   const [coupon, setCoupon] = useState('');
   const [quote, setQuote] = useState(null);
   const couponDetails = useRef(null);
+  const dialog = useRef(null);
+  const title = useId();
+  const [checkoutState, setCheckoutState] = useState(null);
+  const [modalError, setModalError] = useState('');
   const session = useAccount();
   const planId = name.toLowerCase().replaceAll(' ', '-');
 
@@ -35,9 +43,10 @@ export default function PlanActions({ name, price, period, resume, needsPlan, ch
     } finally { setBusy(false); }
   }, []);
 
-  const choose = useCallback(async (action, couponCode) => {
+  const choose = useCallback(async (action, couponCode, target = planId, options = {}) => {
     setError('');
     setBusy(true);
+    setModalError('');
     try {
       if (action === 'quote') {
         setQuote(null);
@@ -45,18 +54,28 @@ export default function PlanActions({ name, price, period, resume, needsPlan, ch
         setBusy(false);
         return;
       }
-      await loadCheckout();
-      const order = await paymentRequest({ action:'create', plan:planId, coupon:couponCode });
+      const order = await paymentRequest(action === 'resume'
+        ? { action:'resume-course', orderId:options.orderId }
+        : { action:'create', plan:target, coupon:couponCode, upgradeFrom:options.upgradeFrom });
       if (order.confirmed) { window.location.replace('/dashboard'); return; }
+      await loadCheckout();
+      dialog.current?.close();
       const checkout = new window.Razorpay({
         key:order.key, order_id:order.id, amount:order.amount, currency:'INR',
-        name:'Beyond Marks', description:name,
+        name:'Beyond Marks', description:planNames[target],
         theme:{color:'#793d1e'}, handler:confirm,
         modal:{ondismiss:() => setBusy(false)}
       });
       checkout.open();
-    } catch (err) { setBusy(false); setError(err.message); }
-  }, [confirm, name, planId]);
+    } catch (err) {
+      setBusy(false);
+      if (err.details && Array.isArray(err.details.upgrades)) {
+        setCheckoutState(err.details);
+        if (!dialog.current.open) dialog.current.showModal();
+      } else if (dialog.current?.open) setModalError(err.message);
+      else setError(err.message);
+    }
+  }, [confirm, planId]);
 
   useEffect(() => {
     if (!resume || !session) return;
@@ -86,7 +105,38 @@ export default function PlanActions({ name, price, period, resume, needsPlan, ch
   }
 
   const discounted = quote && quote.amount < quote.originalAmount;
+  const course = checkoutState?.course;
+  const pending = checkoutState?.pending;
   return <>
+    <dialog ref={dialog} className="plan-checkout-dialog" aria-labelledby={title}>
+      <div className="plan-checkout-header">
+        <h2 id={title}>{pending ? 'Checkout in progress' : course?.active ? 'Your Academy plan' : 'Your course purchase'}</h2>
+        <button type="button" aria-label="Close checkout details" onClick={() => dialog.current.close()}>&times;</button>
+      </div>
+      {course && <div className="plan-checkout-summary">
+        <strong>{planNames[course.plan]}</strong>
+        <span>{course.active ? 'Active plan' : 'Previous purchase'}</span>
+        <span>Purchased {date.format(course.paidAt)}</span>
+        {course.active && <span>Access until {date.format(course.end)}</span>}
+      </div>}
+      {pending ? <div className="plan-checkout-option">
+        <strong>{planNames[pending.plan]} &middot; {money(pending.amount)}</strong>
+        <p>{pending.createdAt ? 'Started ' + date.format(pending.createdAt) : 'Awaiting payment'}</p>
+        <button className="plan-cta" type="button" disabled={busy} onClick={() => pending.id
+          ? choose('resume', '', pending.plan, { orderId:pending.id })
+          : choose('pay', pending.coupon, pending.plan, { upgradeFrom:pending.upgradeFrom })}>
+          {busy ? 'Please wait...' : 'Resume checkout'}
+        </button>
+      </div> : checkoutState?.upgrades.map(option => <div className="plan-checkout-option" key={option.plan}>
+        <strong>{planNames[option.plan]} &middot; {option.months} months</strong>
+        <p>{money(option.originalAmount)} less {money(option.credit)} already paid</p>
+        <button className="plan-cta" type="button" disabled={busy} onClick={() => choose('pay', '', option.plan, { upgradeFrom:option.from })}>
+          {busy ? 'Please wait...' : 'Upgrade for ' + money(option.amount)}
+        </button>
+      </div>)}
+      {checkoutState?.upgrades.length > 0 && !pending && <p>Your new term and credit allowance start after payment.</p>}
+      {modalError && <p role="alert">{modalError}</p>}
+    </dialog>
     <div className="plan-price-wrap">
       <p className="plan-price">
         {discounted && <del aria-label={'Original price ₹' + rupees.format(quote.originalAmount / 100)}>₹{rupees.format(quote.originalAmount / 100)}</del>}
