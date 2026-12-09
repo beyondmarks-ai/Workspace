@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { PricingOrnaments } from '../../components/PricingBackdrop';
+import CommunityProfileDialog, { avatarUrl, CommunityAvatar } from './community-profile';
 import styles from './community.module.css';
 
 const boardUrl = '/dashboard/community';
@@ -35,15 +36,16 @@ function submission(payload, previous) {
   return { ...payload, requestId, submittedAt };
 }
 
-function PostMeta({ author, createdAt }) {
+function PostMeta({ author, username, hasPhoto, createdAt }) {
   return <div className={styles.meta}>
-    <span className={styles.avatar} aria-hidden="true">{Array.from(author.trim())[0]?.toUpperCase() || 'A'}</span>
+    <CommunityAvatar name={author} src={avatarUrl(username, hasPhoto)} />
     <span>{author}</span>
+    {username && <span className={styles.handle}>@{username}</span>}
     <time dateTime={new Date(createdAt).toISOString()}>{date.format(createdAt)}</time>
   </div>;
 }
 
-function Thread({ thread, onChange, onRemove }) {
+function Thread({ thread, onChange, onRemove, profile, openProfile }) {
   const [reply, setReply] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -86,7 +88,7 @@ function Thread({ thread, onChange, onRemove }) {
       <p className={styles.postBody}>{thread.body}</p>
       {thread.canRemove && <button className={styles.removeLink} type="button" onClick={() => onRemove({ discussion: thread.id })}>Remove discussion</button>}
     </article>
-    <form className={styles.replyForm} onSubmit={sendReply}>
+    {profile ? <form className={styles.replyForm} onSubmit={sendReply}>
       <label htmlFor="community-reply">Your reply</label>
       <textarea id="community-reply" rows={4} maxLength={2000} value={reply} onChange={event => setReply(event.target.value)} required disabled={busy} />
       <div className={styles.replyActions}>
@@ -94,7 +96,9 @@ function Thread({ thread, onChange, onRemove }) {
         {status && <p className={styles.notice} role="status">{status}</p>}
         <button className={styles.primary} type="submit" disabled={busy || !reply.trim()}>{busy ? 'Posting...' : 'Post reply'}</button>
       </div>
-    </form>
+    </form> : <div className={styles.replyForm}>
+      <button className={styles.secondary} type="button" onClick={openProfile} disabled={profile === undefined}>Set up profile to reply</button>
+    </div>}
     <div className={styles.threadHeading}><h3>{replyLabel(thread.replyCount)}</h3></div>
     {thread.replies.length > 0 ? <ol className={styles.replies}>
       {thread.replies.map(item => <li key={item.id} className={styles.reply}>
@@ -110,6 +114,8 @@ export default function CommunityBoard({ initialTheme }) {
   const selected = useSearchParams().get('discussion');
   const router = useRouter();
   const [theme, setTheme] = useState(initialTheme);
+  const [profile, setProfile] = useState();
+  const [profileOpen, setProfileOpen] = useState(false);
   const [category, setCategory] = useState('');
   const [feed, setFeed] = useState(initialFeed);
   const [feedLoading, setFeedLoading] = useState(true);
@@ -127,6 +133,18 @@ export default function CommunityBoard({ initialTheme }) {
   const [actionBusy, setActionBusy] = useState(false);
   const [actionError, setActionError] = useState('');
   const [removal, setRemoval] = useState(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    request({ profile: '1' }, null, controller.signal).then(data => {
+      if (controller.signal.aborted) return;
+      setProfile(data.profile ?? null);
+      if (data.profile === null) setProfileOpen(true);
+    }).catch(() => {
+      if (!controller.signal.aborted) setProfile(null);
+    });
+    return () => controller.abort();
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -247,13 +265,21 @@ export default function CommunityBoard({ initialTheme }) {
         <p className={styles.membership}>Academy members only</p>
         <h1>Developer Community</h1>
         <p>Get help with a build, swap feedback, or find people to work with.</p>
+        {profile && <p className={styles.profileIdentity}>
+          <CommunityAvatar name={profile.displayName} src={avatarUrl(profile.username, profile.hasPhoto)} />
+          <strong>{profile.displayName}</strong><span className={styles.handle}>@{profile.username}</span>
+        </p>}
       </div>
       <div className={styles.heroActions}>
         <button type="button" className={`${styles.secondary} ${styles.themeSwitch}`} role="switch" aria-checked={theme === 'dark'} onClick={toggleTheme}>
           <span className={styles.switchTrack} aria-hidden="true" />
           Dark mode
         </button>
-        <button type="button" className={styles.primary} onClick={() => { setActionError(''); createDialog.current.showModal(); }}>Start a discussion</button>
+        <button type="button" className={styles.primary} disabled={profile === undefined} onClick={() => {
+          if (!profile) return setProfileOpen(true);
+          setActionError('');
+          createDialog.current.showModal();
+        }}>{profile ? 'Start a discussion' : 'Set up profile'}</button>
       </div>
     </header>
     <div className={styles.board}>
@@ -267,7 +293,7 @@ export default function CommunityBoard({ initialTheme }) {
         )}
       </aside>
       {selected ? discussion?.id === selected ? (
-        <Thread key={discussion.id} thread={discussion} onChange={updateDiscussion} onRemove={target => {
+        <Thread key={discussion.id} thread={discussion} profile={profile} openProfile={() => setProfileOpen(true)} onChange={updateDiscussion} onRemove={target => {
           setActionError('');
           setRemoval(target);
         }} />
@@ -310,6 +336,12 @@ export default function CommunityBoard({ initialTheme }) {
         </ul>
       </aside>
     </div>
+
+    {profileOpen && <CommunityProfileDialog onDismiss={() => setProfileOpen(false)} onSave={async values => {
+      const data = await request(null, { action: 'create-profile', ...values });
+      if (!data.profile) throw new Error('Your profile could not be saved. Try again.');
+      setProfile(data.profile);
+    }} />}
 
     <dialog ref={createDialog} className={styles.dialog} aria-labelledby="community-create-title"
       aria-describedby="community-create-privacy" onCancel={preventCloseWhileSending}>

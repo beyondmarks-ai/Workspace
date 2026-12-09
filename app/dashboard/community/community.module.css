@@ -127,7 +127,12 @@ body:has(.page[data-theme='dark']) :global(.beyondmarks-navigation) {
 .replyIcon::after { content: ''; position: absolute; bottom: -4px; left: 2px; width: 4px; height: 4px; border-inline-start: 1.5px solid currentColor; transform: skewY(-38deg); background: var(--paper); }
 .meta { gap: 7px; }
 .meta time { border-inline-start: 1px solid var(--line); padding-inline-start: 7px; }
-.avatar { display: grid; flex: 0 0 26px; place-items: center; height: 26px; border-radius: 50%; background: var(--accent-panel); color: var(--accent); font-size: .73rem; font-weight: 800; }
+.avatar { position: relative; display: grid; flex: 0 0 26px; place-items: center; width: 26px; height: 26px; overflow: hidden; border-radius: 50%; background: var(--accent-panel); color: var(--accent); font-size: .73rem; font-weight: 800; }
+.avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.largeAvatar { flex-basis: 56px; width: 56px; height: 56px; font-size: 1.3rem; }
+.handle { color: var(--muted); overflow-wrap: anywhere; }
+.hero .profileIdentity { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; font-size: .82rem; overflow-wrap: anywhere; }
+.profileIdentity strong { color: var(--ink); }
 .empty h3, .empty p { margin: 0 0 6px; }
 .gate { box-sizing: border-box; width: min(100%, 720px); }
 .gate .primary { margin-top: 16px; }
@@ -178,7 +183,7 @@ body:has(.page[data-theme='dark']) :global(.beyondmarks-navigation) {
 .page button:disabled { opacity: .55; cursor: not-allowed; }
 .removeLink { min-height: 44px; margin-top: 4px; padding: 0; border: 0; color: var(--error); background: none; font: inherit; font-size: .82rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .page :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-.replyForm label, .createForm label { font-size: .9rem; font-weight: 750; }
+.replyForm label, .createForm label, .profileForm label { font-size: .9rem; font-weight: 750; }
 .page :is(input, select, textarea) {
   box-sizing: border-box;
   width: 100%;
@@ -207,6 +212,12 @@ body:has(.page[data-theme='dark']) :global(.beyondmarks-navigation) {
 .dialog h2 { margin: 0 0 15px; }
 .dialog p { line-height: 1.5; }
 .createForm { display: grid; gap: 8px; }
+.profileForm { display: grid; gap: 14px; }
+.profileField { display: grid; gap: 6px; }
+.dialog .profileIntro { margin: 0 0 16px; color: var(--muted); }
+.photoField { display: flex; align-items: flex-start; gap: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+.photoActions { display: flex; gap: 6px; flex-wrap: wrap; margin-block: 6px; }
+.fieldHint { margin: 0; color: var(--muted); font-size: .78rem; font-weight: 500; }
 .dialogActions { justify-content: flex-end; margin-top: 8px; }
 .error, .notice { flex: 1; min-width: 140px; margin: 0; color: var(--error); font-size: .88rem; }
 .notice { color: var(--success); }
