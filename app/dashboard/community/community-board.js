@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { PricingOrnaments } from '../../components/PricingBackdrop';
 import CommunityProfileDialog, { avatarUrl, CommunityAvatar } from './community-profile';
 import CommunityAttachment, { attachmentTypes, publishAttachment } from './community-attachment';
@@ -15,6 +15,7 @@ const boardUrl = '/dashboard/community';
 const categories = { questions: 'Questions', feedback: 'Feedback', collaboration: 'Collaboration', general: 'General' };
 const initialFeed = { threads: [], nextCursor: null };
 const date = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+const previewSegments = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter() : null;
 const threadUrl = id => boardUrl + '?discussion=' + encodeURIComponent(id);
 const replyLabel = count => count === 1 ? '1 reply' : count + ' replies';
 
@@ -50,23 +51,49 @@ function PostMeta({ author, username, hasPhoto, createdAt }) {
 }
 
 function DiscussionExcerpt({ thread }) {
-  const excerpt = useRef(null);
-  const [clipped, setClipped] = useState(false);
+  const measure = useRef(null);
+  const [fitted, setFitted] = useState(null);
   const [expanded, setExpanded] = useState(false);
   const [body, setBody] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const hasMore = thread.hasMore || thread.preview.length >= 180;
+  const hasMore = thread.hasMore ?? thread.preview.length >= 180;
+  const clipped = hasMore || fitted !== null;
   const id = 'community-preview-' + thread.id;
 
-  useEffect(() => {
-    const element = excerpt.current;
-    if (!element || expanded || hasMore) return;
-    const measure = () => setClipped(element.scrollHeight > element.clientHeight + 1);
-    const observer = new ResizeObserver(measure);
-    observer.observe(element);
-    measure();
-    return () => observer.disconnect();
+  useLayoutEffect(() => {
+    const probe = measure.current;
+    if (!probe || expanded) return;
+    const [text, action] = probe.children;
+    const characters = previewSegments
+      ? Array.from(previewSegments.segment(thread.preview), part => part.segment)
+      : Array.from(thread.preview);
+    let active = true;
+    function fitPreview() {
+      if (!active) return;
+      const height = 2 * parseFloat(getComputedStyle(probe).lineHeight) + 1;
+      function fits(count, more) {
+        text.textContent = characters.slice(0, count).join('').trimEnd() + (more ? '… ' : '');
+        action.hidden = !more;
+        return probe.offsetHeight <= height;
+      }
+      if (fits(characters.length, hasMore)) { setFitted(null); return; }
+      let start = 0;
+      let end = characters.length;
+      while (start < end) {
+        const middle = Math.ceil((start + end) / 2);
+        if (fits(middle, true)) start = middle;
+        else end = middle - 1;
+      }
+      const prefix = characters.slice(0, start).join('');
+      const partial = characters[start]?.trim() && prefix.match(/\s+\S+$/u);
+      setFitted(partial ? prefix.slice(0, partial.index) : prefix.trimEnd());
+    }
+    const observer = new ResizeObserver(fitPreview);
+    observer.observe(probe.parentElement);
+    document.fonts?.ready.then(fitPreview);
+    fitPreview();
+    return () => { active = false; observer.disconnect(); };
   }, [thread.preview, expanded, hasMore]);
 
   async function toggle() {
@@ -84,9 +111,12 @@ function DiscussionExcerpt({ thread }) {
 
   if (!thread.preview) return null;
   return <div className={styles.excerpt}>
-    <p id={id} ref={excerpt} className={expanded ? styles.postBody : styles.preview}>{expanded ? body : thread.preview}{!expanded && hasMore ? '…' : ''}</p>
-    {(expanded || hasMore || clipped) && <button type="button" className={styles.replyTargetCancel} aria-expanded={expanded}
-      aria-controls={id} disabled={busy} onClick={() => void toggle()}>{busy ? 'Loading...' : expanded ? 'Read less' : 'Read more'}</button>}
+    <p className={expanded ? styles.postBody : styles.preview}>
+      <span id={id}>{expanded ? body : (fitted ?? thread.preview)}{!expanded && clipped ? '…' : ''}</span>
+      {(expanded || clipped) && <>{' '}<button type="button" className={styles.readToggle} aria-expanded={expanded}
+        aria-controls={id} disabled={busy} onClick={() => void toggle()}>{busy ? 'Loading...' : expanded ? 'Read less' : 'Read more'}</button></>}
+    </p>
+    {!expanded && <p ref={measure} aria-hidden="true" className={`${styles.preview} ${styles.previewMeasure}`}><span /><span className={styles.readToggle}>Read more</span></p>}
     {error && <p className={styles.error} role="alert">{error}</p>}
   </div>;
 }
@@ -157,14 +187,16 @@ function Thread({ thread, onChange, onRemove, profile, openProfile, focusReply }
         <label htmlFor="community-reply">{target ? 'Reply to ' + target.author : 'Your reply'}</label>
         {target && <button type="button" className={styles.replyTargetCancel} onClick={() => setReplyTo(null)}>Cancel</button>}
       </div>
-      <textarea ref={replyInput} id="community-reply" rows={2} maxLength={2000} value={reply} onChange={event => setReply(event.target.value)} required={!gif} disabled={busy} />
-      <SelectedGif gif={gif} remove={() => setGif(null)} disabled={busy} />
-      <div className={styles.replyActions}>
-        <ComposerTools input={replyInput} onText={setReply} onGif={setGif} disabled={busy} />
-        {error && <p className={styles.error} role="alert">{error}</p>}
-        {status && <p className={styles.notice} role="status">{status}</p>}
-        <button className={styles.primary} type="submit" disabled={busy || (!reply.trim() && !gif)}>{busy ? 'Posting...' : 'Post reply'}</button>
+      <div className={styles.editor}>
+        <textarea ref={replyInput} id="community-reply" rows={2} maxLength={2000} value={reply} onChange={event => setReply(event.target.value)} required={!gif} disabled={busy} />
+        <SelectedGif gif={gif} remove={() => setGif(null)} disabled={busy} />
+        <div className={styles.editorFooter}>
+          <ComposerTools input={replyInput} onText={setReply} onGif={setGif} disabled={busy} />
+          <button className={styles.primary} type="submit" disabled={busy || (!reply.trim() && !gif)}>{busy ? 'Posting...' : 'Post reply'}</button>
+        </div>
       </div>
+      {error && <p className={styles.error} role="alert">{error}</p>}
+      {status && <p className={styles.notice} role="status">{status}</p>}
     </form> : <div className={styles.replyForm}>
       <button className={styles.secondary} type="button" onClick={openProfile} disabled={profile === undefined}>Set up profile to reply</button>
     </div>}
@@ -480,9 +512,13 @@ export default function CommunityBoard({ initialTheme }) {
           {Object.entries(categories).map(([value, name]) => <option key={value} value={value}>{name}</option>)}
         </select>
         <label htmlFor="community-body">Discussion</label>
-        <textarea ref={discussionInput} id="community-body" rows={4} name="body" maxLength={3000} required={!attachment && !gif} disabled={actionBusy} />
-        <ComposerTools input={discussionInput} disabled={actionBusy} onGif={item => { clearAttachment(); setGif(item); }} />
-        <SelectedGif gif={gif} remove={() => setGif(null)} disabled={actionBusy} />
+        <div className={styles.editor}>
+          <textarea ref={discussionInput} id="community-body" rows={4} name="body" maxLength={3000} required={!attachment && !gif} disabled={actionBusy} />
+          <SelectedGif gif={gif} remove={() => setGif(null)} disabled={actionBusy} />
+          <div className={styles.editorFooter}>
+            <ComposerTools input={discussionInput} disabled={actionBusy} onGif={item => { clearAttachment(); setGif(item); }} />
+          </div>
+        </div>
         <div className={styles.uploadField}>
           <div className={styles.uploadLabel}>
             <label htmlFor="community-attachment">Add image or video</label>

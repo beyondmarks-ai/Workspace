@@ -56,6 +56,7 @@ export function SelectedGif({ gif, remove, disabled }) {
 export default function ComposerTools({ input, onText, onGif, disabled }) {
   const dialog = useRef(null);
   const searchInput = useRef(null);
+  const results = useRef(null);
   const id = useId();
   const [picker, setPicker] = useState('');
   const [search, setSearch] = useState('');
@@ -69,13 +70,14 @@ export default function ComposerTools({ input, onText, onGif, disabled }) {
   const [catalog, setCatalog] = useState(null);
   const [emojiLoading, setEmojiLoading] = useState(false);
   const [emojiLimit, setEmojiLimit] = useState(emojiPageSize);
+  const [emojiCount, setEmojiCount] = useState(0);
   const query = search.trim();
   const localQuery = query.toLowerCase();
 
   useEffect(() => {
     if (picker && !dialog.current.open) {
       dialog.current.showModal();
-      searchInput.current?.focus();
+      if (window.matchMedia('(pointer: fine)').matches) searchInput.current?.focus();
     }
   }, [picker]);
 
@@ -117,6 +119,7 @@ export default function ComposerTools({ input, onText, onGif, disabled }) {
   }, [picker, catalog]);
 
   function open(kind) {
+    setEmojiCount(0);
     setError('');
     setSearch('');
     setOffset(0);
@@ -135,11 +138,8 @@ export default function ComposerTools({ input, onText, onGif, disabled }) {
     }
     field.setRangeText(emoji, start, end, 'end');
     onText?.(field.value);
-    dialog.current.close();
-    requestAnimationFrame(() => {
-      field.focus();
-      field.setSelectionRange(start + emoji.length, start + emoji.length);
-    });
+    setEmojiCount(count => count + 1);
+    setError('');
   }
 
   const shelf = settings?.gifs?.filter(gif => (gif.title + ' ' + gif.keywords).toLowerCase().includes(localQuery)) || [];
@@ -149,49 +149,70 @@ export default function ComposerTools({ input, onText, onGif, disabled }) {
   const matchingEmoji = (catalog || favoriteEmojis).filter(item => item.terms.includes(localQuery) || item.character === query);
 
   return <div className={styles.composerTools}>
-    <button type="button" className={styles.secondary} disabled={disabled} onClick={() => open('gif')}>GIF</button>
-    <button type="button" className={styles.secondary} disabled={disabled} onClick={() => open('emoji')}>Emoji</button>
-    <dialog ref={dialog} className={`${styles.dialog} ${styles.pickerDialog}`} aria-labelledby={id}
-      onClose={() => setPicker('')}
+    <button type="button" aria-haspopup="dialog" aria-controls={`${id}-picker`} aria-label="GIF" title="Add a GIF" disabled={disabled} onClick={() => open('gif')}>
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6">
+        <rect x="2.5" y="4.5" width="19" height="15" rx="3.5" />
+        <text x="12" y="15" textAnchor="middle" stroke="none" fill="currentColor" fontSize="8" fontWeight="800">GIF</text>
+      </svg>
+    </button>
+    <button type="button" aria-haspopup="dialog" aria-controls={`${id}-picker`} aria-label="Emoji" title="Insert emojis" disabled={disabled} onClick={() => open('emoji')}>
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
+        <circle cx="12" cy="12" r="9" /><path d="M8 14.4a4.8 4.8 0 0 0 8 0M9 9.5v.5m6-.5v.5" />
+      </svg>
+    </button>
+    <dialog ref={dialog} className={`${styles.dialog} ${styles.pickerDialog}`} id={`${id}-picker`} aria-labelledby={id}
+      onClose={() => {
+        setPicker('');
+        if (emojiCount) input.current?.focus({ preventScroll: true });
+      }}
       onKeyDown={event => { if (event.key === 'Enter' && event.target === searchInput.current) event.preventDefault(); }}>
       {picker && <>
         <div className={styles.pickerHeading}>
-          <h2 id={id}>{picker === 'gif' ? 'Choose a GIF' : 'Choose an emoji'}</h2>
-          <button type="button" className={styles.secondary} onClick={() => dialog.current.close()}>Close</button>
+          <div>
+            <h2 id={id}>{picker === 'gif' ? 'Choose a GIF' : 'Choose an emoji'}</h2>
+            {picker === 'emoji' && <output className={styles.emojiCount}>{emojiCount ? `${emojiCount} added` : ''}</output>}
+          </div>
+          <button type="button" className={styles.secondary} onClick={() => dialog.current.close()}>{picker === 'gif' ? 'Close' : 'Done'}</button>
         </div>
         <label className={styles.srOnly} htmlFor={id + '-search'}>{picker === 'gif' ? 'Search GIFs' : 'Search emojis'}</label>
         <input type="search" id={id + '-search'} ref={searchInput} value={search} maxLength={50}
-          onChange={event => { setSearch(event.target.value); setOffset(0); setError(''); setEmojiLimit(emojiPageSize); }}
+          onChange={event => { setSearch(event.target.value); setOffset(0); setError(''); setEmojiLimit(emojiPageSize); results.current.scrollTop = 0; }}
           placeholder={picker === 'gif' ? 'Search GIPHY' : 'Search emojis'} />
         {error && <p className={styles.error} role="alert">{error}</p>}
-        {picker === 'gif' ? <div className={styles.gifPicker}>
-          <a className={styles.giphyCredit} href="https://giphy.com/" target="_blank" rel="noreferrer">
-            <img src="/powered-by-giphy-light.png" alt="Powered by GIPHY" width="130" />
-            <img src="/powered-by-giphy-dark.png" alt="Powered by GIPHY" width="130" />
-          </a>
-          {error && <button type="button" className={styles.secondary} onClick={() => { setError(''); setRetry(value => value + 1); }}>Retry</button>}
-          {settings?.failed && <p role="status">The GIF gallery could not load. Refresh the page to try again.</p>}
-          {gifLoading && <p role="status">Loading GIFs...</p>}
-          {!gifLoading && !error && !settings?.failed && matchingGifs.length === 0 && <p role="status">No matching GIFs.</p>}
-          {matchingGifs.length > 0 && <div className={styles.gifGrid}>
-            {matchingGifs.map((gif, index) => <button type="button" key={`${gif.id}-${index}`} onClick={() => { onGif(gif); dialog.current.close(); }}>
-              <img src={gif.still || gif.preview || giphySource(gif.id, true)} alt="" referrerPolicy="no-referrer" loading="lazy" />
-              <span>{gif.title}</span>
-            </button>)}
-          </div>}
-          {!!current?.next && !error && <div className={styles.pickerFooter}>
-            <button type="button" className={styles.secondary} disabled={gifLoading} onClick={() => setOffset(current.next)}>More GIFs</button>
-          </div>}
-        </div> : <>
-          {matchingEmoji.length === 0 && <p role="status">{emojiLoading ? 'Loading emojis...' : 'No matching emojis.'}</p>}
-          <div className={styles.emojiGrid}>
-            {matchingEmoji.slice(0, emojiLimit).map(({ character, name }) => <button type="button" aria-label={name} title={name} key={character} onClick={() => insert(character)}>{character}</button>)}
-          </div>
-          <div className={styles.pickerFooter}>
+        <div ref={results} className={styles.pickerResults}>
+          {picker === 'gif' ? <>
+            {error && <button type="button" className={styles.secondary} onClick={() => { setError(''); setRetry(value => value + 1); }}>Retry</button>}
+            {settings?.failed && <p role="status">The GIF gallery could not load. Refresh the page to try again.</p>}
+            {gifLoading && <p role="status">Loading GIFs...</p>}
+            {!gifLoading && !error && !settings?.failed && matchingGifs.length === 0 && <p role="status">No matching GIFs.</p>}
+            {matchingGifs.length > 0 && <div className={styles.gifGrid}>
+              {matchingGifs.map((gif, index) => <button type="button" title={gif.title} key={`${gif.id}-${index}`} onClick={() => { onGif(gif); dialog.current.close(); }}>
+                <picture>
+                  <source media="(prefers-reduced-motion: reduce)" srcSet={gif.still || giphySource(gif.id, true)} />
+                  <img src={gif.preview || gif.url || giphySource(gif.id)} alt="" referrerPolicy="no-referrer" loading="lazy" />
+                </picture>
+                <span>{gif.title}</span>
+              </button>)}
+            </div>}
+          </> : <>
+            {matchingEmoji.length === 0 && <p role="status">{emojiLoading ? 'Loading emojis...' : 'No matching emojis.'}</p>}
+            <div className={styles.emojiGrid}>
+              {matchingEmoji.slice(0, emojiLimit).map(({ character, name }) => <button type="button" aria-label={name} title={name} key={character} onClick={() => insert(character)}>{character}</button>)}
+            </div>
+          </>}
+        </div>
+        <div className={styles.pickerFooter}>
+          {picker === 'gif' ? <>
+            <a className={styles.giphyCredit} href="https://giphy.com/" target="_blank" rel="noreferrer">
+              <img src="/powered-by-giphy-light.png" alt="Powered by GIPHY" width="130" />
+              <img src="/powered-by-giphy-dark.png" alt="Powered by GIPHY" width="130" />
+            </a>
+            {!!current?.next && !error && <button type="button" className={styles.secondary} disabled={gifLoading} onClick={() => setOffset(current.next)}>More GIFs</button>}
+          </> : <>
             <a className={styles.mediaCredit} href="https://emoji-api.com/" target="_blank" rel="noreferrer">Open Emoji API</a>
             {matchingEmoji.length > emojiLimit && <button type="button" className={styles.secondary} onClick={() => setEmojiLimit(limit => limit + emojiPageSize)}>More emojis</button>}
-          </div>
-        </>}
+          </>}
+        </div>
       </>}
     </dialog>
   </div>;
