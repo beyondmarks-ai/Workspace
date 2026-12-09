@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { accountRequest } from '../components/use-account';
+import AuthDialog from '../components/AuthDialog';
 import './sidebar.css';
 
 function Icon({ name }) {
@@ -18,6 +19,7 @@ function Icon({ name }) {
     settings: <><path d="M4 6h3m4 0h9M4 12h9m4 0h3M4 18h5m4 0h7"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="11" cy="18" r="2"/></>,
     notifications: <><path d="M5 10a7 7 0 0 1 14 0c0 6 2 6 2 7H3c0-1 2-1 2-7ZM9 21h6"/></>,
     profile: <><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></>,
+    key: <><circle cx="8" cy="10" r="4"/><path d="m11 13 7 7m-2-2 2-2m-4 0 2-2"/></>,
     logout: <><path d="M10 4H5v16h5M14 8l4 4-4 4M9 12h12"/></>,
   };
   return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.45" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
@@ -26,6 +28,7 @@ function Icon({ name }) {
 export default function DashboardSidebar({ hasCourse, needsEmail, profile, workspaceOrigin = '', activePage = 'courses' }) {
   const [active, setActive] = useState(activePage);
   const [profileOpen, setProfileOpen] = useState(false);
+  const [resetOpen, setResetOpen] = useState(false);
   const [seenUpdates, setSeenUpdates] = useState(false);
   const [error, setError] = useState('');
   const menu = useRef(null);
@@ -88,9 +91,11 @@ export default function DashboardSidebar({ hasCourse, needsEmail, profile, works
     {profileOpen && <section ref={menu} id="sidebar-profile-menu" className="rail-profile-menu" aria-label="Profile menu">
       <div className="rail-profile-summary"><span className="rail-profile-initial">{profile.name.slice(0, 1).toUpperCase()}</span><div><strong>{profile.name}</strong><span>{profile.language} · Your workspace</span></div></div>
       <a href="https://dashboard.beyondmarks.ai/account"><Icon name="profile"/>Profile &amp; security<span aria-hidden="true">↗</span></a>
+      <button type="button" onClick={() => { setProfileOpen(false); setResetOpen(true); }}><Icon name="key"/>Forgot password?<span aria-hidden="true">↗</span></button>
       <button className="rail-logout" onClick={logout}><Icon name="logout"/>Log out<span aria-hidden="true">↗</span></button>
       {error && <p role="alert">{error}</p>}
     </section>}
+    {resetOpen && <AuthDialog initialRecovery={profile.email || ''} onClose={() => { setResetOpen(false); profileButton.current?.focus(); }} onPasswordReset={() => window.location.assign('/?signin=1&reset=1')} />}
     <dialog ref={dialog} className="rail-dialog" aria-labelledby="rail-dialog-title" onClick={event => { if (event.target === dialog.current) dialog.current.close(); }}>
       <button className="rail-dialog-close" aria-label="Close sidebar panel" onClick={() => dialog.current.close()}>×</button>
       <span className="rail-panel-icon"><Icon name="notifications"/></span>

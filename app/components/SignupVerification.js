@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { accountRequest } from './use-account';
+import EmailCodeField from './EmailCodeField';
 
 export default function SignupVerification({ details, initialChallengeId, onBack, onComplete }) {
   const [challengeId, setChallengeId] = useState(initialChallengeId);
@@ -41,9 +42,9 @@ export default function SignupVerification({ details, initialChallengeId, onBack
   const seconds = Math.max(0, Math.ceil((retryAt - now) / 1000));
   return <>
     <form onSubmit={finish}>
-      <p>Enter the six-digit code sent to {details.email}. It expires in 10 minutes.</p>
-      <label className="auth-field">Email verification code<input key={challengeId} name="emailCode" autoFocus autoComplete="one-time-code" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} required /></label>
-      <button type="submit" className="auth-submit" disabled={busy}>Verify and create account</button>
+      <p className="auth-code-instructions">We sent a six-digit code to <strong>{details.email}</strong>. It expires in 10 minutes.</p>
+      <EmailCodeField key={challengeId} name="emailCode" label="Email verification code" />
+      <button type="submit" className="auth-submit" disabled={busy}>{busy ? 'Please wait…' : 'Verify and create account'}</button>
       <button type="button" className="auth-alternative" disabled={busy || seconds > 0} onClick={resend}>{seconds ? `Resend in ${seconds}s` : 'Resend email code'}</button>
       {message && <p className="auth-message" role="status">{message}</p>}
     </form>

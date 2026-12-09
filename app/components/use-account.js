@@ -7,7 +7,8 @@ export async function accountRequest(body, method = 'POST') {
   const response = await fetch('/api/auth', { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
   const data = await response.json();
   if (!response.ok) throw new Error(data.error || 'Could not complete sign-in.');
-  accountChanged();
+  // Reset completion owns the transition back to sign-in after the session is revoked.
+  if (body?.action !== 'password-reset-finish') accountChanged();
   return data;
 }
 

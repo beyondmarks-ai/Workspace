@@ -43,6 +43,13 @@ html:has(.auth-overlay) { overflow: hidden; }
 .auth-subtitle { margin: 10px 0 24px; color: #687077; font-size: 12px; line-height: 1.6; text-align: center; }
 .auth-field { display: grid; gap: 8px; margin: 0 0 8px; font-size: 12px; font-weight: 600; }
 .auth-field:has(input) { margin-bottom: 18px; }
+.auth-code-instructions { margin: 16px 0 20px; color: #4b565d; font-size: 14px; line-height: 1.55; overflow-wrap: anywhere; }
+.auth-code-control { position: relative; display: block; }
+.auth-code-control input { position: absolute; inset: 0; z-index: 1; opacity: 0; }
+.auth-code-digits { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: clamp(4px, 1vw, 10px); }
+.auth-code-digits > span { display: grid; min-height: 52px; place-items: center; border: 1px solid #bcb7af; border-radius: 10px; background: #fff; color: #17242c; font: 600 22px 'DM Mono', monospace; }
+.auth-code-control:focus-within .auth-code-digits > [data-current] { border-color: #813a15; outline: 2px solid #813a15; outline-offset: 1px; }
+.auth-code-control input:invalid { cursor: text; }
 .auth-card input:not([type='checkbox']) { width: 100%; height: 48px; padding: 0 14px; border: 1px solid #dee0df; border-radius: 10px; color: #17242c; background: #fff; font: 13px 'Manrope', Arial, sans-serif; }
 .auth-card input::placeholder { color: #81878b; }
 .auth-password { position: relative; }

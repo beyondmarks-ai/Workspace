@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import { accountRequest, accountChanged } from './use-account';
 import SignupVerification from './SignupVerification';
+import EmailCodeField from './EmailCodeField';
 import PricingBackdrop from './PricingBackdrop';
 import landing from './workspace-landing.module.css';
 import SecondFactor from './SecondFactor';
@@ -59,7 +60,7 @@ function PasswordRecovery({ initialEmail, onBack, onComplete }) {
         onComplete(email);
       });
     }}>
-      <label className="auth-field">Email reset code<input name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required autoFocus /></label>
+      <EmailCodeField name="code" label="Email reset code" />
       <PasswordField name="password" label="New password" signup />
       <PasswordField name="confirmPassword" label="Confirm password" signup />
       <label className="auth-field">Authenticator or recovery code (if enabled)<input name="secondFactor" maxLength={32} /></label>
@@ -81,7 +82,7 @@ function PasswordRecovery({ initialEmail, onBack, onComplete }) {
   </div>;
 }
 
-export default function AuthDialog({ onClose, onComplete, onSignupComplete, plan, standalone = false }) {
+export default function AuthDialog({ onClose, onComplete, onSignupComplete, onPasswordReset, plan, standalone = false, initialRecovery = null }) {
   const router = useRouter();
   const dialog = useRef(null);
   const [portal, setPortal] = useState(null);
@@ -89,7 +90,7 @@ export default function AuthDialog({ onClose, onComplete, onSignupComplete, plan
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [passwordError, setPasswordError] = useState('');
-  const [recovery, setRecovery] = useState(null);
+  const [recovery, setRecovery] = useState(initialRecovery);
   const [loginEmail, setLoginEmail] = useState('');
 
   const [challenge, setChallenge] = useState(false);
@@ -106,6 +107,7 @@ export default function AuthDialog({ onClose, onComplete, onSignupComplete, plan
     if (params.has('signup') || params.has('signin')) {
       setSignup(params.has('signup'));
       if (params.has('recover') && !params.has('signup')) setRecovery('');
+      if (params.has('reset') && !params.has('signup')) setMessage('Password updated. Sign in with your new password.');
       setOpened(true);
     }
   }, [standalone]);
@@ -215,12 +217,13 @@ export default function AuthDialog({ onClose, onComplete, onSignupComplete, plan
                 <button type="button" disabled={busy} aria-pressed={signup} onClick={() => !signup && changeMode()}>Sign up</button>
               </div> : <p className="auth-eyebrow">WORKSPACE</p>}
               <h1 id="auth-title" tabIndex={-1}>{recovery !== null ? 'Reset your password' : registration ? "Verify your email" : standalone ? (signup ? 'Create your account' : 'Welcome back') : signup ? <>Begin your <em>story.</em></> : <>Welcome <em>back.</em></>}</h1>
-              {!standalone && <p className="auth-subtitle">{signup ? 'Curiosity brought you here. Let\u2019s make it count.' : 'Good to see you. Your next chapter awaits.'}</p>}
+              {!standalone && <p className="auth-subtitle">{recovery !== null ? 'Use a code from your email to choose a new password.' : signup ? 'Curiosity brought you here. Let\u2019s make it count.' : 'Good to see you. Your next chapter awaits.'}</p>}
               {plan && <div className="auth-selected-plan" aria-label="Selected plan">
                 <span>Continue with <strong>{plan.name}</strong></span>
                 <span>&#8377;{plan.price} / {plan.period}</span>
               </div>}
               {recovery !== null ? <PasswordRecovery initialEmail={recovery} onBack={() => setRecovery(null)} onComplete={email => {
+                if (onPasswordReset) { onPasswordReset(); return; }
                 setLoginEmail(email);
                 setRecovery(null);
                 setMessage('Password updated. Sign in with your new password.');
