@@ -43,10 +43,14 @@ test('confirmed email delivery and a matching code reach the shared service with
   const email = randomUUID()+'@example.test';
   let code, created=0, deliveryFails=true;
   t.mock.method(EmailClient.prototype,'beginSend',async message=>{
+    assert.equal(message.senderAddress,'DoNotReply@verify.beyondmarks.ai');
     assert.equal(message.recipients.to[0].address,email);
     assert.equal(message.disableUserEngagementTracking,true);
+    assert.equal(message.content.subject,'Verify your Beyond Marks Academy email');
     code = message.content.plainText.match(/\b\d{6}\b/)[0];
-    assert.ok(message.content.html.includes(code));
+    assert.ok(message.content.plainText.includes(`\n${code}\n`));
+    assert.ok(message.content.html.includes(`<strong>${code}</strong>`));
+    assert.doesNotMatch(message.content.html,/<(?:a|img)\b/i);
     return { pollUntilDone: async () => ({ status: deliveryFails ? 'Failed' : 'Succeeded' }) };
   });
   t.mock.method(globalThis,'fetch',async (url,options)=>{
