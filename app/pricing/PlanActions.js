@@ -13,6 +13,8 @@ const date = new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium', timeZone: '
 const upgradeDeadline = new Intl.DateTimeFormat('en-IN', {
   dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata',
 });
+const tierOrder = ['classes', 'interactive', 'all-access'];
+const interactiveBenefits = ['Build visual workflows and explore subtopics in Atlas', 'Use AI chat and model tools in Alter'];
 const dailyCredits = { classes: 0, interactive: 500, 'all-access': 1500 };
 const money = amount => '\u20b9' + rupees.format(amount / 100);
 
@@ -75,11 +77,14 @@ export default function PlanActions({ name, price, period, resume, needsPlan, ch
       setBusy(false);
       if (err.details && Array.isArray(err.details.upgrades)) {
         setCheckoutState({ ...err.details, requestedPlan: target });
-        if (!dialog.current.open) dialog.current.showModal();
       } else if (dialog.current?.open) setModalError(err.message);
       else setError(err.message);
     }
   }, [confirm, planId]);
+
+  useEffect(() => {
+    if (checkoutState && !dialog.current.open) dialog.current.showModal();
+  }, [checkoutState]);
 
   useEffect(() => {
     if (!resume || !session) return;
@@ -114,6 +119,13 @@ export default function PlanActions({ name, price, period, resume, needsPlan, ch
   const requested = checkoutState?.requestedPlan;
   const upgrades = checkoutState?.upgrades ?? [];
   const selectedUpgrade = upgrades.find(option => option.plan === requested);
+  const ownsSelected = course?.plan === requested;
+  const isDowngrade = course && tierOrder.indexOf(requested) < tierOrder.indexOf(course.plan);
+  let heading = 'Checkout in progress';
+  if (course) heading = 'You already purchased this course';
+  if (ownsSelected) heading = 'You already bought ' + planNames[requested];
+  if (isDowngrade) heading = 'Your current plan is a higher tier';
+  if (selectedUpgrade) heading = 'Upgrade to ' + planNames[requested];
   const differentPending = pending && pending.plan !== requested;
   const shownUpgrades = pending
     ? (differentPending && selectedUpgrade ? [selectedUpgrade] : [])
@@ -121,25 +133,23 @@ export default function PlanActions({ name, price, period, resume, needsPlan, ch
   return <>
     <dialog ref={dialog} className="plan-checkout-dialog" aria-labelledby={title}>
       <div className="plan-checkout-header">
-        <h2 id={title}>{selectedUpgrade ? 'Upgrade to ' + planNames[requested] : pending ? 'Checkout in progress' : 'You already purchased this course'}</h2>
+        <h2 id={title}>{heading}</h2>
         <button type="button" aria-label="Close checkout details" onClick={() => dialog.current.close()}>&times;</button>
       </div>
       {course && <div className="plan-checkout-summary">
         <strong>Your plan: {planNames[course.plan]}</strong>
         <span>{course.active ? 'Active plan' : 'Previous purchase'}</span>
-        <span>Purchased {date.format(course.paidAt)}</span>
+        <span>Last payment: {money(course.amount)} on {date.format(course.paidAt)}</span>
         {course.active && <span>Access until {date.format(course.end)}</span>}
       </div>}
-      {pending ? <p>{differentPending && <>You selected {planNames[requested]}. </>}
-        Your unpaid {planNames[pending.plan]} checkout is still open. You can only have one open payment order at a time.</p>
-        : course && <p>
-          Each account has one Academy course purchase.{' '}
-          {selectedUpgrade
-            ? <>You selected {planNames[requested]}. You can upgrade from {planNames[course.plan]} and pay only the difference.</>
-            : upgrades.length > 0
-              ? <>You can move to a higher tier below. What you already paid counts toward the upgrade.</>
-              : <>Your purchase history is shown above. Upgrades are available during an active plan term when a higher tier exists.</>}
-        </p>}
+      {course && <p>
+        {selectedUpgrade ? <>Move from {planNames[course.plan]} to {planNames[requested]} and pay the difference.</>
+          : ownsSelected ? <>Each account can buy {planNames[course.plan]} only once. You can use your existing access during its term.</>
+            : isDowngrade ? <>You selected {planNames[requested]}. Your {planNames[course.plan]} plan already includes that tier's features. You can only move to a higher tier.</>
+              : <>Upgrades are available during an active plan term when a higher tier exists.</>}
+      </p>}
+      {pending && <p>{differentPending && <>You selected {planNames[requested]}. </>}
+        Your unpaid {planNames[pending.plan]} checkout is still open. You can only have one open payment order at a time.</p>}
       {course && (pending || upgrades.length > 0) && <aside className="plan-upgrade-warning" aria-label="Credit and access changes">
         <strong>Before you upgrade</strong>
         {!pending && <p>Start your upgrade before <b>{upgradeDeadline.format(course.end)} IST</b>, when your current plan ends.</p>}
@@ -147,7 +157,14 @@ export default function PlanActions({ name, price, period, resume, needsPlan, ch
       </aside>}
       {shownUpgrades.map(option => <div className="plan-checkout-option" key={option.plan}>
         <strong>{planNames[option.plan]} &middot; {option.months} months</strong>
-        <p>New term starts after payment with {rupees.format(dailyCredits[option.plan])} credits per day.</p>
+        <div className="plan-upgrade-benefits">
+          <b>What you get</b>
+          <ul>
+            <li>A new {option.months}-month term starting after payment</li>
+            {course.plan === 'classes' && interactiveBenefits.map(benefit => <li key={benefit}>{benefit}</li>)}
+            <li>{rupees.format(dailyCredits[option.plan])} credits per day, up from {rupees.format(dailyCredits[course.plan])}</li>
+          </ul>
+        </div>
         <dl className="plan-upgrade-price">
           <div><dt>{planNames[option.plan]} price</dt><dd>{money(option.originalAmount)}</dd></div>
           <div><dt>Credit for what you already paid</dt><dd>&minus;{money(option.credit)}</dd></div>

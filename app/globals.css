@@ -656,3 +656,7 @@ button, input, textarea { font: inherit; }
   color: #ffe4c5;
 }
 .plan-upgrade-warning p { margin: .4rem 0 0; }
+.plan-upgrade-benefits { margin-top: .25rem; font-size: .875rem; }
+.plan-checkout-dialog .plan-upgrade-benefits ul { margin: .35rem 0 0; padding-inline-start: 1.2rem; list-style: disc; gap: .3rem; color: #e8d9d1; }
+.plan-checkout-dialog .plan-upgrade-benefits li { display: list-item; padding: 0; }
+.plan-checkout-dialog .plan-upgrade-benefits li::before { content: none; }
