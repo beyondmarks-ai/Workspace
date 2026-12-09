@@ -62,7 +62,7 @@ export default function PlanActions({ name, price, period, resume, needsPlan, ch
       }
       const order = await paymentRequest(action === 'resume'
         ? { action:'resume-course', orderId:options.orderId }
-        : { action:'create', plan:target, coupon:couponCode, upgradeFrom:options.upgradeFrom });
+        : { action:'create', plan:target, coupon:couponCode, upgradeFrom:options.upgradeFrom, reviewCheckout:options.reviewCheckout });
       if (order.confirmed) { window.location.replace('/dashboard'); return; }
       await loadCheckout();
       dialog.current?.close();
@@ -78,6 +78,7 @@ export default function PlanActions({ name, price, period, resume, needsPlan, ch
       if (err.details && Array.isArray(err.details.upgrades)) {
         setCheckoutState({ ...err.details, requestedPlan: target });
       } else if (dialog.current?.open) setModalError(err.message);
+      else if (action !== 'quote') setCheckoutState({ requestedPlan: target, failure: err.message });
       else setError(err.message);
     }
   }, [confirm, planId]);
@@ -96,13 +97,13 @@ export default function PlanActions({ name, price, period, resume, needsPlan, ch
     } catch { return; }
     setCoupon(intent.coupon);
     if (intent.coupon) couponDetails.current.open = true;
-    void choose(intent.action, intent.coupon);
+    void choose(intent.action, intent.coupon, planId, { reviewCheckout: intent.action === "pay" });
   }, [choose, planId, resume, session]);
 
   function select(action) {
     const couponCode = coupon.trim();
     if (session) {
-      void choose(action, couponCode);
+      void choose(action, couponCode, planId, { reviewCheckout: action === "pay" });
       return;
     }
     try {
@@ -121,7 +122,7 @@ export default function PlanActions({ name, price, period, resume, needsPlan, ch
   const selectedUpgrade = upgrades.find(option => option.plan === requested);
   const ownsSelected = course?.plan === requested;
   const isDowngrade = course && tierOrder.indexOf(requested) < tierOrder.indexOf(course.plan);
-  let heading = 'Checkout in progress';
+  let heading = checkoutState?.failure ? 'Could not open checkout' : 'Checkout in progress';
   if (course) heading = 'You already purchased this course';
   if (ownsSelected) heading = 'You already bought ' + planNames[requested];
   if (isDowngrade) heading = 'Your current plan is a higher tier';
@@ -183,7 +184,7 @@ export default function PlanActions({ name, price, period, resume, needsPlan, ch
           {busy ? 'Please wait...' : 'Resume ' + planNames[pending.plan] + ' checkout'}
         </button>
       </div>}
-      {modalError && <p role="alert">{modalError}</p>}
+      {(modalError || checkoutState?.failure) && <p role="alert">{modalError || checkoutState.failure}</p>}
     </dialog>
     <div className="plan-price-wrap">
       <p className="plan-price">
