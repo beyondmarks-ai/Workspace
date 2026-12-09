@@ -135,9 +135,9 @@ export default function PlanActions({ name, price, period, resume, needsPlan, ch
               ? <>You can move to a higher tier below. What you already paid counts toward the upgrade.</>
               : <>Your purchase history is shown above. Upgrades are available during an active plan term when a higher tier exists.</>}
         </p>}
-      {!pending && upgrades.length > 0 && <aside className="plan-upgrade-warning" aria-label="Credit and access changes">
+      {course && (pending || upgrades.length > 0) && <aside className="plan-upgrade-warning" aria-label="Credit and access changes">
         <strong>Before you upgrade</strong>
-        <p>Start your upgrade before <b>{upgradeDeadline.format(course.end)} IST</b>, when your current plan ends.</p>
+        {!pending && <p>Start your upgrade before <b>{upgradeDeadline.format(course.end)} IST</b>, when your current plan ends.</p>}
         <p>Once payment is confirmed, your current plan and its daily credit grants end. <b>Any unused plan credits, including rollover credits, will be lost.</b> Purchased recharge credits stay in your wallet.</p>
       </aside>}
       {pending ? <div className="plan-checkout-option">
