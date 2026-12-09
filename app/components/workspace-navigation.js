@@ -28,7 +28,8 @@ function AccountNavigation({ pathname, workspaceOrigin }) {
 
   const activePage = workspaceOrigin ? 'shop' : pathname === '/dashboard/community' ? 'community' : pathname === '/dashboard/recharge' ? 'recharge' : pathname === '/dashboard/labs' ? 'labs' : pathname === '/dashboard' ? 'courses' : pathname.startsWith('/dashboard/projects') ? 'projects' : pathname.startsWith('/dashboard/notes') ? 'notes' : '';
   return <div className="beyondmarks-navigation">
-    <DashboardSidebar workspaceOrigin={workspaceOrigin} activePage={activePage} hasCourse={false}
+    <DashboardSidebar key={account.id} workspaceOrigin={workspaceOrigin} activePage={activePage} hasCourse={false}
+      communityAccess={Boolean(account.academyAccess && account.allowed !== false && !workspaceOrigin)}
       needsEmail={Boolean(account.verifiedPhone && !account.email)} profile={{ name: account.name || 'Student', email: account.email, language: account.preferredLanguage || 'English', photo }}/>
   </div>;
 }

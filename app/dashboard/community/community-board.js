@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { PricingOrnaments } from '../../components/PricingBackdrop';
 import CommunityProfileDialog, { avatarUrl, CommunityAvatar } from './community-profile';
+import CommunityAttachment, { attachmentTypes, publishAttachment } from './community-attachment';
 import styles from './community.module.css';
 
 const boardUrl = '/dashboard/community';
@@ -45,19 +46,31 @@ function PostMeta({ author, username, hasPhoto, createdAt }) {
   </div>;
 }
 
-function Thread({ thread, onChange, onRemove, profile, openProfile }) {
+function Thread({ thread, onChange, onRemove, profile, openProfile, focusReply }) {
   const [reply, setReply] = useState('');
+  const [replyTo, setReplyTo] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [status, setStatus] = useState('');
   const pending = useRef(false);
   const draft = useRef(null);
   const heading = useRef(null);
+  const replyInput = useRef(null);
+  const target = thread.replies.find(item => item.id === replyTo);
 
   useEffect(() => {
-    heading.current.focus({ preventScroll: true });
-    heading.current.scrollIntoView({ block: 'nearest' });
-  }, [thread.id]);
+    const anchor = focusReply && document.getElementById('community-reply-' + focusReply);
+    const element = anchor || heading.current;
+    element.focus({ preventScroll: true });
+    element.scrollIntoView({ block: anchor ? 'center' : 'nearest' });
+  }, [thread.id, focusReply]);
+
+  function answer(item) {
+    if (!profile) { openProfile(); return; }
+    setReplyTo(item.id);
+    replyInput.current.focus({ preventScroll: true });
+    replyInput.current.scrollIntoView({ block: 'center' });
+  }
 
   async function sendReply(event) {
     event.preventDefault();
@@ -67,9 +80,12 @@ function Thread({ thread, onChange, onRemove, profile, openProfile }) {
     setError('');
     setStatus('');
     try {
-      const result = await request(null, submission({ action: 'reply', discussion: thread.id, body: reply.trim() }, draft));
+      const result = await request(null, submission({
+        action: 'reply', discussion: thread.id, body: reply.trim(), ...(target && { replyTo: target.id }),
+      }, draft));
       onChange(result.thread);
       setReply('');
+      setReplyTo(null);
       draft.current = null;
       setStatus('Reply posted.');
     } catch (cause) {
@@ -85,12 +101,16 @@ function Thread({ thread, onChange, onRemove, profile, openProfile }) {
     <article className={styles.original}>
       <div className={styles.rowTop}><PostMeta {...thread} /><span className={styles.topic}>{categories[thread.category]}</span></div>
       <h2 id="discussion-title" ref={heading} tabIndex={-1}>{thread.title}</h2>
-      <p className={styles.postBody}>{thread.body}</p>
+      {thread.body && <p className={styles.postBody}>{thread.body}</p>}
+      <CommunityAttachment thread={thread} />
       {thread.canRemove && <button className={styles.removeLink} type="button" onClick={() => onRemove({ discussion: thread.id })}>Remove discussion</button>}
     </article>
     {profile ? <form className={styles.replyForm} onSubmit={sendReply}>
-      <label htmlFor="community-reply">Your reply</label>
-      <textarea id="community-reply" rows={4} maxLength={2000} value={reply} onChange={event => setReply(event.target.value)} required disabled={busy} />
+      <div className={styles.replyLabel}>
+        <label htmlFor="community-reply">{target ? 'Reply to ' + target.author : 'Your reply'}</label>
+        {target && <button type="button" className={styles.replyTargetCancel} onClick={() => setReplyTo(null)}>Cancel</button>}
+      </div>
+      <textarea ref={replyInput} id="community-reply" rows={2} maxLength={2000} value={reply} onChange={event => setReply(event.target.value)} required disabled={busy} />
       <div className={styles.replyActions}>
         {error && <p className={styles.error} role="alert">{error}</p>}
         {status && <p className={styles.notice} role="status">{status}</p>}
@@ -101,17 +121,23 @@ function Thread({ thread, onChange, onRemove, profile, openProfile }) {
     </div>}
     <div className={styles.threadHeading}><h3>{replyLabel(thread.replyCount)}</h3></div>
     {thread.replies.length > 0 ? <ol className={styles.replies}>
-      {thread.replies.map(item => <li key={item.id} className={styles.reply}>
+      {thread.replies.map(item => <li key={item.id} id={'community-reply-' + item.id} tabIndex={-1} className={styles.reply}>
         <PostMeta {...item} />
+        {item.replyTo && <p className={styles.replyContext}>Reply to {thread.replies.find(parent => parent.id === item.replyTo)?.author || 'an earlier comment'}</p>}
         <p className={styles.postBody}>{item.body}</p>
-        {item.canRemove && <button className={styles.removeLink} type="button" onClick={() => onRemove({ discussion: thread.id, reply: item.id })}>Remove reply<span className={styles.srOnly}> by {item.author}</span></button>}
+        <div className={styles.commentActions}>
+          <button type="button" className={styles.replyTargetCancel} aria-label={'Reply to ' + item.author} disabled={busy || profile === undefined} onClick={() => answer(item)}>Reply</button>
+          {item.canRemove && <button className={styles.removeLink} type="button" onClick={() => onRemove({ discussion: thread.id, reply: item.id })}>Remove reply<span className={styles.srOnly}> by {item.author}</span></button>}
+        </div>
       </li>)}
     </ol> : <p className={styles.threadHint}>Be the first to reply.</p>}
   </section>;
 }
 
 export default function CommunityBoard({ initialTheme }) {
-  const selected = useSearchParams().get('discussion');
+  const query = useSearchParams();
+  const selected = query.get('discussion');
+  const focusReply = query.get('reply');
   const router = useRouter();
   const [theme, setTheme] = useState(initialTheme);
   const [profile, setProfile] = useState();
@@ -127,11 +153,13 @@ export default function CommunityBoard({ initialTheme }) {
   const [threadRevision, refreshThread] = useState(0);
   const listAbort = useRef(null);
   const createDialog = useRef(null);
+  const attachmentInput = useRef(null);
   const removeDialog = useRef(null);
   const actionPending = useRef(false);
   const createDraft = useRef(null);
   const [actionBusy, setActionBusy] = useState(false);
   const [actionError, setActionError] = useState('');
+  const [attachment, setAttachment] = useState(null);
   const [removal, setRemoval] = useState(null);
 
   useEffect(() => {
@@ -174,7 +202,7 @@ export default function CommunityBoard({ initialTheme }) {
       if (!controller.signal.aborted) setThreadError(error.message);
     });
     return () => controller.abort();
-  }, [selected, threadRevision]);
+  }, [selected, focusReply, threadRevision]);
 
   useEffect(() => {
     if (removal && !removeDialog.current.open) removeDialog.current.showModal();
@@ -222,20 +250,45 @@ export default function CommunityBoard({ initialTheme }) {
     event.preventDefault();
     const form = event.currentTarget;
     const values = new FormData(form);
-    const post = { action: 'create', title: values.get('title').trim(), category: values.get('category'), body: values.get('body').trim() };
-    if (!post.title || !post.body) {
-      setActionError('Enter a title and a message.');
+    const post = { action: attachment ? 'prepare-attachment' : 'create', title: values.get('title').trim(), category: values.get('category'), body: values.get('body').trim() };
+    if (!post.title || (!post.body && !attachment)) {
+      setActionError('Enter a title and write a discussion or attach a file.');
       return;
     }
     void runAction(async () => {
-      const data = await request(null, submission(post, createDraft));
+      const payload = attachment ? { ...post, type: attachment.type, size: attachment.size } : post;
+      const prepared = await request(null, submission(payload, createDraft));
+      const data = attachment ? await publishAttachment(prepared, attachment) : prepared;
       form.reset();
+      setAttachment(null);
       createDraft.current = null;
       createDialog.current.close();
       setCategory('');
       refreshFeed(value => value + 1);
       router.push(threadUrl(data.thread.id), { scroll: false });
     });
+  }
+
+  function chooseAttachment(event) {
+    const input = event.currentTarget;
+    const file = input.files[0];
+    createDraft.current = null;
+    setActionError('');
+    const limit = file?.type.startsWith('image/') ? 10 : 50;
+    if (file && (!attachmentTypes.split(',').includes(file.type) || !file.size || file.size > limit * 1024 * 1024)) {
+      setActionError('Choose a JPG, PNG or WebP image up to 10 MB, or an MP4 or WebM video up to 50 MB.');
+      input.value = '';
+      setAttachment(null);
+      return;
+    }
+    setAttachment(file || null);
+  }
+
+  function clearAttachment() {
+    attachmentInput.current.value = '';
+    setAttachment(null);
+    createDraft.current = null;
+    setActionError('');
   }
 
   function removePost() {
@@ -293,7 +346,7 @@ export default function CommunityBoard({ initialTheme }) {
         )}
       </aside>
       {selected ? discussion?.id === selected ? (
-        <Thread key={discussion.id} thread={discussion} profile={profile} openProfile={() => setProfileOpen(true)} onChange={updateDiscussion} onRemove={target => {
+        <Thread key={discussion.id} thread={discussion} focusReply={focusReply} profile={profile} openProfile={() => setProfileOpen(true)} onChange={updateDiscussion} onRemove={target => {
           setActionError('');
           setRemoval(target);
         }} />
@@ -316,7 +369,8 @@ export default function CommunityBoard({ initialTheme }) {
             <article>
               <div className={styles.rowTop}><PostMeta {...thread} /><span className={styles.topic}>{categories[thread.category]}</span></div>
               <h3><Link href={threadUrl(thread.id)} scroll={false}>{thread.title}</Link></h3>
-              <p className={styles.preview}>{thread.preview}</p>
+              {thread.preview && <p className={styles.preview}>{thread.preview}</p>}
+              <CommunityAttachment thread={thread} />
               <div className={styles.postActions}>
                 <Link href={threadUrl(thread.id)} scroll={false} className={styles.replyLink} aria-label={replyLabel(thread.replyCount) + ' on ' + thread.title}>
                   <span className={styles.replyIcon} aria-hidden="true" />{replyLabel(thread.replyCount)}
@@ -355,11 +409,20 @@ export default function CommunityBoard({ initialTheme }) {
           {Object.entries(categories).map(([value, name]) => <option key={value} value={value}>{name}</option>)}
         </select>
         <label htmlFor="community-body">Discussion</label>
-        <textarea id="community-body" rows={6} name="body" maxLength={3000} required disabled={actionBusy} />
+        <textarea id="community-body" rows={4} name="body" maxLength={3000} required={!attachment} disabled={actionBusy} />
+        <div className={styles.uploadField}>
+          <div className={styles.uploadLabel}>
+            <label htmlFor="community-attachment">Add image or video</label>
+            {attachment && <button type="button" className={styles.replyTargetCancel} onClick={clearAttachment} disabled={actionBusy}>Remove attachment</button>}
+          </div>
+          <input ref={attachmentInput} id="community-attachment" type="file" accept={attachmentTypes} aria-describedby="community-upload-hint"
+            onChange={chooseAttachment} disabled={actionBusy} />
+          <p id="community-upload-hint">JPG, PNG or WebP up to 10 MB. MP4 or WebM up to 50 MB.</p>
+        </div>
         {actionError && <p className={styles.error} role="alert">{actionError}</p>}
         <div className={styles.dialogActions}>
           <button type="button" className={styles.secondary} disabled={actionBusy} onClick={() => createDialog.current.close()}>Cancel</button>
-          <button type="submit" className={styles.primary} disabled={actionBusy}>{actionBusy ? 'Posting...' : 'Post discussion'}</button>
+          <button type="submit" className={styles.primary} disabled={actionBusy}>{actionBusy ? (attachment ? 'Uploading...' : 'Posting...') : 'Post discussion'}</button>
         </div>
       </form>
     </dialog>
