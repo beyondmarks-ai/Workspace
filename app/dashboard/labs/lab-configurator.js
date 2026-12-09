@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import FlipCountdown from '../flip-countdown';
 import regions from '../../../labs-service/regions.json';
 import { RegionPicker, useRegionAvailability } from './region-picker';
 import { useEffect, useRef, useState } from 'react';
@@ -15,31 +16,6 @@ const disks = [
 ];
 const diskPrice = rate => rate ? `+${rate} credit${rate === 1 ? '' : 's'}/min` : 'Included';
 const format = number => number.toLocaleString('en-IN');
-
-function RentalCountdown({expires}) {
-  const [now, setNow] = useState(Date.now);
-  useEffect(() => {
-    const refresh = () => setNow(Date.now());
-    const timer = window.setInterval(refresh, 1000);
-    document.addEventListener('visibilitychange', refresh);
-    return () => {
-      window.clearInterval(timer);
-      document.removeEventListener('visibilitychange', refresh);
-    };
-  }, []);
-  const seconds = Math.max(0, Math.ceil((expires - now) / 1000));
-  const minutesLeft = Math.floor(seconds / 60);
-  const secondsLeft = seconds % 60;
-  return <div className="labs-countdown" role="timer" aria-label={`Time remaining: ${minutesLeft} minutes, ${secondsLeft} seconds`}>
-    {[['Minutes', minutesLeft], ['Seconds', secondsLeft]].map(([label, value]) => {
-      const digits = String(value).padStart(2, '0');
-      return <div className="labs-clock-unit" key={label} aria-hidden="true">
-        <strong className="labs-clock-face" key={digits} data-digits={digits}>{digits}</strong>
-        <span>{label}</span>
-      </div>;
-    })}
-  </div>;
-}
 
 function RentalAction({action, rental, busy, onConfirm}) {
   const dialog = useRef(null);
@@ -169,7 +145,7 @@ export default function LabConfigurator() {
     <section className="labs-options" aria-label="Configure a rental">
       {error && <p role="alert">{error}</p>}
       {rental && <section key={rental.id} className="labs-session" aria-label="Your rental">
-        {Number.isFinite(rental.expires) && active && rental.state!=='ending' && <RentalCountdown expires={rental.expires}/>}
+        {Number.isFinite(rental.expires) && active && rental.state!=='ending' && <FlipCountdown expires={rental.expires} label="Time remaining" className="labs-countdown" />}
           <h2>{rental.plan} · {({queued:'Preparing your computer',ready:'Ready to connect',pausing:'Pausing',paused:'Paused',resuming:'Resuming',ending:'Releasing resources',closed:'Rental ended'})[rental.state]}</h2>
         <p>{regions[rental.region]?.name} · {rental.gb} GB SSD · {rental.rate} credits/min</p>
         {rental.expires && active && <p>Files available until {new Date(rental.expires).toLocaleTimeString()}.</p>}

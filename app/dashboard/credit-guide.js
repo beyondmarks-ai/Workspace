@@ -14,8 +14,6 @@ function openGuide(dialog) {
 
 export default function CreditGuide({ accountId }) {
   const dialog = useRef(null);
-  const reopen = useRef(null);
-  const needsAcknowledgement = useRef(false);
   const key = 'academy-credit-guide:v1:' + accountId;
 
   useEffect(() => {
@@ -24,24 +22,16 @@ export default function CreditGuide({ accountId }) {
     } catch {
       // The guide still opens when the browser prevents storage access.
     }
-    needsAcknowledgement.current = true;
     openGuide(dialog.current);
   }, [key]);
 
   function acknowledge() {
     try { localStorage.setItem(key, 'read'); } catch {}
-    needsAcknowledgement.current = false;
     dialog.current.close();
   }
 
-  return <>
-    <div className={styles.shortcuts}>
-      <a href={marketplace}>Use credits in Marketplace</a>
-      <button ref={reopen} type="button" onClick={() => openGuide(dialog.current)}>How credits work</button>
-    </div>
-    <dialog ref={dialog} className={styles.dialog} aria-labelledby="credit-guide-title" aria-describedby="credit-guide-intro"
-      onCancel={event => { if (needsAcknowledgement.current) event.preventDefault(); }}
-      onClose={() => reopen.current?.focus({ preventScroll: true })}>
+  return <dialog ref={dialog} className={styles.dialog} aria-labelledby="credit-guide-title" aria-describedby="credit-guide-intro"
+      onCancel={event => event.preventDefault()}>
       <header className={styles.header}>
         <h2 id="credit-guide-title" tabIndex={-1}>Before you spend credits</h2>
         <p id="credit-guide-intro">Your Academy balance pays for AI tools, model unlocks, and Marketplace rentals.</p>
@@ -83,6 +73,5 @@ export default function CreditGuide({ accountId }) {
       <footer className={styles.footer}>
         <button type="button" onClick={acknowledge}>I’ve read this</button>
       </footer>
-    </dialog>
-  </>;
+    </dialog>;
 }

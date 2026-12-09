@@ -46,3 +46,16 @@
 @keyframes classroom-island-scroll {
   to { opacity: 0; transform: translateY(-16px); }
 }
+
+.island-next-credits { margin-top: 9px; padding-top: 8px; border-top: 1px solid #f8c7a435; }
+.island-next-credits p { margin: 0 0 7px; color: #eed0b6; font-size: .73rem; }
+.island-countdown {
+  --clock-width: 42px;
+  --clock-height: 33px;
+  --clock-font-size: 21px;
+  --clock-label-size: 8px;
+  --clock-radius: 6px;
+  --clock-gap: 6px;
+  --clock-unit-gap: 4px;
+  justify-content: center;
+}

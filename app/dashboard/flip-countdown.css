@@ -1,0 +1,15 @@
+.flip-countdown { display:flex; gap:var(--clock-gap, clamp(5px,1vw,10px)); }
+.flip-countdown-unit { display:grid; justify-items:center; gap:var(--clock-unit-gap, 6px); perspective:360px; }
+.flip-countdown-unit span { color:#d6bda8; font-size:var(--clock-label-size, clamp(9px,1vw,11px)); font-weight:650; letter-spacing:.12em; text-transform:uppercase; }
+.flip-countdown-face {
+  --face:linear-gradient(to bottom,#513c30,#463429 49.8%,#32261f 50%,#392c23);
+  position:relative; display:grid; place-items:center; width:var(--clock-width, clamp(48px,8vw,92px)); height:var(--clock-height, clamp(54px,8vw,88px));
+  border:1px solid #725847; border-radius:var(--clock-radius, 10px); color:#ffead3; background:var(--face);
+  box-shadow:0 3px 0 #100e0d,0 5px 9px #0004; font:700 var(--clock-font-size, clamp(32px,5.7vw,62px))/1 'Manrope',Arial,sans-serif;
+  font-variant-numeric:tabular-nums; letter-spacing:-.055em;
+}
+.flip-countdown-face::after { content:''; position:absolute; inset:calc(50% - 1px) 0 auto; height:2px; background:#211912cc; }
+@media (prefers-reduced-motion:no-preference) {
+  .flip-countdown-face::before { content:attr(data-digits); position:absolute; inset:0; display:grid; place-items:center; background:var(--face); border-radius:inherit; clip-path:inset(50% 0 0); animation:flip-countdown-flap .22s ease-out both; }
+  @keyframes flip-countdown-flap { from { transform:perspective(300px) rotateX(78deg); filter:brightness(.65); } to { transform:perspective(300px) rotateX(0); } }
+}
