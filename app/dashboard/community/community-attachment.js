@@ -1,6 +1,7 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useContext, useRef, useState } from 'react';
+import { GiphyContext } from './community-giphy';
 import styles from './community.module.css';
 
 export const attachmentTypes = 'image/jpeg,image/png,image/gif,image/webp,video/mp4,video/webm';
@@ -19,11 +20,15 @@ export async function publishAttachment(prepared, file) {
 export default function CommunityAttachment({ thread }) {
   const imageDialog = useRef(null);
   const [failed, setFailed] = useState(false);
+  const { settings, attachments } = useContext(GiphyContext);
   const attachment = thread.attachment;
   if (!attachment) return null;
   const giphy = attachment.provider === 'giphy';
-  const src = giphy ? giphySource(attachment.id) : '/api/community?media=' + encodeURIComponent(thread.id);
-  const description = giphy ? attachment.title + ' GIF' : 'Image attached to ' + thread.title;
+  const catalog = giphy && attachment.catalog;
+  const gif = catalog ? attachments?.get(attachment.id) : null;
+  const src = catalog ? gif?.url : giphy ? giphySource(attachment.id) : '/api/community?media=' + encodeURIComponent(thread.id);
+  const description = giphy ? (gif?.title || attachment.title) + ' GIF' : 'Image attached to ' + thread.title;
+  if (catalog && !src) return <p className={styles.threadHint}>{!settings || (settings.giphyKey && !attachments) ? 'Loading GIF…' : 'GIF unavailable.'}</p>;
   if (failed) return <p className={styles.threadHint}>Attachment unavailable.</p>;
   if (attachment.type.startsWith('video/')) {
     return <div className={styles.attachment}>

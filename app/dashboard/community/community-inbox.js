@@ -1,8 +1,9 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { giphySource } from './community-attachment';
+import { GiphyContext, useGiphyAttachments } from './community-giphy';
 import styles from './community.module.css';
 
 const empty = { unread: 0, notifications: [] };
@@ -90,6 +91,8 @@ export default function CommunityActivity({ openOnNavigate }) {
   const [opened, setOpened] = useState(false);
   const router = useRouter();
   const inbox = useCommunityInbox(opened);
+  const { settings } = useContext(GiphyContext);
+  const gifs = useGiphyAttachments(settings?.giphyKey, opened ? inbox.notifications.map(item => item.attachment) : []);
   const show = useCallback(() => {
     if (!dialog.current.open) dialog.current.showModal();
     setOpened(true);
@@ -123,6 +126,9 @@ export default function CommunityActivity({ openOnNavigate }) {
       {inbox.notifications.length > 0 && <ul className={styles.activityList}>
         {inbox.notifications.map(item => {
           const href = '/dashboard/community?' + new URLSearchParams({ discussion: item.discussion, reply: item.reply });
+          const gif = item.attachment?.provider === 'giphy' ? item.attachment : null;
+          const resolved = gif?.catalog ? gifs?.get(gif.id) : null;
+          const thumbnail = gif && (gif.catalog ? resolved?.still : giphySource(gif.id, true));
           const content = <>
             <span className={styles.activityAuthor}>
               <strong>{item.author} replied</strong>
@@ -131,8 +137,8 @@ export default function CommunityActivity({ openOnNavigate }) {
             </span>
             <span className={styles.activityTopic}>{item.title}</span>
             {(item.preview || item.unavailable) && <span className={styles.activityPreview}>{item.unavailable ? 'Reply unavailable.' : item.preview}</span>}
-            {item.attachment?.provider === 'giphy' && <img className={styles.activityGif} src={giphySource(item.attachment.id, true)}
-              alt={item.attachment.title + ' GIF'} loading="lazy" referrerPolicy="no-referrer" />}
+            {thumbnail && <img className={styles.activityGif} src={thumbnail}
+              alt={(resolved?.title || gif.title) + ' GIF'} loading="lazy" referrerPolicy="no-referrer" />}
             <time dateTime={new Date(item.createdAt).toISOString()}>{clock.format(item.createdAt)}</time>
           </>;
           return <li key={item.id}>

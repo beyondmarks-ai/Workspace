@@ -8,6 +8,7 @@ import CommunityProfileDialog, { avatarUrl, CommunityAvatar } from './community-
 import CommunityAttachment, { attachmentTypes, publishAttachment } from './community-attachment';
 import CommunityActivity from './community-inbox';
 import ComposerTools, { SelectedGif } from './community-composer-tools';
+import { GiphyContext, useGiphyAttachments } from './community-giphy';
 import styles from './community.module.css';
 
 const boardUrl = '/dashboard/community';
@@ -212,6 +213,19 @@ export default function CommunityBoard({ initialTheme }) {
   const [attachment, setAttachment] = useState(null);
   const [gif, setGif] = useState(null);
   const [removal, setRemoval] = useState(null);
+  const [giphy, setGiphy] = useState(null);
+  const giphyPosts = selected ? [discussion, ...(discussion?.replies || [])] : feed.threads;
+  const giphyAttachments = useGiphyAttachments(giphy?.giphyKey, giphyPosts.map(item => item?.attachment));
+
+  useEffect(() => {
+    const controller = new AbortController();
+    request({ gifs: '1' }, null, AbortSignal.any([controller.signal, AbortSignal.timeout(10_000)])).then(data => {
+      if (!controller.signal.aborted) setGiphy(data);
+    }).catch(() => {
+      if (!controller.signal.aborted) setGiphy({ gifs: [], failed: true });
+    });
+    return () => controller.abort();
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -367,7 +381,7 @@ export default function CommunityBoard({ initialTheme }) {
     setTheme(nextTheme);
   }
 
-  return <main className={styles.page} data-theme={theme}>
+  return <GiphyContext.Provider value={{ settings: giphy, attachments: giphyAttachments }}><main className={styles.page} data-theme={theme}>
     <header className={styles.hero}>
       <PricingOrnaments />
       <div className={styles.heroCopy}>
@@ -495,5 +509,5 @@ export default function CommunityBoard({ initialTheme }) {
         <button type="button" className={styles.danger} disabled={actionBusy} onClick={removePost}>{actionBusy ? 'Removing...' : 'Remove'}</button>
       </div>
     </dialog>
-  </main>;
+  </main></GiphyContext.Provider>;
 }
