@@ -6,9 +6,9 @@ export const accountChanged = () => window.dispatchEvent(new Event('beyondmarks-
 export async function accountRequest(body, method = 'POST') {
   const response = await fetch('/api/auth', { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
   const data = await response.json();
-  if (!response.ok) throw new Error(data.error || 'Could not complete sign-in.');
+  if (!response.ok) throw Object.assign(new Error(data.error || 'Could not complete sign-in.'), { code: data.code });
   // Reset completion owns the transition back to sign-in after the session is revoked.
-  if (body?.action !== 'password-reset-finish') accountChanged();
+  if (!data.challenge && body?.action !== 'password-reset-finish') accountChanged();
   return data;
 }
 

@@ -174,7 +174,10 @@ export default function AuthDialog({ onClose, onComplete, onSignupComplete, onPa
     setBusy(true); setMessage('');
     try {
       const result = await accountRequest({ action: 'signin', contact: fields.identifier.value, password: fields.password.value });
-      if (result.challenge) setChallenge(true);
+      if (result.challenge) {
+        setLoginEmail(fields.identifier.value);
+        setChallenge(result.challenge);
+      }
       else complete();
     } catch (error) { setMessage(error.message); }
     finally { setBusy(false); }
@@ -216,8 +219,8 @@ export default function AuthDialog({ onClose, onComplete, onSignupComplete, onPa
                 }}>Sign in</button>
                 <button type="button" disabled={busy} aria-pressed={signup} onClick={() => !signup && changeMode()}>Sign up</button>
               </div> : <p className="auth-eyebrow">WORKSPACE</p>}
-              <h1 id="auth-title" tabIndex={-1}>{recovery !== null ? 'Reset your password' : registration ? "Verify your email" : standalone ? (signup ? 'Create your account' : 'Welcome back') : signup ? <>Begin your <em>story.</em></> : <>Welcome <em>back.</em></>}</h1>
-              {!standalone && <p className="auth-subtitle">{recovery !== null ? 'Use a code from your email to choose a new password.' : signup ? 'Curiosity brought you here. Let\u2019s make it count.' : 'Good to see you. Your next chapter awaits.'}</p>}
+              <h1 id="auth-title" tabIndex={-1}>{recovery !== null ? 'Reset your password' : registration ? "Verify your email" : challenge ? (challenge.type === 'email' ? 'Check your email' : 'Verify your sign-in') : standalone ? (signup ? 'Create your account' : 'Welcome back') : signup ? <>Begin your <em>story.</em></> : <>Welcome <em>back.</em></>}</h1>
+              {!standalone && !challenge && <p className="auth-subtitle">{recovery !== null ? 'Use a code from your email to choose a new password.' : signup ? 'Curiosity brought you here. Let\u2019s make it count.' : 'Good to see you. Your next chapter awaits.'}</p>}
               {plan && <div className="auth-selected-plan" aria-label="Selected plan">
                 <span>Continue with <strong>{plan.name}</strong></span>
                 <span>&#8377;{plan.price} / {plan.period}</span>
@@ -227,7 +230,7 @@ export default function AuthDialog({ onClose, onComplete, onSignupComplete, onPa
                 setLoginEmail(email);
                 setRecovery(null);
                 setMessage('Password updated. Sign in with your new password.');
-              }} /> : registration ? <SignupVerification details={registration.details} initialChallengeId={registration.challengeId} onComplete={onSignupComplete || complete} onBack={() => setRegistration(null)} /> : challenge ? <SecondFactor onComplete={complete} onBack={() => setChallenge(false)} /> : <form key={signup ? 'signup' : 'email'} onSubmit={submit} onInput={event => {
+              }} /> : registration ? <SignupVerification details={registration.details} initialChallengeId={registration.challengeId} onComplete={onSignupComplete || complete} onBack={() => setRegistration(null)} /> : challenge ? <SecondFactor key={challenge.type} challenge={challenge} onChallenge={setChallenge} onComplete={complete} onBack={message => { setChallenge(false); setMessage(message || ''); }} /> : <form key={signup ? 'signup' : 'email'} onSubmit={submit} onInput={event => {
                 if (signup) { event.currentTarget.elements.confirmPassword.setCustomValidity(''); setPasswordError(''); }
                 setMessage('');
               }}>

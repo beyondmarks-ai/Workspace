@@ -15,7 +15,7 @@ function findNode(node, type) {
   return [node.props.children].flat().map(child => findNode(child, type)).find(Boolean);
 }
 
-for (const scenario of ['signup', 'pricing signup', 'signin', 'pricing signin', 'failed signin']) {
+for (const scenario of ['signup', 'pricing signup', 'signin', 'pricing signin', 'failed signin', 'pending email signin']) {
   test(`${scenario} ${scenario.includes('signup') ? 'starts verification before creating an account' : 'completes in the correct place'}`, async () => {
     const signup = scenario.includes('signup');
     const state = [{}, signup, false, '', ''];
@@ -38,6 +38,7 @@ for (const scenario of ['signup', 'pricing signup', 'signin', 'pricing signin', 
           return { challengeId: 'email-only-challenge' };
         }
         if (scenario.startsWith('failed')) throw new Error('Authentication failed.');
+        if (scenario.startsWith('pending')) return { challenge: { type: 'email', email: 't***@example.invalid' } };
         return { user };
       } };
       if (name.startsWith('./')) return () => null;
@@ -50,7 +51,8 @@ for (const scenario of ['signup', 'pricing signup', 'signin', 'pricing signin', 
     await findNode(view, 'form').props.onSubmit({ preventDefault() {}, currentTarget: { elements } });
     if (signup) assert.ok(messages.some(value => value?.details?.email === 'test' &&
       value.details.contactNumber === '+91test' && value.challengeId === 'email-only-challenge'));
-    assert.deepEqual(calls, signup || scenario.startsWith('failed') ? [] : scenario.startsWith('pricing') ? ['/dashboard?plan=all-access'] : ['/dashboard']);
+    assert.deepEqual(calls, signup || /^(failed|pending)/.test(scenario) ? [] : scenario.startsWith('pricing') ? ['/dashboard?plan=all-access'] : ['/dashboard']);
+    if (scenario.startsWith('pending')) assert.ok(messages.some(value => value?.type === 'email'));
     if (scenario.startsWith('failed')) assert.ok(messages.includes('Authentication failed.'));
   });
 }
