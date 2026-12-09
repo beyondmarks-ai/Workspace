@@ -81,6 +81,7 @@ export default function DashboardSidebar({ hasCourse, needsEmail, profile, works
           <img src={`${workspaceOrigin}/labs/icon.webp`} width="22" height="22" alt="" style={{ objectFit: 'contain' }}/>
         </Link>
         <Link href={`${workspaceOrigin}/dashboard/recharge`} className="rail-item" style={{ '--item-order': 5 }} data-label="Recharge" aria-label="Recharge" aria-current={active === 'recharge' ? 'page' : undefined}><Icon name="recharge"/></Link>
+        <Link href={`${workspaceOrigin}/dashboard/community`} className="rail-item" style={{ '--item-order': 6 }} data-label="Developer Community" aria-label="Developer Community" aria-current={active === 'community' ? 'page' : undefined}><Icon name="profile"/></Link>
       </nav>
       <nav className="rail-footer" aria-label="Account tools">
         <a href="https://dashboard.beyondmarks.ai/account" className="rail-item" data-label="Settings" aria-label="Settings"><Icon name="settings"/></a>
