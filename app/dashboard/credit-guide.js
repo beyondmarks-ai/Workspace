@@ -44,25 +44,40 @@ export default function CreditGuide({ accountId }) {
       onClose={() => reopen.current?.focus({ preventScroll: true })}>
       <header className={styles.header}>
         <h2 id="credit-guide-title" tabIndex={-1}>Before you spend credits</h2>
-        <p id="credit-guide-intro">See what uses your balance, when credits expire, and how to recharge or request a refund.</p>
+        <p id="credit-guide-intro">Your Academy balance pays for AI tools, model unlocks, and Marketplace rentals.</p>
       </header>
       <div className={styles.content}>
         <section className={styles.notice}>
           <h3>Plan credits expire</h3>
-          <p>Unused plan credits roll over until your plan ends. Upgrading clears unused plan credits and starts the new plan's allowance. Purchased recharge credits stay in your wallet.</p>
+          <p>Unused plan credits roll over until your plan ends. An upgrade clears them and starts a new allowance. Purchased recharge credits stay in your wallet.</p>
         </section>
-        <section>
-          <h3>Use credits</h3>
-          <p>Check the listed cost before unlocking a model or renting storage in Marketplace. AI actions in Academy tools also use credits. Review deductions in <strong>Credit history</strong> on the Academy dashboard.</p>
-        </section>
-        <section>
-          <h3>Recharge your balance</h3>
-          <p>With an active Interactive or All Access plan, use <Link href="/dashboard/recharge">Recharge credits</Link> to buy in blocks of 100. Each credit costs ₹0.50, so 100 credits cost ₹50. Credits are added after payment confirmation.</p>
-        </section>
-        <section>
-          <h3>Request a refund</h3>
-          <p>For course purchases, you can request a full refund within 7 calendar days if you used at most 10 credits from the purchase and have only watched free previews or introductions, or watched nothing. A full refund ends access and removes the purchase's unused plan credits. Approved refunds go to the original payment method.</p>
-          <p>For duplicate charges, missing credits, or other payment issues, email <a href="mailto:contact@beyondmarks.ai">contact@beyondmarks.ai</a> with your payment reference. Read the <Link href="/about#refunds">full course refund policy</Link> for eligibility and exceptions.</p>
+        <div className={styles.actions}>
+          <section className={styles.card}>
+            <h3>Use credits</h3>
+            <p>Check the listed cost before unlocking a model or renting storage. See charges in <strong>Credit history</strong> on the Academy dashboard.</p>
+            <a className={styles.action} href={marketplace}>Open Marketplace <span aria-hidden="true">&rarr;</span></a>
+          </section>
+          <section className={styles.card}>
+            <h3>Recharge your balance</h3>
+            <p className={styles.rate}><strong>₹50</strong><span>per 100 credits</span></p>
+            <p>Available on active Interactive and All Access plans. Credits arrive after payment is confirmed.</p>
+            <Link className={styles.action} href="/dashboard/recharge">Recharge credits <span aria-hidden="true">&rarr;</span></Link>
+          </section>
+        </div>
+        <section className={styles.card}>
+          <h3>Request a course refund</h3>
+          <p>You can request a full refund if all three conditions apply.</p>
+          <ul className={styles.conditions}>
+            <li>Within <strong>7 calendar days</strong></li>
+            <li>Used <strong>at most 10 credits</strong> from the purchase</li>
+            <li><strong>No paid lessons</strong> played</li>
+          </ul>
+          <p>A full refund ends access and removes unused credits from that plan. Approved refunds go to the original payment method.</p>
+          <p>For duplicate charges or missing credits, include your payment reference when you contact support.</p>
+          <div className={styles.refundLinks}>
+            <Link className={styles.action} href="/about#refunds">Full course refund policy <span aria-hidden="true">&rarr;</span></Link>
+            <a className={styles.action} href="mailto:contact@beyondmarks.ai?subject=Academy%20refund%20request">Email billing support</a>
+          </div>
         </section>
       </div>
       <footer className={styles.footer}>
