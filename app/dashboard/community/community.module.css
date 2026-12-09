@@ -274,13 +274,14 @@ a.activityItem:hover .activityTopic { text-decoration: underline; }
 .dialog h2 { margin: 0 0 15px; }
 .dialog p { line-height: 1.5; }
 .activityDialog { width: min(520px, calc(100% - 24px)); }
-.pickerDialog { width: min(460px, calc(100% - 24px)); max-height: min(390px, calc(100dvh - 24px)); padding: 12px; overflow: hidden; }
+.pickerDialog { width: min(460px, calc(100% - 24px)); max-height: min(560px, calc(100dvh - 24px)); padding: 12px; overflow: hidden; }
 .pickerDialog[open] { display: flex; flex-direction: column; gap: 8px; }
 .pickerDialog > :not(.pickerResults) { flex-shrink: 0; }
 .pickerDialog .pickerHeading { flex-wrap: nowrap; margin: 0; }
 .pickerDialog .pickerHeading h2 { font-size: 1.15rem; }
 .emojiCount { display: block; color: var(--muted); font-size: .78rem; line-height: 1.25; }
-.pickerResults { min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 3px; margin-inline: -3px; }
+.pickerResults { min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: none; padding: 3px; margin-inline: -3px; }
+.pickerResults::-webkit-scrollbar { display: none; }
 .pickerResults > p { margin: 2px 0; }
 .createForm { display: grid; gap: 8px; }
 .uploadField { display: grid; gap: 5px; padding: 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--panel); }
