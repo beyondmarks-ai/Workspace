@@ -1,0 +1,62 @@
+.shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 22px;
+  margin: 8px 16px 0;
+}
+.shortcuts a, .shortcuts button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #5f321e;
+  font: inherit;
+  font-size: .875rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.shortcuts button { padding: 0; border: 0; background: transparent; cursor: pointer; }
+.dialog {
+  box-sizing: border-box;
+  width: min(600px, calc(100% - 28px));
+  max-height: min(760px, calc(100dvh - 28px));
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #cdb7a1;
+  border-radius: 22px;
+  color: #241b16;
+  background: #fcf8f2;
+  box-shadow: 0 24px 80px #20110765;
+}
+.dialog[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+.dialog::backdrop { background: #20150eba; }
+.header, .content, .footer { padding-inline: clamp(16px, 5vw, 32px); }
+.header { padding-block: 20px 16px; border-bottom: 1px solid #e8dbce; background: #f4e8db; }
+.header h2 { margin: 0; color: #382519; font-size: clamp(1.35rem, 5vw, 1.85rem); }
+.header p, .content p { margin: 6px 0 0; line-height: 1.55; font-size: .925rem; }
+.content { overflow: auto; overscroll-behavior: contain; padding-block: 16px 20px; }
+.content section + section { margin-top: 16px; }
+.content h3 { margin: 0; font-size: 1rem; }
+.content a { color: #753614; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+.notice { padding: 12px 14px; border: 1px solid #dcb585; border-radius: 12px; background: #fff0da; }
+.footer { display: flex; justify-content: flex-end; padding-block: 12px; border-top: 1px solid #e8dbce; }
+.footer button {
+  min-height: 44px;
+  padding: 9px 20px;
+  border: 0;
+  border-radius: 10px;
+  background: #684028;
+  color: #fff;
+  font: inherit;
+  font-weight: 750;
+  cursor: pointer;
+}
+.dialog :focus-visible, .shortcuts :focus-visible { outline: 2px solid #96532d; outline-offset: 3px; }
+@media (prefers-reduced-motion: no-preference) {
+  .dialog[open] { animation: credit-guide-enter .2s ease-out both; }
+}
+@keyframes credit-guide-enter {
+  from { transform: translateY(8px); opacity: 0; }
+}

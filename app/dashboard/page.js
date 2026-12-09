@@ -5,6 +5,7 @@ import { PricingOrnaments } from '../components/PricingBackdrop';
 import ClassSpotlight from './class-spotlight';
 import { course, teachingFormat } from './system-design.mjs';
 import StudentWelcome from './model-card';
+import CreditGuide from './credit-guide';
 import './model-card.css';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
@@ -19,6 +20,7 @@ export default async function Dashboard() {
   return <main className="classroom-page" aria-label="Student dashboard">
     <PricingOrnaments />
     <StudentWelcome account={account}/>
+    <CreditGuide accountId={account.id}/>
     {account.verifiedPhone && !account.email && <EmailReminder />}
     <ClassSpotlight course={course} format={teachingFormat}/>
   </main>;
