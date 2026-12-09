@@ -121,7 +121,7 @@ export default function PlanActions({ name, price, period, resume, needsPlan, ch
   const upgrades = checkoutState?.upgrades ?? [];
   const selectedUpgrade = upgrades.find(option => option.plan === requested);
   const ownsSelected = course?.plan === requested;
-  const isDowngrade = course && tierOrder.indexOf(requested) < tierOrder.indexOf(course.plan);
+  const isDowngrade = course?.active && tierOrder.indexOf(requested) < tierOrder.indexOf(course.plan);
   let heading = checkoutState?.failure ? 'Could not open checkout' : 'Checkout in progress';
   if (course) heading = 'You already purchased this course';
   if (ownsSelected) heading = 'You already bought ' + planNames[requested];
@@ -140,12 +140,13 @@ export default function PlanActions({ name, price, period, resume, needsPlan, ch
       {course && <div className="plan-checkout-summary">
         <strong>Your plan: {planNames[course.plan]}</strong>
         <span>{course.active ? 'Active plan' : 'Previous purchase'}</span>
-        <span>Last payment: {money(course.amount)} on {date.format(course.paidAt)}</span>
+        {course.paidAt && <span>Last payment: {money(course.amount)} on {date.format(course.paidAt)}</span>}
+        {course.refundedAt && <span>Refunded {money(course.amount)} on {date.format(course.refundedAt)}</span>}
         {course.active && <span>Access until {date.format(course.end)}</span>}
       </div>}
       {course && <p>
         {selectedUpgrade ? <>Move from {planNames[course.plan]} to {planNames[requested]} and pay the difference.</>
-          : ownsSelected ? <>Each account can buy {planNames[course.plan]} only once. You can use your existing access during its term.</>
+          : ownsSelected ? <>Each account can buy {planNames[course.plan]} only once.{course.active && " Your access continues until the date above."}</>
             : isDowngrade ? <>You selected {planNames[requested]}. Your {planNames[course.plan]} plan already includes that tier's features. You can only move to a higher tier.</>
               : <>Upgrades are available during an active plan term when a higher tier exists.</>}
       </p>}
