@@ -647,3 +647,12 @@ button, input, textarea { font: inherit; }
 .plan-upgrade-price div { display: flex; justify-content: space-between; gap: .75rem; }
 .plan-upgrade-price dd { margin: 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .plan-upgrade-price div:last-child { border-top: 1px solid #ffffff26; padding-top: .6rem; color: #fff; font-weight: 700; }
+.plan-upgrade-warning {
+  margin: .9rem 0;
+  padding: .85rem 1rem;
+  border: 1px solid #b97542;
+  border-radius: .9rem;
+  background: #2b160b;
+  color: #ffe4c5;
+}
+.plan-upgrade-warning p { margin: .4rem 0 0; }

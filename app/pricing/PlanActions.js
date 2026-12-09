@@ -10,6 +10,10 @@ const confettiColors = ['#ffc75e', '#ff6da8', '#66deff', '#a995ff', '#b7f379'];
 
 const planNames = { classes: 'Classes', interactive: 'Interactive', 'all-access': 'All Access' };
 const date = new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium', timeZone: 'Asia/Kolkata' });
+const upgradeDeadline = new Intl.DateTimeFormat('en-IN', {
+  dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata',
+});
+const dailyCredits = { classes: 0, interactive: 500, 'all-access': 1500 };
 const money = amount => '\u20b9' + rupees.format(amount / 100);
 
 export default function PlanActions({ name, price, period, resume, needsPlan, children }) {
@@ -129,8 +133,13 @@ export default function PlanActions({ name, price, period, resume, needsPlan, ch
             ? <>You selected {planNames[requested]}. You can upgrade from {planNames[course.plan]} and pay only the difference.</>
             : upgrades.length > 0
               ? <>You can move to a higher tier below. What you already paid counts toward the upgrade.</>
-              : <>There is no eligible upgrade for your plan right now.</>}
+              : <>Your purchase history is shown above. Upgrades are available during an active plan term when a higher tier exists.</>}
         </p>}
+      {!pending && upgrades.length > 0 && <aside className="plan-upgrade-warning" aria-label="Credit and access changes">
+        <strong>Before you upgrade</strong>
+        <p>Start your upgrade before <b>{upgradeDeadline.format(course.end)} IST</b>, when your current plan ends.</p>
+        <p>Once payment is confirmed, your current plan and its daily credit grants end. <b>Any unused plan credits, including rollover credits, will be lost.</b> Purchased recharge credits stay in your wallet.</p>
+      </aside>}
       {pending ? <div className="plan-checkout-option">
         <strong>{planNames[pending.plan]} &middot; {money(pending.amount)}</strong>
         <p>{pending.createdAt ? 'Started ' + date.format(pending.createdAt) : 'Awaiting payment'}</p>
@@ -141,6 +150,7 @@ export default function PlanActions({ name, price, period, resume, needsPlan, ch
         </button>
       </div> : (selectedUpgrade ? [selectedUpgrade, ...upgrades.filter(option => option !== selectedUpgrade)] : upgrades).map(option => <div className="plan-checkout-option" key={option.plan}>
         <strong>{planNames[option.plan]} &middot; {option.months} months</strong>
+        <p>New term starts after payment with {rupees.format(dailyCredits[option.plan])} credits per day.</p>
         <dl className="plan-upgrade-price">
           <div><dt>{planNames[option.plan]} price</dt><dd>{money(option.originalAmount)}</dd></div>
           <div><dt>Credit for what you already paid</dt><dd>&minus;{money(option.credit)}</dd></div>
@@ -150,7 +160,6 @@ export default function PlanActions({ name, price, period, resume, needsPlan, ch
           {busy ? 'Please wait...' : 'Upgrade to ' + planNames[option.plan] + ' for ' + money(option.amount)}
         </button>
       </div>)}
-      {upgrades.length > 0 && !pending && <p>Your new term and credit allowance start after payment.</p>}
       {modalError && <p role="alert">{modalError}</p>}
     </dialog>
     <div className="plan-price-wrap">
