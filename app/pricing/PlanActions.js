@@ -70,7 +70,7 @@ export default function PlanActions({ name, price, period, resume, needsPlan, ch
     } catch (err) {
       setBusy(false);
       if (err.details && Array.isArray(err.details.upgrades)) {
-        setCheckoutState(err.details);
+        setCheckoutState({ ...err.details, requestedPlan: target });
         if (!dialog.current.open) dialog.current.showModal();
       } else if (dialog.current?.open) setModalError(err.message);
       else setError(err.message);
@@ -107,18 +107,30 @@ export default function PlanActions({ name, price, period, resume, needsPlan, ch
   const discounted = quote && quote.amount < quote.originalAmount;
   const course = checkoutState?.course;
   const pending = checkoutState?.pending;
+  const requested = checkoutState?.requestedPlan;
+  const upgrades = checkoutState?.upgrades ?? [];
+  const selectedUpgrade = upgrades.find(option => option.plan === requested);
   return <>
     <dialog ref={dialog} className="plan-checkout-dialog" aria-labelledby={title}>
       <div className="plan-checkout-header">
-        <h2 id={title}>{pending ? 'Checkout in progress' : course?.active ? 'Your Academy plan' : 'Your course purchase'}</h2>
+        <h2 id={title}>{pending ? 'Checkout in progress' : 'You already purchased this course'}</h2>
         <button type="button" aria-label="Close checkout details" onClick={() => dialog.current.close()}>&times;</button>
       </div>
       {course && <div className="plan-checkout-summary">
-        <strong>{planNames[course.plan]}</strong>
+        <strong>Your plan: {planNames[course.plan]}</strong>
         <span>{course.active ? 'Active plan' : 'Previous purchase'}</span>
         <span>Purchased {date.format(course.paidAt)}</span>
         {course.active && <span>Access until {date.format(course.end)}</span>}
       </div>}
+      {pending ? <p>You have an unpaid {planNames[pending.plan]} checkout. Resume it below to continue with the original amount.</p>
+        : course && <p>
+          Each account has one Academy course purchase.{' '}
+          {selectedUpgrade
+            ? <>You selected {planNames[requested]}. You can upgrade from {planNames[course.plan]} and pay only the difference.</>
+            : upgrades.length > 0
+              ? <>You can move to a higher tier below. What you already paid counts toward the upgrade.</>
+              : <>There is no eligible upgrade for your plan right now.</>}
+        </p>}
       {pending ? <div className="plan-checkout-option">
         <strong>{planNames[pending.plan]} &middot; {money(pending.amount)}</strong>
         <p>{pending.createdAt ? 'Started ' + date.format(pending.createdAt) : 'Awaiting payment'}</p>
@@ -127,14 +139,18 @@ export default function PlanActions({ name, price, period, resume, needsPlan, ch
           : choose('pay', pending.coupon, pending.plan, { upgradeFrom:pending.upgradeFrom })}>
           {busy ? 'Please wait...' : 'Resume checkout'}
         </button>
-      </div> : checkoutState?.upgrades.map(option => <div className="plan-checkout-option" key={option.plan}>
+      </div> : (selectedUpgrade ? [selectedUpgrade, ...upgrades.filter(option => option !== selectedUpgrade)] : upgrades).map(option => <div className="plan-checkout-option" key={option.plan}>
         <strong>{planNames[option.plan]} &middot; {option.months} months</strong>
-        <p>{money(option.originalAmount)} less {money(option.credit)} already paid</p>
+        <dl className="plan-upgrade-price">
+          <div><dt>{planNames[option.plan]} price</dt><dd>{money(option.originalAmount)}</dd></div>
+          <div><dt>Credit for what you already paid</dt><dd>&minus;{money(option.credit)}</dd></div>
+          <div><dt>Amount due today</dt><dd>{money(option.amount)}</dd></div>
+        </dl>
         <button className="plan-cta" type="button" disabled={busy} onClick={() => choose('pay', '', option.plan, { upgradeFrom:option.from })}>
-          {busy ? 'Please wait...' : 'Upgrade for ' + money(option.amount)}
+          {busy ? 'Please wait...' : 'Upgrade to ' + planNames[option.plan] + ' for ' + money(option.amount)}
         </button>
       </div>)}
-      {checkoutState?.upgrades.length > 0 && !pending && <p>Your new term and credit allowance start after payment.</p>}
+      {upgrades.length > 0 && !pending && <p>Your new term and credit allowance start after payment.</p>}
       {modalError && <p role="alert">{modalError}</p>}
     </dialog>
     <div className="plan-price-wrap">

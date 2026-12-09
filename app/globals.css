@@ -643,3 +643,7 @@ button, input, textarea { font: inherit; }
 @media (prefers-reduced-motion: reduce) {
   .plan-checkout-dialog[open] { animation: none; }
 }
+.plan-upgrade-price { display: grid; gap: .45rem; margin: .45rem 0; color: #e8d9d1; font-size: .875rem; }
+.plan-upgrade-price div { display: flex; justify-content: space-between; gap: .75rem; }
+.plan-upgrade-price dd { margin: 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.plan-upgrade-price div:last-child { border-top: 1px solid #ffffff26; padding-top: .6rem; color: #fff; font-weight: 700; }
