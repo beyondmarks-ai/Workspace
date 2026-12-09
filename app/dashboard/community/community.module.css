@@ -156,6 +156,40 @@ button.attachment { cursor: zoom-in; }
 .attachment :is(img, video) { display: block; width: 100%; max-height: 440px; object-fit: contain; }
 .attachment video { aspect-ratio: 16 / 9; background: #111; }
 .replyActions { justify-content: flex-end; }
+.replyActions > .composerTools { margin-inline-end: auto; }
+.excerpt > p { margin-bottom: 0; }
+.composerTools { display: flex; align-items: center; gap: 6px; }
+.composerTools > button { padding-inline: 10px; }
+.pickerHeading, .activityHeading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.pickerHeading { margin-bottom: 12px; }
+.dialog .pickerHeading h2 { margin: 0; }
+.activityHeading p { margin: 0; color: var(--muted); font-size: .86rem; }
+.gifPicker, .emojiGrid, .activityList { margin-top: 12px; }
+.gifGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.gifGrid button, .emojiGrid button { min-width: 0; padding: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); background: var(--panel); font: inherit; cursor: pointer; }
+.gifGrid button:hover, .emojiGrid button:hover { border-color: var(--control-line); background: var(--hover); }
+.gifGrid img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: contain; background: #111; }
+.gifGrid span { display: block; padding: 6px; font-size: .78rem; font-weight: 750; }
+.emojiGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 6px; }
+.emojiGrid button { min-height: 44px; font: 22px 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif; }
+.selectedGif { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 6px 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); font-size: .8rem; }
+.selectedGif img { width: 68px; height: 44px; border-radius: 5px; object-fit: cover; }
+.selectedGif strong, .selectedGif span { display: block; }
+.selectedGif span { color: var(--muted); }
+.selectedGif button { margin-inline-start: auto; }
+.gifAttachment { max-width: 320px; margin-bottom: 3px; }
+.mediaCredit { display: inline-block; margin: 3px 0; color: var(--accent); font-size: .76rem; font-weight: 750; }
+.gifPicker .mediaCredit { margin-top: 10px; }
+.activityList { display: grid; gap: 8px; padding: 3px; margin-inline: -3px; list-style: none; }
+.activityItem { display: grid; gap: 4px; padding: 12px; border: 1px solid var(--line); border-radius: 9px; color: var(--ink); background: var(--panel); text-decoration: none; overflow-wrap: anywhere; }
+.activityItem[data-unread] { border-color: var(--control-line); background: var(--accent-panel); }
+a.activityItem:hover .activityTopic { text-decoration: underline; }
+.activityAuthor { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: .85rem; }
+.activityAuthor > span, .activityItem time { color: var(--muted); font-size: .78rem; }
+.unreadDot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+.activityTopic { font-size: .93rem; font-weight: 750; }
+.activityPreview { color: var(--muted); font-size: .87rem; white-space: pre-wrap; line-height: 1.45; }
+.activityGif { width: 78px; max-height: 80px; border-radius: 5px; object-fit: contain; }
 .primary, .secondary, .danger {
   display: inline-flex;
   box-sizing: border-box;
@@ -225,6 +259,7 @@ button.attachment { cursor: zoom-in; }
 .imageDialog img { display: block; width: 100%; max-height: calc(100dvh - 130px); object-fit: contain; }
 .dialog h2 { margin: 0 0 15px; }
 .dialog p { line-height: 1.5; }
+.pickerDialog, .activityDialog { width: min(520px, calc(100% - 24px)); }
 .createForm { display: grid; gap: 8px; }
 .uploadField { display: grid; gap: 5px; padding: 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--panel); }
 .uploadLabel { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
@@ -262,10 +297,6 @@ body:has(.page[data-theme='dark']) :global(:is(.rail-profile-summary, .rail-upda
 body:has(.page[data-theme='dark']) :global(.rail-profile-menu :is(a, button)) { color: var(--ink); }
 body:has(.page[data-theme='dark']) :global(.rail-profile-menu :is(.rail-logout, p)) { color: var(--error); }
 body:has(.page[data-theme='dark']) :global(.rail-dialog::backdrop) { background: var(--dialog-backdrop); }
-body:has(.page[data-theme='dark']) :global(:is(.rail-inbox-empty, .rail-inbox-list time)) { color: var(--muted); }
-body:has(.page[data-theme='dark']) :global(.rail-inbox-error) { color: var(--error); }
-body:has(.page[data-theme='dark']) :global(:is(.rail-inbox-clear, .rail-inbox-list a)) { color: var(--ink); background: var(--panel); border-color: var(--line); }
-body:has(.page[data-theme='dark']) :global(.rail-inbox-list a[data-unread]) { background: var(--accent-panel); border-color: var(--control-line); }
 @media (max-width: 1060px) {
   .board { grid-template-columns: 165px minmax(0, 1fr); }
   .guide { display: none; }

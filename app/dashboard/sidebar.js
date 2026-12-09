@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { accountRequest } from '../components/use-account';
 import AuthDialog from '../components/AuthDialog';
-import CommunityInbox, { useCommunityInbox } from './community/community-inbox';
+import { useCommunityInbox } from './community/community-inbox';
 import './sidebar.css';
 
 function Icon({ name }) {
@@ -36,7 +36,7 @@ export default function DashboardSidebar({ hasCourse, needsEmail, profile, works
   const profileButton = useRef(null);
   const dialog = useRef(null);
   const router = useRouter();
-  const inbox = useCommunityInbox(communityAccess);
+  const inbox = useCommunityInbox(communityAccess, true);
 
   useEffect(() => { setActive(activePage); }, [activePage]);
 
@@ -60,7 +60,7 @@ export default function DashboardSidebar({ hasCourse, needsEmail, profile, works
       heading?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
     }
     else {
-      if (name === 'notifications') { setSeenUpdates(true); void inbox.request(); }
+      if (name === 'notifications') setSeenUpdates(true);
       dialog.current.showModal();
     }
   }
@@ -83,14 +83,18 @@ export default function DashboardSidebar({ hasCourse, needsEmail, profile, works
           <img src={`${workspaceOrigin}/labs/icon.webp`} width="22" height="22" alt="" style={{ objectFit: 'contain' }}/>
         </Link>
         <Link href={`${workspaceOrigin}/dashboard/recharge`} className="rail-item" style={{ '--item-order': 5 }} data-label="Recharge" aria-label="Recharge" aria-current={active === 'recharge' ? 'page' : undefined}><Icon name="recharge"/></Link>
-        <Link href={`${workspaceOrigin}/dashboard/community`} className="rail-item" style={{ '--item-order': 6 }} data-label="Developer Community" aria-label="Developer Community" aria-current={active === 'community' ? 'page' : undefined}><Icon name="profile"/></Link>
+        <Link href={`${workspaceOrigin}/dashboard/community${inbox.unread ? '?activity=1' : ''}`} className="rail-item" style={{ '--item-order': 6 }}
+          data-label="Developer Community" aria-label={inbox.unread ? `Developer Community, ${inbox.unread} unread` : 'Developer Community'}
+          aria-current={active === 'community' ? 'page' : undefined}>
+          <Icon name="profile"/>
+          {inbox.unread > 0 && <span className="rail-notification-count" aria-hidden="true">{inbox.unread > 99 ? '99+' : inbox.unread}</span>}
+        </Link>
       </nav>
       <nav className="rail-footer" aria-label="Account tools">
         <a href="https://dashboard.beyondmarks.ai/account" className="rail-item" data-label="Settings" aria-label="Settings"><Icon name="settings"/></a>
-        <button className="rail-item" data-label="Notifications" aria-label={inbox.unread ? `Notifications, ${inbox.unread} unread` : 'Notifications'} onClick={() => select('notifications')}>
+        <button className="rail-item" data-label="Notifications" aria-label="Notifications" onClick={() => select('notifications')}>
           <Icon name="notifications"/>
-          {inbox.unread > 0 ? <span className="rail-notification-count" aria-hidden="true">{inbox.unread > 99 ? '99+' : inbox.unread}</span>
-            : (needsEmail || !seenUpdates) && <span className="rail-notification-dot" aria-hidden="true"/>}
+          {(needsEmail || !seenUpdates) && <span className="rail-notification-dot" aria-hidden="true"/>}
         </button>
         <button ref={profileButton} className="rail-item rail-avatar" data-label="Your profile" aria-label="Your profile" aria-expanded={profileOpen} aria-controls="sidebar-profile-menu" onClick={() => { setProfileOpen(!profileOpen); setError(''); }}>{profile.photo ? <img src={profile.photo} alt=""/> : <span>{profile.name.slice(0, 1).toUpperCase()}</span>}</button>
       </nav>
@@ -108,7 +112,6 @@ export default function DashboardSidebar({ hasCourse, needsEmail, profile, works
       <span className="rail-panel-icon"><Icon name="notifications"/></span>
       <p className="rail-eyebrow">BEYOND MARKS WORKSPACE</p>
       <h2 id="rail-dialog-title">Your workspace updates</h2>
-      {communityAccess && <CommunityInbox inbox={inbox} open={href => { dialog.current.close(); router.push(href); }} />}
       <div className="rail-updates">{needsEmail && <article><a href="/dashboard#add-email" onClick={() => dialog.current.close()}>Add and verify your email address</a></article>}<article><span className="rail-update-symbol"><Icon name="courses"/></span><div><h3>Your learning path is ready</h3><p>Explore 12 system design sessions and 120 class outlines. Recordings are coming soon.</p></div></article><article><span className="rail-update-symbol"><Icon name="agent"/></span><div><h3>A new learning companion</h3><p>AI Agent is coming soon. A new way to ask, explore and learn.</p></div></article></div>
     </dialog>
   </>;

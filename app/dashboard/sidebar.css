@@ -44,18 +44,6 @@
 .rail-eyebrow { margin: 25px 0 10px; color: #8c7753; font: 9px 'DM Mono', monospace; letter-spacing: .15em; }
 .rail-dialog h2 { margin: 0 0 16px; font: 500 30px/1.2 'Playfair Display', Georgia, serif; letter-spacing: -.035em; }
 .rail-dialog > p:not(.rail-eyebrow) { color: #6a7275; }
-.rail-community-inbox { margin-bottom: 10px; }
-.rail-inbox-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
-.rail-inbox-heading h3 { margin: 0; font-size: 14px; }
-.rail-inbox-clear { min-height: 44px; padding: 4px 8px; border: 1px solid #ddd1bf; border-radius: 8px; color: #62442e; background: #fbf6ed; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
-.rail-inbox-clear:disabled { opacity: .6; cursor: wait; }
-.rail-inbox-empty, .rail-inbox-error { margin: 6px 0; color: #535c63; font-size: 12px; }
-.rail-inbox-error { color: #8d352c; }
-.rail-inbox-list { display: grid; gap: 6px; max-height: min(300px, 40svh); overflow: auto; padding: 2px 4px; margin: 8px -4px 0; list-style: none; }
-.rail-inbox-list a { display: grid; gap: 2px; padding: 9px 11px; border: 1px solid #e7ded0; border-radius: 9px; color: #34312a; background: #fffaf1; text-decoration: none; line-height: 1.45; overflow-wrap: anywhere; }
-.rail-inbox-list a[data-unread] { border-color: #bf9a76; background: #f7ead9; }
-.rail-inbox-list a:hover strong { text-decoration: underline; }
-.rail-inbox-list time { color: #535c63; font-size: 11px; }
 .rail-empty-projects { display: grid; justify-items: center; gap: 10px; padding: 30px 20px; margin-top: 26px; border: 1px dashed #d8d2c7; border-radius: 18px; text-align: center; background: #f8f6ef; }
 .rail-empty-projects > svg { width: 36px; height: 36px; color: #9c8b6f; margin-bottom: 5px; }
 .rail-empty-projects strong { font-size: 13px; font-weight: 600; }

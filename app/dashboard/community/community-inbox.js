@@ -1,23 +1,31 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { giphySource } from './community-attachment';
+import styles from './community.module.css';
 
 const empty = { unread: 0, notifications: [] };
+const unreadEvent = 'community:unread';
 const clock = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 
-async function inboxRequest(notification, signal) {
+async function inboxRequest(notification, signal, countOnly) {
   const reading = notification === undefined;
-  const response = await fetch('/api/community' + (reading ? '?notifications=1' : ''), {
+  const response = await fetch('/api/community' + (reading ? (countOnly ? '?notifications=count' : '?notifications=1') : ''), {
     method: reading ? 'GET' : 'POST',
     ...(!reading && { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'read-notification', notification }) }),
     signal: AbortSignal.any([signal, AbortSignal.timeout(12_000)]), cache: 'no-store',
   });
-  if (!response.ok) throw new Error('Could not update community notifications.');
-  return response.json();
+  const data = await response.json().catch(() => null);
+  if (!response.ok || !Number.isSafeInteger(data?.unread) || (!countOnly && !Array.isArray(data.notifications))) {
+    throw new Error('Could not update community notifications.');
+  }
+  return data;
 }
 
-export function useCommunityInbox(enabled) {
+export function useCommunityInbox(enabled, countOnly = false) {
   const [data, setData] = useState(empty);
+  const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const active = useRef(null);
@@ -32,10 +40,12 @@ export function useCommunityInbox(enabled) {
     active.current = controller;
     if (writing) { saving.current = true; setBusy(true); }
     try {
-      const result = await inboxRequest(notification, controller.signal);
+      const result = await inboxRequest(notification, controller.signal, countOnly);
       if (controller.signal.aborted) return false;
       setData(result);
+      setLoaded(true);
       setError('');
+      if (writing) window.dispatchEvent(new CustomEvent(unreadEvent, { detail: result.unread }));
       return true;
     } catch (cause) {
       if (!controller.signal.aborted) setError(cause.message);
@@ -47,50 +57,97 @@ export function useCommunityInbox(enabled) {
         if (!controller.signal.aborted) setBusy(false);
       }
     }
-  }, [enabled]);
+  }, [enabled, countOnly]);
 
   useEffect(() => {
-    if (!enabled) { setData(empty); return; }
+    if (!enabled) { setData(empty); setLoaded(false); setError(''); setBusy(false); return; }
     function refreshVisible() { if (document.visibilityState === 'visible') void request(); }
+    function syncUnread(event) {
+      active.current?.abort();
+      active.current = null;
+      setData({ unread: event.detail });
+    }
     refreshVisible();
     const timer = window.setInterval(refreshVisible, 20_000);
     document.addEventListener('visibilitychange', refreshVisible);
     window.addEventListener('focus', refreshVisible);
+    if (countOnly) window.addEventListener(unreadEvent, syncUnread);
     return () => {
       active.current?.abort();
       active.current = null;
       window.clearInterval(timer);
       document.removeEventListener('visibilitychange', refreshVisible);
       window.removeEventListener('focus', refreshVisible);
+      if (countOnly) window.removeEventListener(unreadEvent, syncUnread);
     };
-  }, [enabled, request]);
+  }, [enabled, request, countOnly]);
 
-  return { ...data, error, busy, request };
+  return { ...data, loaded, error, busy, request };
 }
 
-export default function CommunityInbox({ inbox, open }) {
-  return <section className="rail-community-inbox" aria-label="Community replies">
-    <div className="rail-inbox-heading">
-      <h3>Community replies</h3>
-      {inbox.unread > 0 && <button type="button" className="rail-inbox-clear" disabled={inbox.busy} onClick={() => void inbox.request(null)}>Mark all as read</button>}
-    </div>
-    {inbox.error && <p className="rail-inbox-error" role="alert">{inbox.error}</p>}
-    {inbox.notifications.length === 0 && !inbox.error && <p className="rail-inbox-empty">No community replies yet.</p>}
-    {inbox.notifications.length > 0 && <ul className="rail-inbox-list">
-      {inbox.notifications.map(item => {
-        const href = '/dashboard/community?' + new URLSearchParams({ discussion: item.discussion, reply: item.reply });
-        return <li key={item.id}>
-          <a href={href} data-unread={!item.read || undefined} onClick={async event => {
-            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-            event.preventDefault();
-            if (item.read || await inbox.request(item.id)) open(href);
-          }}>
-            <strong>{item.author} replied</strong>
-            <span>{item.title}</span>
+export default function CommunityActivity({ openOnNavigate }) {
+  const dialog = useRef(null);
+  const [opened, setOpened] = useState(false);
+  const router = useRouter();
+  const inbox = useCommunityInbox(opened);
+  const show = useCallback(() => {
+    if (!dialog.current.open) dialog.current.showModal();
+    setOpened(true);
+  }, []);
+
+  useEffect(() => {
+    if (!openOnNavigate) return;
+    show();
+    const url = new URL(window.location.href);
+    url.searchParams.delete('activity');
+    window.history.replaceState(null, '', url);
+  }, [openOnNavigate, show]);
+
+  return <>
+    <button type="button" className={styles.secondary} onClick={show}>Activity</button>
+    <dialog ref={dialog} className={`${styles.dialog} ${styles.activityDialog}`} aria-labelledby="community-activity-title" onClose={() => setOpened(false)}>
+      <div className={styles.pickerHeading}>
+        <h2 id="community-activity-title">Community activity</h2>
+        <button type="button" className={styles.secondary} onClick={() => dialog.current.close()}>Close</button>
+      </div>
+      <div className={styles.activityHeading}>
+        <p>Replies to your discussions and comments</p>
+        {inbox.unread > 0 && <button type="button" className={styles.secondary} disabled={inbox.busy} onClick={() => void inbox.request(null)}>Mark all as read</button>}
+      </div>
+      {inbox.error && <div className={styles.activityHeading}>
+        <p className={styles.error} role="alert">{inbox.error}</p>
+        <button type="button" className={styles.secondary} onClick={() => void inbox.request()}>Retry</button>
+      </div>}
+      {!inbox.loaded && !inbox.error && <p role="status">Loading replies...</p>}
+      {inbox.loaded && inbox.notifications.length === 0 && !inbox.error && <p>No community replies yet.</p>}
+      {inbox.notifications.length > 0 && <ul className={styles.activityList}>
+        {inbox.notifications.map(item => {
+          const href = '/dashboard/community?' + new URLSearchParams({ discussion: item.discussion, reply: item.reply });
+          const content = <>
+            <span className={styles.activityAuthor}>
+              <strong>{item.author} replied</strong>
+              {item.username && <span>@{item.username}</span>}
+              {!item.read && <span className={styles.unreadDot} aria-label="Unread" />}
+            </span>
+            <span className={styles.activityTopic}>{item.title}</span>
+            {(item.preview || item.unavailable) && <span className={styles.activityPreview}>{item.unavailable ? 'Reply unavailable.' : item.preview}</span>}
+            {item.attachment?.provider === 'giphy' && <img className={styles.activityGif} src={giphySource(item.attachment.id, true)}
+              alt={item.attachment.title + ' GIF'} loading="lazy" referrerPolicy="no-referrer" />}
             <time dateTime={new Date(item.createdAt).toISOString()}>{clock.format(item.createdAt)}</time>
-          </a>
-        </li>;
-      })}
-    </ul>}
-  </section>;
+          </>;
+          return <li key={item.id}>
+            {item.unavailable ? <div className={styles.activityItem} data-unread={!item.read || undefined}>{content}</div>
+              : <a href={href} className={styles.activityItem} data-unread={!item.read || undefined} onClick={async event => {
+                if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                event.preventDefault();
+                if (item.read || await inbox.request(item.id)) {
+                  dialog.current.close();
+                  router.push(href, { scroll: false });
+                }
+              }}>{content}</a>}
+          </li>;
+        })}
+      </ul>}
+    </dialog>
+  </>;
 }
