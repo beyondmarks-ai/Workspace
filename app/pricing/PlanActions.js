@@ -114,10 +114,14 @@ export default function PlanActions({ name, price, period, resume, needsPlan, ch
   const requested = checkoutState?.requestedPlan;
   const upgrades = checkoutState?.upgrades ?? [];
   const selectedUpgrade = upgrades.find(option => option.plan === requested);
+  const differentPending = pending && pending.plan !== requested;
+  const shownUpgrades = pending
+    ? (differentPending && selectedUpgrade ? [selectedUpgrade] : [])
+    : (selectedUpgrade ? [selectedUpgrade, ...upgrades.filter(option => option !== selectedUpgrade)] : upgrades);
   return <>
     <dialog ref={dialog} className="plan-checkout-dialog" aria-labelledby={title}>
       <div className="plan-checkout-header">
-        <h2 id={title}>{pending ? 'Checkout in progress' : 'You already purchased this course'}</h2>
+        <h2 id={title}>{selectedUpgrade ? 'Upgrade to ' + planNames[requested] : pending ? 'Checkout in progress' : 'You already purchased this course'}</h2>
         <button type="button" aria-label="Close checkout details" onClick={() => dialog.current.close()}>&times;</button>
       </div>
       {course && <div className="plan-checkout-summary">
@@ -126,7 +130,8 @@ export default function PlanActions({ name, price, period, resume, needsPlan, ch
         <span>Purchased {date.format(course.paidAt)}</span>
         {course.active && <span>Access until {date.format(course.end)}</span>}
       </div>}
-      {pending ? <p>You have an unpaid {planNames[pending.plan]} checkout. Resume it below to continue with the original amount.</p>
+      {pending ? <p>{differentPending && <>You selected {planNames[requested]}. </>}
+        Your unpaid {planNames[pending.plan]} checkout is still open. You can only have one open payment order at a time.</p>
         : course && <p>
           Each account has one Academy course purchase.{' '}
           {selectedUpgrade
@@ -140,26 +145,27 @@ export default function PlanActions({ name, price, period, resume, needsPlan, ch
         {!pending && <p>Start your upgrade before <b>{upgradeDeadline.format(course.end)} IST</b>, when your current plan ends.</p>}
         <p>Once payment is confirmed, your current plan and its daily credit grants end. <b>Any unused plan credits, including rollover credits, will be lost.</b> Purchased recharge credits stay in your wallet.</p>
       </aside>}
-      {pending ? <div className="plan-checkout-option">
-        <strong>{planNames[pending.plan]} &middot; {money(pending.amount)}</strong>
-        <p>{pending.createdAt ? 'Started ' + date.format(pending.createdAt) : 'Awaiting payment'}</p>
-        <button className="plan-cta" type="button" disabled={busy} onClick={() => pending.id
-          ? choose('resume', '', pending.plan, { orderId:pending.id })
-          : choose('pay', pending.coupon, pending.plan, { upgradeFrom:pending.upgradeFrom })}>
-          {busy ? 'Please wait...' : 'Resume checkout'}
-        </button>
-      </div> : (selectedUpgrade ? [selectedUpgrade, ...upgrades.filter(option => option !== selectedUpgrade)] : upgrades).map(option => <div className="plan-checkout-option" key={option.plan}>
+      {shownUpgrades.map(option => <div className="plan-checkout-option" key={option.plan}>
         <strong>{planNames[option.plan]} &middot; {option.months} months</strong>
         <p>New term starts after payment with {rupees.format(dailyCredits[option.plan])} credits per day.</p>
         <dl className="plan-upgrade-price">
           <div><dt>{planNames[option.plan]} price</dt><dd>{money(option.originalAmount)}</dd></div>
           <div><dt>Credit for what you already paid</dt><dd>&minus;{money(option.credit)}</dd></div>
-          <div><dt>Amount due today</dt><dd>{money(option.amount)}</dd></div>
+          <div><dt>{pending ? "Upgrade price" : "Amount due today"}</dt><dd>{money(option.amount)}</dd></div>
         </dl>
-        <button className="plan-cta" type="button" disabled={busy} onClick={() => choose('pay', '', option.plan, { upgradeFrom:option.from })}>
+        {pending ? <p>Checkout is blocked by the open {planNames[pending.plan]} order below.</p> : <button className="plan-cta" type="button" disabled={busy} onClick={() => choose('pay', '', option.plan, { upgradeFrom:option.from })}>
           {busy ? 'Please wait...' : 'Upgrade to ' + planNames[option.plan] + ' for ' + money(option.amount)}
-        </button>
+        </button>}
       </div>)}
+      {pending && <div className="plan-checkout-option">
+        <strong>Open order: {planNames[pending.plan]} &middot; {money(pending.amount)}</strong>
+        <p>{pending.createdAt ? 'Started ' + date.format(pending.createdAt) : 'Awaiting payment'}</p>
+        <button className="plan-cta" type="button" disabled={busy} onClick={() => pending.id
+          ? choose('resume', '', pending.plan, { orderId:pending.id })
+          : choose('pay', pending.coupon, pending.plan, { upgradeFrom:pending.upgradeFrom })}>
+          {busy ? 'Please wait...' : 'Resume ' + planNames[pending.plan] + ' checkout'}
+        </button>
+      </div>}
       {modalError && <p role="alert">{modalError}</p>}
     </dialog>
     <div className="plan-price-wrap">
