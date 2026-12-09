@@ -350,6 +350,10 @@ button, input, textarea { font: inherit; }
 }
 
 .plan-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 5px 8px;
   margin: 34px 0 12px;
   font-size: clamp(44px, 12vw, 62px);
   font-weight: 700;
@@ -365,15 +369,15 @@ button, input, textarea { font: inherit; }
 }
 
 .plan-price small {
-  margin-left: 8px;
   color: #9d9691;
   font-size: 11px;
   font-weight: 500;
   letter-spacing: 0;
+  white-space: nowrap;
 }
 
 .plan-price-wrap { position: relative; }
-.plan-price del { display: block; margin-bottom: 8px; color: #e2b89c; font-size: .34em; font-weight: 500; letter-spacing: 0; }
+.plan-price del { flex-basis: 100%; margin-bottom: 3px; color: #e2b89c; font-size: .34em; font-weight: 500; letter-spacing: 0; }
 .plan-confetti { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
 .plan-confetti i {
   position: absolute; top: 60%; left: 50%; width: 7px; height: 11px;
