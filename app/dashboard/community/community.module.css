@@ -134,7 +134,10 @@ body:has(.page[data-theme='dark']) :global(.beyondmarks-navigation) {
   padding-bottom: 30px;
   border-color: #965431;
   border-radius: 17px;
-  background: radial-gradient(ellipse at 88% 0%, #412011 0, transparent 60%), var(--paper);
+  background:
+    linear-gradient(to top, #ed601c 0, #b54212 5px, #762a108c 15px, #441b0c36 27px, transparent 44px),
+    radial-gradient(ellipse at 88% 0%, #412011 0, transparent 60%),
+    var(--paper);
 }
 [data-admin-post] .postActions { border-top-color: transparent; }
 :is(.row, .original)[data-admin-post]::before {
@@ -143,19 +146,24 @@ body:has(.page[data-theme='dark']) :global(.beyondmarks-navigation) {
   z-index: -1;
   bottom: -68px;
   left: 50%;
-  width: 54%;
+  width: 46%;
   height: 125px;
   background: radial-gradient(ellipse closest-side at center, #fff1c5 0%, #ffd7a1 11%, #ff963f 30%, #e65213b0 52%, #a8370c50 74%, transparent 100%);
   pointer-events: none;
-  transform: translateX(-50%);
+  translate: -50% 0;
 }
 @media (prefers-reduced-motion: no-preference) {
-  :is(.row, .original)[data-admin-post]::before { animation: adminFooterFlow 3.6s ease-in-out infinite alternate; }
+  :is(.row, .original)[data-admin-post]::before {
+    animation: adminGlowSweep 3.6s ease-in-out infinite alternate, adminGlowWave 2.4s ease-in-out infinite;
+  }
 }
-@keyframes adminFooterFlow {
-  0% { transform: translate3d(-133%, 5px, 0) scaleY(.85); }
-  50% { transform: translate3d(-50%, -4px, 0) scaleY(1.12); }
-  100% { transform: translate3d(33%, 3px, 0) scaleY(.9); }
+@keyframes adminGlowSweep {
+  from { translate: -148% 0; }
+  to { translate: 48% 0; }
+}
+@keyframes adminGlowWave {
+  0%, 100% { transform: translateY(4px) scaleY(.88); }
+  50% { transform: translateY(-5px) scaleY(1.12); }
 }
 .row h3, .original h2 { margin: 9px 0 6px; letter-spacing: -.02em; }
 .row h3 a { color: var(--ink); text-decoration: none; text-underline-offset: 3px; }
