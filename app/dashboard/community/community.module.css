@@ -139,7 +139,24 @@ body:has(.page[data-theme='dark']) :global(.beyondmarks-navigation) {
   margin: 7px calc(-1 * clamp(14px, 2.4vw, 20px)) 0;
   overflow: hidden;
   border-radius: 0 0 16px 16px;
-  background: #170b06;
+  background: linear-gradient(180deg, #200d06 0%, #4d1a08 72%, #833018 100%);
+}
+.adminFooter::before {
+  content: '';
+  position: absolute;
+  inset: -16px auto -19px 50%;
+  width: 54%;
+  background: radial-gradient(ellipse at center, #fff1c5 0%, #ffd7a1 9%, #ff963f 25%, #f35a12 46%, #a8370c80 64%, transparent 74%);
+  filter: blur(5px);
+  transform: translateX(-50%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .adminFooter::before { animation: adminFooterFlow 3.6s ease-in-out infinite alternate; }
+}
+@keyframes adminFooterFlow {
+  0% { transform: translate3d(-133%, 5px, 0) scaleY(.85); }
+  50% { transform: translate3d(-50%, -4px, 0) scaleY(1.12); }
+  100% { transform: translate3d(33%, 3px, 0) scaleY(.9); }
 }
 .row h3, .original h2 { margin: 9px 0 6px; letter-spacing: -.02em; }
 .row h3 a { color: var(--ink); text-decoration: none; text-underline-offset: 3px; }

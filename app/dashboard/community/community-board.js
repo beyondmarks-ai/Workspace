@@ -40,7 +40,7 @@ function PostMeta({ author, username, hasPhoto, badge, createdAt, openMember }) 
 }
 
 function AdminPostFooter() {
-  return <div className={styles.adminFooter} aria-hidden="true"><span className="pricing-footer-glow"/></div>;
+  return <div className={styles.adminFooter} aria-hidden="true"/>;
 }
 
 function DiscussionExcerpt({ thread, openMember }) {

@@ -298,27 +298,13 @@ button, input, textarea { font: inherit; }
   will-change: transform;
 }
 
-.plan-card::before,
-.pricing-footer-glow {
+.plan-card::before {
   bottom: -18%;
   height: 42%;
   background: radial-gradient(ellipse at center, #ffd1ad 0, #ff7a25 18%, #f04a00 38%, rgba(109, 27, 0, .72) 62%, transparent 76%);
   filter: blur(10px);
   animation: glow-flow-bottom 7s cubic-bezier(.45, 0, .55, 1) infinite alternate;
 }
-.pricing-footer-glow {
-  position: absolute;
-  left: -35%;
-  bottom: -105%;
-  width: 170%;
-  height: 230%;
-  pointer-events: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .pricing-footer-glow { animation: none; }
-}
-
 .plan-card::after {
   top: -22%;
   height: 34%;
