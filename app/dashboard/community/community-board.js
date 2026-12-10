@@ -9,7 +9,7 @@ import CommunityAttachment, { attachmentTypes, publishAttachment } from './commu
 import CommunityActivity from './community-inbox';
 import ComposerTools, { SelectedGif } from './community-composer-tools';
 import { GiphyContext, useGiphyAttachments } from './community-giphy';
-import { MemberDialog, MemberHandle, MentionInput, MentionText } from './community-member';
+import { MemberProfile, MemberHandle, MentionInput, MentionText } from './community-member';
 import { request } from './community-request';
 import styles from './community.module.css';
 
@@ -213,7 +213,9 @@ export default function CommunityBoard({ initialTheme }) {
   const [theme, setTheme] = useState(initialTheme);
   const [profile, setProfile] = useState();
   const [profileOpen, setProfileOpen] = useState(false);
-  const [memberName, openMember] = useState(null);
+  const [memberName, setMemberName] = useState(null);
+  const profileSection = useRef(null);
+  const profileOpener = useRef(null);
   const [category, setCategory] = useState('');
   const [feed, setFeed] = useState(initialFeed);
   const [feedLoading, setFeedLoading] = useState(true);
@@ -239,6 +241,8 @@ export default function CommunityBoard({ initialTheme }) {
   const [gif, setGif] = useState(null);
   const [removal, setRemoval] = useState(null);
   const [giphy, setGiphy] = useState(null);
+  const shownUsername = memberName || profile?.username;
+  const showingOtherMember = Boolean(memberName && memberName !== profile?.username);
   const giphyPosts = selected ? [discussion, ...(discussion?.replies || [])] : feed.threads;
   const giphyAttachments = useGiphyAttachments(giphy?.giphyKey, giphyPosts.map(item => item?.attachment));
 
@@ -408,6 +412,27 @@ export default function CommunityBoard({ initialTheme }) {
     setTheme(nextTheme);
   }
 
+  function revealMember() {
+    profileSection.current?.focus({ preventScroll: true });
+    profileSection.current?.scrollIntoView({ block: 'nearest' });
+  }
+
+  useLayoutEffect(() => {
+    if (memberName) revealMember();
+  }, [memberName]);
+
+  function openMember(username, trigger) {
+    profileOpener.current = trigger;
+    if (memberName === username) revealMember();
+    else setMemberName(username);
+  }
+
+  function resetMember() {
+    setMemberName(null);
+    if (profile?.username) revealMember();
+    else profileOpener.current?.focus();
+  }
+
   return <GiphyContext.Provider value={{ settings: giphy, attachments: giphyAttachments }}><main className={styles.page} data-theme={theme}>
     <header className={styles.hero}>
       <PricingOrnaments />
@@ -415,10 +440,6 @@ export default function CommunityBoard({ initialTheme }) {
         <p className={styles.membership}>Academy members only</p>
         <h1>Developer Community</h1>
         <p>Get help with a build, swap feedback, or find people to work with.</p>
-        {profile && <p className={styles.profileIdentity}>
-          <CommunityAvatar name={profile.displayName} src={avatarUrl(profile.username, profile.hasPhoto)} />
-          <strong>{profile.displayName}</strong><MemberHandle username={profile.username} onOpen={openMember}/>
-        </p>}
       </div>
       <div className={styles.heroActions}>
         <CommunityActivity openOnNavigate={query.get('activity') === '1'} noticeId={query.get('notification')} />
@@ -432,6 +453,10 @@ export default function CommunityBoard({ initialTheme }) {
           createDialog.current.showModal();
         }}>{profile ? 'Start a discussion' : 'Set up profile'}</button>
       </div>
+      {shownUsername && <section ref={profileSection} className={styles.heroProfile} aria-label="Community profile" tabIndex={-1}>
+        <MemberProfile key={shownUsername} username={shownUsername} initialProfile={showingOtherMember ? null : profile}
+          returnLabel={showingOtherMember ? (profile ? 'My profile' : 'Close profile') : null} onReturn={resetMember}/>
+      </section>}
     </header>
     <div className={styles.board}>
       <aside className={styles.filters} aria-label="Discussion categories">
@@ -495,7 +520,6 @@ export default function CommunityBoard({ initialTheme }) {
       if (!data.profile) throw new Error('Your profile could not be saved. Try again.');
       setProfile(data.profile);
     }} />}
-    {memberName && <MemberDialog key={memberName} username={memberName} onClose={() => openMember(null)}/>}
 
     <dialog ref={createDialog} className={styles.dialog} aria-labelledby="community-create-title"
       aria-describedby="community-create-privacy" onCancel={preventCloseWhileSending}>

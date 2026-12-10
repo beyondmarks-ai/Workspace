@@ -9,7 +9,8 @@ const mentionPattern = /(^|[^\p{L}\p{N}_@./-])@([a-z0-9_]{3,24})(?![\p{L}\p{N}_@
 const mentionAtCaret = /(^|[^\p{L}\p{N}_@./-])@([\p{L}\p{N}_]{0,24})$/iu;
 
 export function MemberHandle({ username, onOpen, mention = false }) {
-  return <button className={styles.memberLink} data-mention={mention || undefined} type="button" onClick={() => onOpen(username)}>@{username}</button>;
+  return <button className={styles.memberLink} data-mention={mention || undefined} type="button"
+    onClick={event => onOpen(username, event.currentTarget)}>@{username}</button>;
 }
 
 function renderMentions(text, mentions, render) {
@@ -213,16 +214,11 @@ export function MentionInput({ input, as: Field = 'textarea', value, onChange, .
   </div>;
 }
 
-export function MemberDialog({ username, onClose }) {
-  const dialog = useRef(null);
+export function MemberProfile({ username, initialProfile, returnLabel, onReturn }) {
   const [profile, setProfile] = useState(null);
   const [retry, setRetry] = useState(0);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-
-  useEffect(() => {
-    if (!dialog.current.open) dialog.current.showModal();
-  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -247,27 +243,28 @@ export function MemberDialog({ username, onClose }) {
     }
   }
 
-  return <dialog ref={dialog} className={styles.dialog} aria-labelledby="member-dialog-title" onClose={onClose}>
-    <div className={styles.pickerHeading}>
-      <h2 id="member-dialog-title">Community profile</h2>
-      <button type="button" className={styles.secondary} autoFocus onClick={() => dialog.current.close()}>Close</button>
-    </div>
-    {profile && <>
-      <div className={styles.memberSummary}>
-        <CommunityAvatar name={profile.displayName} src={avatarUrl(profile.username, profile.hasPhoto)} large/>
-        <div><h3>{profile.displayName}</h3><p className={styles.handle}>@{profile.username}</p></div>
+  const identity = profile || initialProfile;
+  return <>
+    <div className={styles.memberSummary}>
+      <CommunityAvatar name={identity?.displayName || username} src={avatarUrl(username, identity?.hasPhoto)} large/>
+      <div>
+        <h2>{identity?.displayName || '@' + username}</h2>
+        {identity && <p>@{username}</p>}
       </div>
+    </div>
+    {profile ? (
       <dl className={styles.memberStats} aria-live="polite">
-        <div><dt>Followers</dt><dd>{profile.followers}</dd></div>
-        <div><dt>Posts</dt><dd>{profile.posts}</dd></div>
+        <div><dt>{profile.followers === 1 ? 'Follower' : 'Followers'}</dt><dd>{profile.followers}</dd></div>
+        <div><dt>{profile.posts === 1 ? 'Post' : 'Posts'}</dt><dd>{profile.posts}</dd></div>
       </dl>
-      {profile.canFollow && <button className={profile.following ? styles.secondary : styles.primary}
+    ) : !error && <p className={styles.memberFeedback} role="status">Loading profile…</p>}
+    {(returnLabel || profile?.canFollow || error && !profile) && <div className={styles.memberActions}>
+      {returnLabel && <button className={styles.secondary} type="button" onClick={onReturn}>{returnLabel}</button>}
+      {profile?.canFollow && <button className={profile.following ? styles.secondary : styles.primary}
         type="button" disabled={busy} onClick={() => void toggleFollow()}>{profile.following ? 'Unfollow' : 'Follow'}</button>}
-    </>}
-    {!profile && !error && <p role="status">Loading profile...</p>}
-    {error && <>
-      <p className={styles.error} role="alert">{error}</p>
-      {!profile && <button type="button" className={styles.secondary} onClick={() => { setError(''); setRetry(value => value + 1); }}>Retry</button>}
-    </>}
-  </dialog>;
+      {error && !profile && <button type="button" className={styles.secondary}
+        onClick={() => { setError(''); setRetry(value => value + 1); }}>Retry</button>}
+    </div>}
+    {error && <p className={styles.memberFeedback} role="alert">{error}</p>}
+  </>;
 }
