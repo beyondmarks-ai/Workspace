@@ -15,15 +15,22 @@ import styles from './community.module.css';
 
 const boardUrl = '/dashboard/community';
 const initialFeed = { threads: [], nextCursor: null };
+const feedResetAt = Date.parse('2026-12-10T16:18:20Z');
 const date = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 const previewSegments = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter() : null;
 const threadUrl = id => boardUrl + '?discussion=' + encodeURIComponent(id);
 const replyLabel = count => count === 1 ? '1 reply' : count + ' replies';
 
-async function loadAdminPosts(signal, cursor) {
+function isVisiblePost(thread) {
+  if (thread.badge !== 'admin' && !(thread.createdAt >= feedResetAt)) return false;
+  // Workshop prefixes repost IDs with an inverted publication timestamp.
+  return !thread.feedId || 9_999_999_999_999 - Number(thread.feedId.slice(0, 13)) >= feedResetAt;
+}
+
+async function loadFeedPage(signal, cursor) {
   do {
     const page = await request(cursor ? { cursor } : {}, null, signal);
-    const threads = page.threads.filter(thread => thread.badge === 'admin' && !thread.feedId);
+    const threads = page.threads.filter(isVisiblePost);
     if (threads.length || !page.nextCursor) return { threads, nextCursor: page.nextCursor };
     cursor = page.nextCursor;
   } while (true);
@@ -57,7 +64,7 @@ function DiscussionExcerpt({ thread, openMember }) {
   const [error, setError] = useState('');
   const hasMore = thread.hasMore ?? thread.preview.length >= 180;
   const clipped = hasMore || fitted !== null;
-  const id = 'community-preview-' + thread.id;
+  const id = 'community-preview-' + (thread.feedId || thread.id);
 
   useLayoutEffect(() => {
     const probe = measure.current;
@@ -159,7 +166,7 @@ function PostActions({ thread, profile, onReaction, showReply }) {
       <span aria-hidden="true">{thread.liked ? '♥' : '♡'}</span> Like <span>{thread.likeCount ?? 0}</span>
     </button>
     <button type="button" className={styles.feedAction} disabled={!profile || pending} aria-pressed={Boolean(thread.reposted)}
-      title={thread.reposted ? 'Undo repost' : 'Repost discussion'}
+      title={thread.reposted ? 'Undo repost' : 'Repost to the feed'}
       onClick={() => void perform(() => onReaction(thread, 'set-repost', !thread.reposted))}>
       <span aria-hidden="true">↻</span> Repost <span>{thread.repostCount ?? 0}</span>
     </button>
@@ -339,7 +346,7 @@ export default function CommunityBoard({ initialTheme }) {
     setFeedError('');
     setFeedLoading(true);
     setMoreLoading(false);
-    loadAdminPosts(controller.signal).then(data => {
+    loadFeedPage(controller.signal).then(data => {
       if (!controller.signal.aborted) setFeed(data);
     }).catch(error => {
       if (!controller.signal.aborted) setFeedError(error.message);
@@ -371,11 +378,11 @@ export default function CommunityBoard({ initialTheme }) {
     setMoreLoading(true);
     setFeedError('');
     try {
-      const data = await loadAdminPosts(signal, feed.nextCursor);
+      const data = await loadFeedPage(signal, feed.nextCursor);
       if (signal.aborted) return;
       setFeed(previous => {
-        const known = new Set(previous.threads.map(thread => thread.id));
-        return { threads: [...previous.threads, ...data.threads.filter(thread => !known.has(thread.id))], nextCursor: data.nextCursor };
+        const known = new Set(previous.threads.map(thread => thread.feedId || thread.id));
+        return { threads: [...previous.threads, ...data.threads.filter(thread => !known.has(thread.feedId || thread.id))], nextCursor: data.nextCursor };
       });
     } catch (error) {
       if (!signal.aborted) setFeedError(error.message);
@@ -401,11 +408,17 @@ export default function CommunityBoard({ initialTheme }) {
     const { thread: updated } = await request(null, { discussion: thread.id, action, active });
     const fields = action === 'set-like'
       ? { liked: updated.liked, likeCount: updated.likeCount }
-      : { reposted: updated.reposted, repostCount: updated.repostCount };
+      : { reposted: updated.reposted, repostCount: updated.repostCount, repostEntryId: updated.repostEntryId };
     setDiscussion(current => current?.id === thread.id ? { ...current, ...fields } : current);
-    setFeed(current => ({
-      ...current, threads: current.threads.map(item => item.id === thread.id ? { ...item, ...fields } : item),
-    }));
+    setFeed(current => {
+      const threads = current.threads.filter(item => action !== 'set-repost' || active || !item.feedId ||
+        item.feedId !== thread.repostEntryId).map(item => item.id === thread.id ? { ...item, ...fields } : item);
+      if (action === 'set-repost' && active && updated.repostEntryId && !threads.some(item => item.feedId === updated.repostEntryId)) {
+        const entry = { ...thread, ...fields, feedId: updated.repostEntryId, repostedBy: profile.displayName };
+        if (isVisiblePost(entry)) return { ...current, threads: [entry, ...threads] };
+      }
+      return { ...current, threads };
+    });
   }
 
   async function runAction(action) {
@@ -528,7 +541,7 @@ export default function CommunityBoard({ initialTheme }) {
       <div className={styles.heroCopy}>
         <p className={styles.membership}>Academy members only</p>
         <h1>Developer Community</h1>
-        <p>Read posts from the Academy admin and join the discussion.</p>
+        <p>Get help with a build, swap feedback, or find people to work with.</p>
       </div>
       <div className={styles.heroActions}>
         <CommunityActivity openOnNavigate={query.get('activity') === '1'} noticeId={query.get('notification')} />
@@ -536,11 +549,11 @@ export default function CommunityBoard({ initialTheme }) {
           <span className={styles.switchTrack} aria-hidden="true" />
           Dark mode
         </button>
-        {(profile === null || profile?.badge === 'admin') && <button type="button" className={styles.primary} onClick={() => {
+        <button type="button" className={styles.primary} disabled={profile === undefined} onClick={() => {
           if (!profile) return setProfileOpen(true);
           setActionError('');
           createDialog.current.showModal();
-        }}>{profile ? 'Start a discussion' : 'Set up profile'}</button>}
+        }}>{profile ? 'Start a discussion' : 'Set up profile'}</button>
       </div>
       {shownUsername && <section ref={profileSection} className={styles.heroProfile} aria-label="Community profile" tabIndex={-1}>
         <MemberProfile key={shownUsername} username={shownUsername} initialProfile={showingOtherMember ? null : profile}
@@ -560,18 +573,21 @@ export default function CommunityBoard({ initialTheme }) {
         <Link href={boardUrl} className={styles.back}>Back to feed</Link>
         {threadError ? <><p role="alert">{threadError}</p><button className={styles.secondary} onClick={() => refreshThread(value => value + 1)}>Retry</button></> : <p role="status">Loading discussion...</p>}
       </section> : <section className={styles.feed} aria-labelledby="feed-heading">
-        <div className={styles.feedHeading}><h2 id="feed-heading">Admin posts</h2></div>
+        <div className={styles.feedHeading}><h2 id="feed-heading">Feed</h2></div>
         {feedLoading && <p className={styles.empty} role="status">Loading discussions...</p>}
         {feedError && <div className={styles.empty}>
           <p role="alert">{feedError}</p>
           <button className={styles.secondary} type="button" onClick={() => refreshFeed(value => value + 1)}>Retry</button>
         </div>}
         {!feedLoading && !feedError && feed.threads.length === 0 && <div className={styles.empty}>
-          <h3>No admin posts yet</h3>
+          <h3>{feed.nextCursor ? 'No discussions in these results' : 'No discussions yet'}</h3>
+          <p>{feed.nextCursor ? 'Load older discussions to see more results.' : 'Start a discussion to ask a question or share what you are building.'}</p>
         </div>}
         {feed.threads.length > 0 && <ul className={styles.threads}>
-          {feed.threads.map(thread => <li key={thread.id} className={styles.row} data-admin-post>
+          {feed.threads.map(thread => <li key={thread.feedId || thread.id} className={styles.row}
+            data-admin-post={thread.badge === 'admin' && !thread.feedId || undefined}>
             <article>
+              {thread.repostedBy && <p className={styles.repostLabel}>{thread.repostedBy} reposted</p>}
               <div className={styles.rowTop}>
                 <PostMeta {...thread} openMember={openMember}/>
                 <FollowAuthor thread={thread} profile={profile} followState={followStates[thread.username]} onFollow={changeFollow}/>

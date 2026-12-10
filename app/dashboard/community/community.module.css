@@ -170,6 +170,7 @@ body:has(.page[data-theme='dark']) :global(.beyondmarks-navigation) {
 .feedAction:disabled { opacity: .62; cursor: default; }
 .feedFollow { margin-inline-start: auto; padding-inline: 12px; }
 .feedError { flex-basis: 100%; margin: 0; color: var(--error); font-size: .85rem; }
+.repostLabel { margin: 0 0 9px; color: var(--muted); font-size: .8rem; font-weight: 700; }
 .replyLink { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; color: var(--accent); font-size: .82rem; font-weight: 800; text-decoration: none; }
 .replyLink:hover { text-decoration: underline; }
 .replyIcon { position: relative; width: 14px; height: 11px; border: 1.5px solid currentColor; border-radius: 4px; }
