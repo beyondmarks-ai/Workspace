@@ -39,7 +39,7 @@ export default function CreditGuide({ accountId }) {
       <div className={styles.content}>
         <section className={styles.notice}>
           <h3>Plan credits expire</h3>
-          <p>Unused plan credits roll over until your plan ends. An upgrade clears them and starts a new allowance. Purchased recharge credits stay in your wallet.</p>
+          <p>Daily plan credits roll over within each three-day cycle. When a new cycle starts, any unused plan credits from the previous cycle expire. Purchased recharge credits stay in your wallet.</p>
         </section>
         <div className={styles.actions}>
           <section className={styles.card}>

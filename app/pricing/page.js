@@ -47,7 +47,7 @@ const plans = [
         daily: "500 credits per day",
         demo: "Credits start at payment confirmation.",
       },
-      "Unused credits carry forward until plan expiry",
+      "Unused daily credits reset every 3 days",
     ],
     featured: true,
   },
@@ -64,7 +64,7 @@ const plans = [
         daily: "1,500 credits per day",
         demo: "Credits start at payment confirmation.",
       },
-      "Unused credits carry forward until plan expiry",
+      "Unused daily credits reset every 3 days",
       {
         label: "Unlock Marketplace models with credits",
         demo: "Each model has a one-time unlock cost and a per-request credit cost.",
