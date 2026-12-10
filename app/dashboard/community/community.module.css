@@ -140,15 +140,11 @@ body:has(.page[data-theme='dark']) :global(.beyondmarks-navigation) {
     var(--paper);
 }
 [data-admin-post] .postActions { border-top-color: transparent; }
-:is(.row, .original)[data-admin-post]::before,
-:is(.row, .original)[data-admin-post]::after {
+:is(.row, .original)[data-admin-post]::before {
   z-index: -1;
   bottom: -62px;
-  width: 76%;
   height: clamp(136px, 17vw, 162px);
 }
-:is(.row, .original)[data-admin-post]::before { left: -16%; }
-:is(.row, .original)[data-admin-post]::after { left: 40%; scale: -1 1; }
 .row h3, .original h2 { margin: 9px 0 6px; letter-spacing: -.02em; }
 .row h3 a { color: var(--ink); text-decoration: none; text-underline-offset: 3px; }
 .row h3 a:hover { color: var(--accent); text-decoration: underline; }

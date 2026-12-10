@@ -290,8 +290,7 @@ button, input, textarea { font: inherit; }
 
 .plan-card::before,
 .plan-card::after,
-[data-admin-post]::before,
-[data-admin-post]::after {
+[data-admin-post]::before {
   content: "";
   position: absolute;
   left: -35%;
@@ -305,8 +304,7 @@ button, input, textarea { font: inherit; }
   height: 42%;
 }
 .plan-card::before,
-[data-admin-post]::before,
-[data-admin-post]::after {
+[data-admin-post]::before {
   background: radial-gradient(ellipse at center, #ffd1ad 0, #ff7a25 18%, #f04a00 38%, rgba(109, 27, 0, .72) 62%, transparent 76%);
   filter: blur(10px);
   animation: glow-flow-bottom 7s cubic-bezier(.45, 0, .55, 1) infinite alternate;
@@ -583,8 +581,7 @@ button, input, textarea { font: inherit; }
   .plan-card,
   .plan-card::before,
   .plan-card::after,
-  [data-admin-post]::before,
-  [data-admin-post]::after { animation: none; }
+  [data-admin-post]::before { animation: none; }
 }
 
 @media (max-width: 600px) {
