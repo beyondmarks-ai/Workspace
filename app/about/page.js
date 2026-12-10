@@ -48,7 +48,7 @@ export default function About() {
         <Link className={styles.brand} href="/">Beyond Marks Online</Link>
         <nav aria-label="About page">
           <a href="#notes">Notes</a><a href="#community">Community</a><a href="#recharge">Recharge</a>
-          <a href="#certificate">Certificates</a><a href="#refunds">Refund policy</a><Link href="/pricing">Pricing</Link>
+          <a href="#certificate">Certificates</a><a href="#refunds">Refund policy</a><Link href="/pricing">Pricing</Link><Link href="/contact">Contact</Link>
         </nav>
       </header>
       <section className={styles.hero}>
