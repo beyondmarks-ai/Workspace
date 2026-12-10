@@ -228,6 +228,8 @@ export default function CommunityBoard({ initialTheme }) {
   const attachmentInput = useRef(null);
   const discussionInput = useRef(null);
   const titleInput = useRef(null);
+  const [draftTitle, setDraftTitle] = useState('');
+  const [draftBody, setDraftBody] = useState('');
   const removeDialog = useRef(null);
   const actionPending = useRef(false);
   const createDraft = useRef(null);
@@ -351,6 +353,8 @@ export default function CommunityBoard({ initialTheme }) {
       const prepared = await request(null, submission(payload, createDraft));
       const data = attachment ? await publishAttachment(prepared, attachment) : prepared;
       form.reset();
+      setDraftTitle('');
+      setDraftBody('');
       setAttachment(null);
       setGif(null);
       createDraft.current = null;
@@ -462,7 +466,7 @@ export default function CommunityBoard({ initialTheme }) {
           {feed.threads.map(thread => <li key={thread.id} className={styles.row}>
             <article>
               <div className={styles.rowTop}><PostMeta {...thread} openMember={openMember}/><span className={styles.topic}>{categories[thread.category]}</span></div>
-              <h3><Link href={threadUrl(thread.id)} scroll={false}>{thread.title}</Link></h3>
+              <h3><Link href={threadUrl(thread.id)} scroll={false}><MentionText text={thread.title} mentions={thread.mentions}/></Link></h3>
               <DiscussionExcerpt thread={thread} openMember={openMember}/>
               <CommunityAttachment thread={thread} />
               <div className={styles.postActions}>
@@ -499,17 +503,17 @@ export default function CommunityBoard({ initialTheme }) {
       <p id="community-create-privacy">Only Academy members can read your discussion and replies.</p>
       <form className={styles.createForm} onSubmit={publish}>
         <label htmlFor="community-title">Title</label>
-        <MentionInput as="input" input={titleInput} id="community-title" name="title" maxLength={120} required autoFocus disabled={actionBusy} />
+        <MentionInput as="input" input={titleInput} id="community-title" name="title" maxLength={120} value={draftTitle} onChange={setDraftTitle} required autoFocus disabled={actionBusy} />
         <label htmlFor="community-category">Category</label>
         <select id="community-category" name="category" disabled={actionBusy}>
           {Object.entries(categories).map(([value, name]) => <option key={value} value={value}>{name}</option>)}
         </select>
         <label htmlFor="community-body">Discussion</label>
         <div className={styles.editor}>
-          <MentionInput input={discussionInput} id="community-body" rows={4} name="body" maxLength={3000} required={!attachment && !gif} disabled={actionBusy} />
+          <MentionInput input={discussionInput} id="community-body" rows={4} name="body" maxLength={3000} value={draftBody} onChange={setDraftBody} required={!attachment && !gif} disabled={actionBusy} />
           <SelectedGif gif={gif} remove={() => setGif(null)} disabled={actionBusy} />
           <div className={styles.editorFooter}>
-            <ComposerTools input={discussionInput} disabled={actionBusy} onGif={item => { clearAttachment(); setGif(item); }} />
+            <ComposerTools input={discussionInput} onText={setDraftBody} disabled={actionBusy} onGif={item => { clearAttachment(); setGif(item); }} />
           </div>
         </div>
         <div className={styles.uploadField}>

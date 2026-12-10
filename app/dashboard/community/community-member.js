@@ -1,18 +1,18 @@
 'use client';
 
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { avatarUrl, CommunityAvatar } from './community-profile';
 import { request } from './community-request';
 import styles from './community.module.css';
 
 const mentionPattern = /(^|[^\p{L}\p{N}_@./-])@([a-z0-9_]{3,24})(?![\p{L}\p{N}_@]|\.[a-z0-9])/giu;
-const mentionAtCaret = /(^|[^\p{L}\p{N}_@./-])@([a-z0-9_]{1,24})$/iu;
+const mentionAtCaret = /(^|[^\p{L}\p{N}_@./-])@([a-z0-9_]{0,24})$/iu;
 
-export function MemberHandle({ username, onOpen }) {
-  return <button className={styles.memberLink} type="button" onClick={() => onOpen(username)}>@{username}</button>;
+export function MemberHandle({ username, onOpen, mention = false }) {
+  return <button className={styles.memberLink} data-mention={mention || undefined} type="button" onClick={() => onOpen(username)}>@{username}</button>;
 }
 
-export function MentionText({ text, mentions, onOpen }) {
+function renderMentions(text, mentions, render) {
   if (!mentions?.length) return text;
   const nodes = [];
   let last = 0;
@@ -20,33 +20,61 @@ export function MentionText({ text, mentions, onOpen }) {
     const username = match[2].toLowerCase();
     if (!mentions.includes(username)) continue;
     const start = match.index + match[1].length;
-    nodes.push(text.slice(last, start),
-      <MemberHandle key={start} username={username} onOpen={onOpen}/>);
+    nodes.push(text.slice(last, start), render(username, start, '@' + match[2]));
     last = start + match[2].length + 1;
   }
-  return [...nodes, text.slice(last)];
+  return nodes.length ? [...nodes, text.slice(last)] : text;
 }
 
-export function MentionInput({ input, as: Field = 'textarea', onChange, ...props }) {
+export function MentionText({ text, mentions, onOpen }) {
+  return renderMentions(text, mentions, (username, start, label) => onOpen
+    ? <MemberHandle key={start} username={username} onOpen={onOpen} mention/>
+    : <span key={start} className={styles.suggestionHandle}>{label}</span>);
+}
+
+export function MentionInput({ input, as: Field = 'textarea', value, onChange, ...props }) {
   const options = useRef(null);
+  const mirror = useRef(null);
   const id = useId();
   const [token, setToken] = useState(null);
   const [results, setResults] = useState(null);
+  const [chosen, setChosen] = useState([]);
   const query = token?.query;
-  const matches = results?.query === query ? results?.members ?? [] : [];
+  const result = query !== undefined && results?.query === query ? results : null;
+  const matches = result?.members ?? [];
+  const painted = renderMentions(value, chosen, (_, start, text) => <mark key={start}>{text}</mark>);
+  const highlighted = Array.isArray(painted);
 
   useEffect(() => {
-    if (!query) return;
+    if (query === undefined) return;
     const controller = new AbortController();
     const timer = setTimeout(() => {
       request({ mention: query }, null, AbortSignal.any([controller.signal, AbortSignal.timeout(8000)])).then(data => {
         if (!controller.signal.aborted) setResults({ query, members: data.members ?? [] });
       }).catch(() => {
-        if (!controller.signal.aborted) setResults(null);
+        if (!controller.signal.aborted) setResults({ query, failed: true });
       });
-    }, 170);
+    }, query ? 170 : 0);
     return () => { clearTimeout(timer); controller.abort(); };
   }, [query]);
+
+  function syncMirror() {
+    const field = input.current;
+    if (!mirror.current || !field) return;
+    const border = getComputedStyle(field);
+    const edge = parseFloat(border.borderLeftWidth) + parseFloat(border.borderRightWidth);
+    mirror.current.style.width = field.clientWidth + edge + 'px';
+    mirror.current.scrollTop = field.scrollTop;
+    mirror.current.scrollLeft = field.scrollLeft;
+  }
+
+  useLayoutEffect(() => {
+    if (!highlighted) return;
+    syncMirror();
+    const observer = new ResizeObserver(syncMirror);
+    observer.observe(input.current);
+    return () => observer.disconnect();
+  }, [value, highlighted, input]);
 
   function update(field) {
     const end = field.selectionStart;
@@ -64,23 +92,26 @@ export function MentionInput({ input, as: Field = 'textarea', onChange, ...props
     }
     field.focus({ preventScroll: true });
     field.setRangeText(replacement, token.start, end, 'end');
-    onChange?.(field.value);
+    setChosen(names => names.includes(username) ? names : [...names, username]);
+    onChange(field.value);
     setToken(null);
   }
 
   return <div onBlur={event => {
     if (!event.currentTarget.contains(event.relatedTarget)) setToken(null);
   }}>
-    <Field {...props} ref={input}
+    <div className={styles.mentionField} data-highlighted={highlighted || undefined}>
+    <Field {...props} ref={input} value={value}
       aria-controls={matches.length ? id : undefined}
-      onChange={event => { onChange?.(event.target.value); update(event.target); }}
+      onChange={event => { onChange(event.target.value); update(event.target); }}
       onClick={event => update(event.target)}
+      onScroll={syncMirror}
       onKeyUp={event => {
         if (['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) update(event.target);
       }}
       onKeyDown={event => {
-        if (!matches.length || event.nativeEvent.isComposing) return;
-        if (event.key === 'ArrowDown') {
+        if (!token || event.nativeEvent.isComposing) return;
+        if (event.key === 'ArrowDown' && matches.length) {
           event.preventDefault();
           options.current.querySelector('button')?.focus();
         } else if (event.key === 'Escape') {
@@ -89,6 +120,13 @@ export function MentionInput({ input, as: Field = 'textarea', onChange, ...props
           setToken(null);
         }
       }} />
+    {highlighted && <span className={styles.mentionMirror} data-multiline={Field === 'textarea' || undefined} ref={mirror} aria-hidden="true">
+      {painted}{value.endsWith('\n') ? '\u200b' : ''}
+    </span>}
+    </div>
+    {token && !matches.length && <p className={styles.mentionStatus} role="status">
+      {!result ? 'Finding members…' : result.failed ? 'Member suggestions are unavailable.' : 'No matching members.'}
+    </p>}
     {matches.length > 0 && <><span className={styles.srOnly} role="status">{matches.length} mention suggestions. Press Down Arrow to choose.</span><ul id={id} ref={options} className={styles.mentionOptions} aria-label="Mention suggestions" onKeyDown={event => {
       if (event.key === 'Escape') {
         event.preventDefault();
@@ -100,7 +138,7 @@ export function MentionInput({ input, as: Field = 'textarea', onChange, ...props
       {matches.map(member => <li key={member.username}>
         <button type="button" onClick={() => choose(member.username)}>
           <CommunityAvatar name={member.displayName} src={avatarUrl(member.username, member.hasPhoto)}/>
-          <strong>{member.displayName}</strong><span className={styles.handle}>@{member.username}</span>
+          <strong>{member.displayName}</strong><span className={styles.suggestionHandle}>@{member.username}</span>
         </button>
       </li>)}
     </ul></>}

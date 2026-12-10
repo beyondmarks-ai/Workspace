@@ -14,6 +14,7 @@
   --control-line: #9e826e;
   --hover: #f2e9de;
   --accent: #78462e;
+  --mention: #166534;
   --accent-line: #dfc7b4;
   --accent-panel: #f1e3d5;
   --primary-ink: #fff;
@@ -45,6 +46,7 @@ body:has(.page[data-theme='dark']) :global(.beyondmarks-navigation) {
   --control-line: #757575;
   --hover: #212121;
   --accent: #e8e8e8;
+  --mention: #86efac;
   --accent-line: #484848;
   --accent-panel: #272727;
   --primary-ink: #111;
@@ -145,6 +147,7 @@ body:has(.page[data-theme='dark']) :global(.beyondmarks-navigation) {
   overflow-wrap: anywhere;
 }
 .memberLink:hover { text-decoration-thickness: 2px; }
+.memberLink[data-mention], .suggestionHandle { color: var(--mention); overflow-wrap: anywhere; }
 .memberSummary { display: flex; align-items: center; gap: 12px; margin-top: 16px; overflow-wrap: anywhere; }
 .memberSummary h3, .memberSummary p { margin: 0; }
 .memberStats { display: flex; gap: 12px; margin: 14px 0; }
@@ -184,6 +187,30 @@ button.readToggle:hover { text-decoration: underline; text-underline-offset: 2px
 .editor:focus-within { border-color: var(--accent); }
 .page .editor textarea { display: block; border: 0; border-radius: 9px 9px 0 0; background: transparent; }
 .page .editor textarea:focus-visible { outline-offset: -2px; }
+.mentionField { position: relative; }
+.mentionField :is(input, textarea) { display: block; }
+.mentionField[data-highlighted] :is(input, textarea) { color: transparent; caret-color: var(--ink); }
+.mentionMirror {
+  position: absolute;
+  inset: 0 auto 0 0;
+  box-sizing: border-box;
+  pointer-events: none;
+  overflow: hidden;
+  padding: 10px 11px;
+  border: 1px solid transparent;
+  color: var(--ink);
+  font: inherit;
+  white-space: pre;
+}
+.mentionMirror[data-multiline] { white-space: pre-wrap; overflow-wrap: break-word; }
+.page .editor .mentionMirror { border: 0; }
+.replyForm .mentionMirror { line-height: 1.4; }
+.mentionMirror mark { color: var(--mention); background: transparent; }
+.mentionStatus { margin: 4px 8px; color: var(--muted); font-size: .84rem; }
+@media (forced-colors: active) {
+  .mentionField[data-highlighted] :is(input, textarea) { color: CanvasText; }
+  .mentionMirror { display: none; }
+}
 .mentionOptions {
   display: grid;
   gap: 2px;
