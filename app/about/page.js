@@ -16,9 +16,9 @@ const products = [
     name: 'Workspace', href: '/dashboard', link: 'Enter the classroom',
     description: 'Explore 120 system design outlines, from browser requests to distributed systems. The classroom includes a free video player demo. Lesson recordings are in development.',
     slides: [
-      ['workspace-spotlight', 'Your next class', 'Workspace classroom with the featured lesson about entering a URL'],
-      ['classroom', 'The class catalogue', 'Illustrated class outlines for browser requests, APIs and DNS'],
-      ['workspace-outline', 'Inside a lesson', 'Open class outline with the problem, system architecture and practical exercise'],
+      ['workspace-spotlight-current', 'Your next class', 'Workspace dashboard with the featured lesson about what happens when you enter a URL'],
+      ['workspace-catalog-current', 'The class catalogue', 'Workspace class catalogue with a session selector and six illustrated system design lessons'],
+      ['workspace-outline-current', 'Inside a lesson', 'Open lesson outline with class format topics covering system architecture, trade-offs and a practical exercise'],
     ],
   },
   {
@@ -95,11 +95,11 @@ export default function About() {
           <div className={styles.guideActions}><Link className={styles.guideButton} href="/dashboard/community">Open Developer Community</Link></div>
         </div>
         <figure className={styles.guideScreenshot}>
-          <a href="/about/community-discussions.webp" aria-label="View the full-size Developer Community screenshot">
-            <Image src="/about/community-discussions.webp" width={1225} height={757} sizes="(max-width: 740px) 88vw, 52vw"
-              alt="Developer Community with category filters, example discussions and the Start a discussion button" />
+          <a href="/about/community-discussions-dark.webp" aria-label="View the full-size Developer Community dark mode screenshot">
+            <Image src="/about/community-discussions-dark.webp" width={1280} height={950} sizes="(max-width: 740px) 88vw, 52vw"
+              alt="Developer Community in dark mode with categories, sample discussions and the Start a discussion button" />
           </a>
-          <figcaption>Community feed with example discussions</figcaption>
+          <figcaption>Dark mode with sample discussions</figcaption>
         </figure>
       </section>
       <section id="recharge" className={styles.guide} aria-labelledby="recharge-heading">
