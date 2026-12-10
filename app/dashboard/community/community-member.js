@@ -214,11 +214,13 @@ export function MentionInput({ input, as: Field = 'textarea', value, onChange, .
   </div>;
 }
 
-export function MemberProfile({ username, initialProfile, returnLabel, onReturn }) {
+export function MemberProfile({ username, initialProfile, followState, onFollow, returnLabel, onReturn }) {
   const [profile, setProfile] = useState(null);
   const [retry, setRetry] = useState(0);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const following = followState?.following ?? profile?.following;
+  const followers = followState?.followers ?? profile?.followers;
 
   useEffect(() => {
     const controller = new AbortController();
@@ -234,8 +236,7 @@ export function MemberProfile({ username, initialProfile, returnLabel, onReturn 
     setBusy(true);
     setError('');
     try {
-      const stats = await request(null, { action: 'set-follow', username, follow: !profile.following });
-      setProfile(current => ({ ...current, ...stats }));
+      await onFollow(username, !following);
     } catch (cause) {
       setError(cause.message);
     } finally {
@@ -254,14 +255,14 @@ export function MemberProfile({ username, initialProfile, returnLabel, onReturn 
     </div>
     {profile ? (
       <dl className={styles.memberStats} aria-live="polite">
-        <div><dt>{profile.followers === 1 ? 'Follower' : 'Followers'}</dt><dd>{profile.followers}</dd></div>
+        <div><dt>{followers === 1 ? 'Follower' : 'Followers'}</dt><dd>{followers}</dd></div>
         <div><dt>{profile.posts === 1 ? 'Post' : 'Posts'}</dt><dd>{profile.posts}</dd></div>
       </dl>
     ) : !error && <p className={styles.memberFeedback} role="status">Loading profile…</p>}
     {(returnLabel || profile?.canFollow || error && !profile) && <div className={styles.memberActions}>
       {returnLabel && <button className={styles.secondary} type="button" onClick={onReturn}>{returnLabel}</button>}
-      {profile?.canFollow && <button className={profile.following ? styles.secondary : styles.primary}
-        type="button" disabled={busy} onClick={() => void toggleFollow()}>{profile.following ? 'Unfollow' : 'Follow'}</button>}
+      {profile?.canFollow && <button className={following ? styles.secondary : styles.primary}
+        type="button" disabled={busy} onClick={() => void toggleFollow()}>{following ? 'Unfollow' : 'Follow'}</button>}
       {error && !profile && <button type="button" className={styles.secondary}
         onClick={() => { setError(''); setRetry(value => value + 1); }}>Retry</button>}
     </div>}

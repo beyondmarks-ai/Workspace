@@ -14,7 +14,6 @@ import { request } from './community-request';
 import styles from './community.module.css';
 
 const boardUrl = '/dashboard/community';
-const categories = { questions: 'Questions', feedback: 'Feedback', collaboration: 'Collaboration', general: 'General' };
 const initialFeed = { threads: [], nextCursor: null };
 const date = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 const previewSegments = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter() : null;
@@ -48,7 +47,7 @@ function DiscussionExcerpt({ thread, openMember }) {
   const [error, setError] = useState('');
   const hasMore = thread.hasMore ?? thread.preview.length >= 180;
   const clipped = hasMore || fitted !== null;
-  const id = 'community-preview-' + thread.id;
+  const id = 'community-preview-' + (thread.feedId || thread.id);
 
   useLayoutEffect(() => {
     const probe = measure.current;
@@ -110,7 +109,58 @@ function DiscussionExcerpt({ thread, openMember }) {
   </div>;
 }
 
-function Thread({ thread, onChange, onRemove, profile, openProfile, openMember, focusReply }) {
+function FollowAuthor({ thread, profile, followState, onFollow }) {
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState('');
+  const following = followState?.following ?? thread.following;
+  if (!profile || !thread.username || profile.username === thread.username) return null;
+
+  async function toggle() {
+    setPending(true);
+    setError('');
+    try { await onFollow(thread.username, !following); }
+    catch (cause) { setError(cause.message); }
+    finally { setPending(false); }
+  }
+
+  return <>
+    <button type="button" className={`${styles.feedAction} ${styles.feedFollow}`} disabled={pending}
+      aria-label={`${following ? 'Unfollow' : 'Follow'} @${thread.username}`}
+      onClick={() => void toggle()}>{following ? 'Unfollow' : 'Follow'}</button>
+    {error && <p role="alert" className={styles.feedError}>{error}</p>}
+  </>;
+}
+
+function PostActions({ thread, profile, onReaction, showReply }) {
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState('');
+
+  async function perform(action) {
+    setPending(true);
+    setError('');
+    try { await action(); }
+    catch (cause) { setError(cause.message); }
+    finally { setPending(false); }
+  }
+
+  return <div className={styles.postActions}>
+    <button type="button" className={styles.feedAction} disabled={!profile || pending} aria-pressed={Boolean(thread.liked)}
+      onClick={() => void perform(() => onReaction(thread, 'set-like', !thread.liked))}>
+      <span aria-hidden="true">{thread.liked ? '♥' : '♡'}</span> Like <span>{thread.likeCount ?? 0}</span>
+    </button>
+    <button type="button" className={styles.feedAction} disabled={!profile || pending} aria-pressed={Boolean(thread.reposted)}
+      title={thread.reposted ? 'Undo repost' : 'Repost to the feed'}
+      onClick={() => void perform(() => onReaction(thread, 'set-repost', !thread.reposted))}>
+      <span aria-hidden="true">↻</span> Repost <span>{thread.repostCount ?? 0}</span>
+    </button>
+    {showReply && <Link href={threadUrl(thread.id)} scroll={false} className={styles.replyLink} aria-label={replyLabel(thread.replyCount) + ' on ' + thread.title}>
+      <span className={styles.replyIcon} aria-hidden="true" />{replyLabel(thread.replyCount)}
+    </Link>}
+    {error && <p role="alert" className={styles.feedError}>{error}</p>}
+  </div>;
+}
+
+function Thread({ thread, onChange, onRemove, profile, openProfile, openMember, focusReply, followState, onFollow, onReaction }) {
   const [reply, setReply] = useState('');
   const [replyTo, setReplyTo] = useState(null);
   const [gif, setGif] = useState(null);
@@ -163,12 +213,16 @@ function Thread({ thread, onChange, onRemove, profile, openProfile, openMember, 
   }
 
   return <section className={styles.thread} aria-labelledby="discussion-title">
-    <Link href={boardUrl} scroll={false} className={styles.back}>Back to discussions</Link>
+    <Link href={boardUrl} scroll={false} className={styles.back}>Back to feed</Link>
     <article className={styles.original}>
-      <div className={styles.rowTop}><PostMeta {...thread} openMember={openMember}/><span className={styles.topic}>{categories[thread.category]}</span></div>
+      <div className={styles.rowTop}>
+        <PostMeta {...thread} openMember={openMember}/>
+        <FollowAuthor thread={thread} profile={profile} followState={followState} onFollow={onFollow}/>
+      </div>
       <h2 id="discussion-title" ref={heading} tabIndex={-1}><MentionText text={thread.title} mentions={thread.mentions} onOpen={openMember}/></h2>
       {thread.body && <p className={styles.postBody}><MentionText text={thread.body} mentions={thread.mentions} onOpen={openMember}/></p>}
       <CommunityAttachment thread={thread} />
+      <PostActions thread={thread} profile={profile} onReaction={onReaction}/>
       {thread.canRemove && <button className={styles.removeLink} type="button" onClick={() => onRemove({ discussion: thread.id })}>Remove discussion</button>}
     </article>
     {profile ? <form className={styles.replyForm} onSubmit={sendReply}>
@@ -216,7 +270,7 @@ export default function CommunityBoard({ initialTheme }) {
   const [memberName, setMemberName] = useState(null);
   const profileSection = useRef(null);
   const profileOpener = useRef(null);
-  const [category, setCategory] = useState('');
+  const [followStates, setFollowStates] = useState({});
   const [feed, setFeed] = useState(initialFeed);
   const [feedLoading, setFeedLoading] = useState(true);
   const [moreLoading, setMoreLoading] = useState(false);
@@ -275,7 +329,7 @@ export default function CommunityBoard({ initialTheme }) {
     setFeedError('');
     setFeedLoading(true);
     setMoreLoading(false);
-    request({ category }, null, controller.signal).then(data => {
+    request({}, null, controller.signal).then(data => {
       if (!controller.signal.aborted) setFeed(data);
     }).catch(error => {
       if (!controller.signal.aborted) setFeedError(error.message);
@@ -283,7 +337,7 @@ export default function CommunityBoard({ initialTheme }) {
       if (!controller.signal.aborted) setFeedLoading(false);
     });
     return () => controller.abort();
-  }, [category, revision]);
+  }, [revision]);
 
   useEffect(() => {
     setDiscussion(null);
@@ -307,11 +361,11 @@ export default function CommunityBoard({ initialTheme }) {
     setMoreLoading(true);
     setFeedError('');
     try {
-      const data = await request({ category, cursor: feed.nextCursor }, null, signal);
+      const data = await request({ cursor: feed.nextCursor }, null, signal);
       if (signal.aborted) return;
       setFeed(previous => {
-        const known = new Set(previous.threads.map(thread => thread.id));
-        return { threads: [...previous.threads, ...data.threads.filter(thread => !known.has(thread.id))], nextCursor: data.nextCursor };
+        const known = new Set(previous.threads.map(thread => thread.feedId || thread.id));
+        return { threads: [...previous.threads, ...data.threads.filter(thread => !known.has(thread.feedId || thread.id))], nextCursor: data.nextCursor };
       });
     } catch (error) {
       if (!signal.aborted) setFeedError(error.message);
@@ -321,10 +375,33 @@ export default function CommunityBoard({ initialTheme }) {
   }
 
   function updateDiscussion(thread) {
-    setDiscussion(current => current?.id === thread.id ? thread : current);
+    setDiscussion(current => current?.id === thread.id ? { ...current, ...thread } : current);
     setFeed(current => ({
       ...current, threads: current.threads.map(item => item.id === thread.id ? { ...item, replyCount: thread.replyCount } : item),
     }));
+  }
+
+  async function changeFollow(username, follow) {
+    const stats = await request(null, { action: 'set-follow', username, follow });
+    setFollowStates(current => ({ ...current, [username]: stats }));
+    return stats;
+  }
+
+  async function reactToPost(thread, action, active) {
+    const { thread: updated } = await request(null, { discussion: thread.id, action, active });
+    const fields = action === 'set-like'
+      ? { liked: updated.liked, likeCount: updated.likeCount }
+      : { reposted: updated.reposted, repostCount: updated.repostCount, repostEntryId: updated.repostEntryId };
+    setDiscussion(current => current?.id === thread.id ? { ...current, ...fields } : current);
+    setFeed(current => {
+      const threads = current.threads.filter(item => action !== 'set-repost' || active || !item.feedId ||
+        item.feedId !== thread.repostEntryId).map(item => item.id === thread.id ? { ...item, ...fields } : item);
+      if (action === 'set-repost' && active && updated.repostEntryId && !threads.some(item => item.feedId === updated.repostEntryId)) {
+        const entry = { ...thread, ...fields, feedId: updated.repostEntryId, repostedBy: profile.displayName };
+        return { ...current, threads: [entry, ...threads] };
+      }
+      return { ...current, threads };
+    });
   }
 
   async function runAction(action) {
@@ -346,7 +423,7 @@ export default function CommunityBoard({ initialTheme }) {
     const values = new FormData(form);
     const post = {
       action: attachment ? 'prepare-attachment' : 'create', title: values.get('title').trim(),
-      category: values.get('category'), body: values.get('body').trim(), ...(gif && { gifId: gif.id }),
+      category: 'general', body: values.get('body').trim(), ...(gif && { gifId: gif.id }),
     };
     if (!post.title || (!post.body && !attachment && !gif)) {
       setActionError('Enter a title and write a discussion or attach a file.');
@@ -363,7 +440,6 @@ export default function CommunityBoard({ initialTheme }) {
       setGif(null);
       createDraft.current = null;
       createDialog.current.close();
-      setCategory('');
       refreshFeed(value => value + 1);
       router.push(threadUrl(data.thread.id), { scroll: false });
     });
@@ -455,29 +531,23 @@ export default function CommunityBoard({ initialTheme }) {
       </div>
       {shownUsername && <section ref={profileSection} className={styles.heroProfile} aria-label="Community profile" tabIndex={-1}>
         <MemberProfile key={shownUsername} username={shownUsername} initialProfile={showingOtherMember ? null : profile}
+          followState={followStates[shownUsername]} onFollow={changeFollow}
           returnLabel={showingOtherMember ? (profile ? 'My profile' : 'Close profile') : null} onReturn={resetMember}/>
       </section>}
     </header>
     <div className={styles.board}>
-      <aside className={styles.filters} aria-label="Discussion categories">
-        <h2>Categories</h2>
-        {[['', 'All discussions'], ...Object.entries(categories)].map(([value, title]) =>
-          <button type="button" key={value} aria-pressed={category === value} onClick={() => {
-            setCategory(value);
-            if (selected) router.push(boardUrl, { scroll: false });
-          }}>{title}</button>
-        )}
-      </aside>
       {selected ? discussion?.id === selected ? (
-        <Thread key={discussion.id} thread={discussion} focusReply={focusReply} profile={profile} openProfile={() => setProfileOpen(true)} openMember={openMember} onChange={updateDiscussion} onRemove={target => {
+        <Thread key={discussion.id} thread={discussion} focusReply={focusReply} profile={profile}
+          followState={followStates[discussion.username]} onFollow={changeFollow} onReaction={reactToPost}
+          openProfile={() => setProfileOpen(true)} openMember={openMember} onChange={updateDiscussion} onRemove={target => {
           setActionError('');
           setRemoval(target);
         }} />
       ) : <section className={styles.empty}>
-        <Link href={boardUrl} className={styles.back}>Back to discussions</Link>
+        <Link href={boardUrl} className={styles.back}>Back to feed</Link>
         {threadError ? <><p role="alert">{threadError}</p><button className={styles.secondary} onClick={() => refreshThread(value => value + 1)}>Retry</button></> : <p role="status">Loading discussion...</p>}
       </section> : <section className={styles.feed} aria-labelledby="feed-heading">
-        <div className={styles.feedHeading}><h2 id="feed-heading">{category ? categories[category] : 'Recent discussions'}</h2></div>
+        <div className={styles.feedHeading}><h2 id="feed-heading">Feed</h2></div>
         {feedLoading && <p className={styles.empty} role="status">Loading discussions...</p>}
         {feedError && <div className={styles.empty}>
           <p role="alert">{feedError}</p>
@@ -488,31 +558,22 @@ export default function CommunityBoard({ initialTheme }) {
           <p>{feed.nextCursor ? 'Load older discussions to see more results.' : 'Start a discussion to ask a question or share what you are building.'}</p>
         </div>}
         {feed.threads.length > 0 && <ul className={styles.threads}>
-          {feed.threads.map(thread => <li key={thread.id} className={styles.row}>
+          {feed.threads.map(thread => <li key={thread.feedId || thread.id} className={styles.row}>
             <article>
-              <div className={styles.rowTop}><PostMeta {...thread} openMember={openMember}/><span className={styles.topic}>{categories[thread.category]}</span></div>
+              {thread.repostedBy && <p className={styles.repostLabel}>{thread.repostedBy} reposted</p>}
+              <div className={styles.rowTop}>
+                <PostMeta {...thread} openMember={openMember}/>
+                <FollowAuthor thread={thread} profile={profile} followState={followStates[thread.username]} onFollow={changeFollow}/>
+              </div>
               <h3><Link href={threadUrl(thread.id)} scroll={false}><MentionText text={thread.title} mentions={thread.mentions}/></Link></h3>
               <DiscussionExcerpt thread={thread} openMember={openMember}/>
               <CommunityAttachment thread={thread} />
-              <div className={styles.postActions}>
-                <Link href={threadUrl(thread.id)} scroll={false} className={styles.replyLink} aria-label={replyLabel(thread.replyCount) + ' on ' + thread.title}>
-                  <span className={styles.replyIcon} aria-hidden="true" />{replyLabel(thread.replyCount)}
-                </Link>
-              </div>
+              <PostActions thread={thread} profile={profile} onReaction={reactToPost} showReply />
             </article>
           </li>)}
         </ul>}
         {feed.nextCursor && <button type="button" className={styles.secondary} disabled={moreLoading} onClick={loadMore}>{moreLoading ? 'Loading...' : 'Load older discussions'}</button>}
       </section>}
-      <aside className={styles.guide} aria-labelledby="community-guide-heading">
-        <h2 id="community-guide-heading">Posting tips</h2>
-        <ul>
-          <li>Give your post a specific title.</li>
-          <li>Share what you tried and where you got stuck.</li>
-          <li>Say what kind of feedback would help.</li>
-          <li>Type @ followed by a username to notify someone.</li>
-        </ul>
-      </aside>
     </div>
 
     {profileOpen && <CommunityProfileDialog onDismiss={() => setProfileOpen(false)} onSave={async values => {
@@ -528,10 +589,6 @@ export default function CommunityBoard({ initialTheme }) {
       <form className={styles.createForm} onSubmit={publish}>
         <label htmlFor="community-title">Title</label>
         <MentionInput as="input" input={titleInput} id="community-title" name="title" maxLength={120} value={draftTitle} onChange={setDraftTitle} required autoFocus disabled={actionBusy} />
-        <label htmlFor="community-category">Category</label>
-        <select id="community-category" name="category" disabled={actionBusy}>
-          {Object.entries(categories).map(([value, name]) => <option key={value} value={value}>{name}</option>)}
-        </select>
         <label htmlFor="community-body">Discussion</label>
         <div className={styles.editor}>
           <MentionInput input={discussionInput} id="community-body" rows={4} name="body" maxLength={3000} value={draftBody} onChange={setDraftBody} required={!attachment && !gif} disabled={actionBusy} />
