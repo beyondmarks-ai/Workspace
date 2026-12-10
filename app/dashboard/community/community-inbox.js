@@ -12,6 +12,16 @@ const empty = { unread: 0, notifications: [], nextCursor: null };
 const unreadEvent = 'community:unread';
 const clock = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 const noticeIdPattern = /^[0-9]{13}-[a-f0-9]{32}(?:-[a-f0-9]{32})?$/;
+const actionLabels = {
+  reply: 'replied',
+  mention: 'mentioned you',
+  like: 'liked your post',
+  unlike: 'removed their like',
+  repost: 'reposted your post',
+  unrepost: 'undid their repost',
+  follow: 'followed you',
+  unfollow: 'unfollowed you',
+};
 
 async function inboxRequest(task, signal, countOnly) {
   const query = new URLSearchParams({ notifications: countOnly ? 'count' : '1' });
@@ -173,7 +183,7 @@ export default function CommunityActivity({ openOnNavigate, noticeId }) {
       <header className={styles.activityHeader}>
         <div>
           <h2 id="community-activity-title">Community activity</h2>
-          <p>Replies to your discussions and mentions of your username.</p>
+          <p>Replies, mentions, post reactions, and changes to your followers.</p>
         </div>
         <button type="button" className={styles.secondary} onClick={() => dialog.current.close()}>Close</button>
       </header>
@@ -195,7 +205,9 @@ export default function CommunityActivity({ openOnNavigate, noticeId }) {
         </div>}
         {inbox.notifications.length > 0 && <ul className={styles.activityList}>
           {inbox.notifications.map(item => {
-            const href = '/dashboard/community?' + new URLSearchParams({ discussion: item.discussion,
+            const topic = item.title ?? '@' + item.username;
+            const href = '/dashboard/community?' + new URLSearchParams({
+              ...(item.discussion ? { discussion: item.discussion } : { member: item.username }),
               ...(item.reply && { reply: item.reply }), ...(!item.read && { notification: item.id }) });
             const gif = item.attachment?.provider === 'giphy' ? item.attachment : null;
             const resolved = gif?.catalog ? gifs.byId?.get(gif.id) : null;
@@ -204,11 +216,11 @@ export default function CommunityActivity({ openOnNavigate, noticeId }) {
               <CommunityAvatar name={item.author} src={avatarUrl(item.username, item.hasPhoto)}/>
               <div className={styles.activityText}>
                 <span className={styles.activityAuthor}>
-                  <strong>{item.author} {item.kind === 'mention' ? 'mentioned you' : 'replied'}</strong>
+                  <strong>{item.author} {actionLabels[item.kind] || 'interacted with you'}</strong>
                   {!item.read && <span className={styles.srOnly}>Unread</span>}
                   {!item.read && <span className={styles.unreadDot} aria-hidden="true"/>}
                 </span>
-                <span className={styles.activityTopic}>{item.title}</span>
+                <span className={styles.activityTopic}>{topic}</span>
                 {(item.preview || item.unavailable || item.attachment) && <span className={styles.activityPreview}>{item.unavailable
                   ? (item.reply ? 'Reply unavailable.' : 'Discussion unavailable.')
                   : item.preview ? <MentionText text={item.preview} mentions={item.mentions}/> : (gif ? 'GIF reaction' : 'Attachment')}</span>}
@@ -223,7 +235,7 @@ export default function CommunityActivity({ openOnNavigate, noticeId }) {
                   if (!(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)) dialog.current.close();
                 }}>{content}</Link>}
               {(item.unavailable || !item.read) && <button type="button" className={styles.activityRowAction}
-                disabled={inbox.busy} aria-label={`${item.unavailable ? 'Dismiss' : 'Mark as read'} — ${item.title}`}
+                disabled={inbox.busy} aria-label={`${item.unavailable ? 'Dismiss' : 'Mark as read'} — ${topic}`}
                 onClick={() => void perform({ action: item.unavailable ? 'dismiss-notification' : 'read-notification', notification: item.id })}>
                 {item.unavailable ? 'Dismiss' : 'Mark read'}
               </button>}

@@ -493,6 +493,15 @@ export default function CommunityBoard({ initialTheme }) {
     profileSection.current?.scrollIntoView({ block: 'nearest' });
   }
 
+  const profileDestination = query.get('member');
+  useEffect(() => {
+    if (!/^[a-z0-9_]{3,24}$/.test(profileDestination ?? '')) return;
+    setMemberName(profileDestination);
+    const url = new URL(window.location.href);
+    url.searchParams.delete('member');
+    window.history.replaceState(null, '', url);
+  }, [profileDestination]);
+
   useLayoutEffect(() => {
     if (memberName) revealMember();
   }, [memberName]);
