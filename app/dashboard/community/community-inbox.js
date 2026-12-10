@@ -114,33 +114,33 @@ export default function CommunityActivity({ openOnNavigate }) {
         <button type="button" className={styles.secondary} onClick={() => dialog.current.close()}>Close</button>
       </div>
       <div className={styles.activityHeading}>
-        <p>Replies to your discussions and comments</p>
+        <p>Replies to your discussions and comments, and mentions of your username</p>
         {inbox.unread > 0 && <button type="button" className={styles.secondary} disabled={inbox.busy} onClick={() => void inbox.request(null)}>Mark all as read</button>}
       </div>
       {inbox.error && <div className={styles.activityHeading}>
         <p className={styles.error} role="alert">{inbox.error}</p>
         <button type="button" className={styles.secondary} onClick={() => void inbox.request()}>Retry</button>
       </div>}
-      {!inbox.loaded && !inbox.error && <p role="status">Loading replies...</p>}
-      {inbox.loaded && inbox.notifications.length === 0 && !inbox.error && <p>No community replies yet.</p>}
+      {!inbox.loaded && !inbox.error && <p role="status">Loading activity...</p>}
+      {inbox.loaded && inbox.notifications.length === 0 && !inbox.error && <p>No community activity yet.</p>}
       {gifs.failed?.size > 0 && <div className={styles.activityHeading}>
         <p>Some GIF previews are unavailable.</p>
         <button type="button" className={styles.secondary} onClick={gifs.retry}>Retry GIF previews</button>
       </div>}
       {inbox.notifications.length > 0 && <ul className={styles.activityList}>
         {inbox.notifications.map(item => {
-          const href = '/dashboard/community?' + new URLSearchParams({ discussion: item.discussion, reply: item.reply });
+          const href = '/dashboard/community?' + new URLSearchParams({ discussion: item.discussion, ...(item.reply && { reply: item.reply }) });
           const gif = item.attachment?.provider === 'giphy' ? item.attachment : null;
           const resolved = gif?.catalog ? gifs.byId?.get(gif.id) : null;
           const thumbnail = gif && (gif.catalog ? resolved?.still : giphySource(gif.id, true));
           const content = <>
             <span className={styles.activityAuthor}>
-              <strong>{item.author} replied</strong>
+              <strong>{item.author} {item.kind === 'mention' ? 'mentioned you' : 'replied'}</strong>
               {item.username && <span>@{item.username}</span>}
               {!item.read && <span className={styles.unreadDot} aria-label="Unread" />}
             </span>
             <span className={styles.activityTopic}>{item.title}</span>
-            {(item.preview || item.unavailable) && <span className={styles.activityPreview}>{item.unavailable ? 'Reply unavailable.' : item.preview}</span>}
+            {(item.preview || item.unavailable) && <span className={styles.activityPreview}>{item.unavailable ? (item.reply ? 'Reply unavailable.' : 'Discussion unavailable.') : item.preview}</span>}
             {thumbnail && <img className={styles.activityGif} src={thumbnail}
               alt={(resolved?.title || gif.title) + ' GIF'} loading="lazy" referrerPolicy="no-referrer" />}
             <time dateTime={new Date(item.createdAt).toISOString()}>{clock.format(item.createdAt)}</time>

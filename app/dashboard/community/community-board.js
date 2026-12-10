@@ -9,6 +9,8 @@ import CommunityAttachment, { attachmentTypes, publishAttachment } from './commu
 import CommunityActivity from './community-inbox';
 import ComposerTools, { SelectedGif } from './community-composer-tools';
 import { GiphyContext, useGiphyAttachments } from './community-giphy';
+import { MemberDialog, MemberHandle, MentionInput, MentionText } from './community-member';
+import { request } from './community-request';
 import styles from './community.module.css';
 
 const boardUrl = '/dashboard/community';
@@ -19,19 +21,6 @@ const previewSegments = typeof Intl.Segmenter === 'function' ? new Intl.Segmente
 const threadUrl = id => boardUrl + '?discussion=' + encodeURIComponent(id);
 const replyLabel = count => count === 1 ? '1 reply' : count + ' replies';
 
-async function request(query, payload, signal) {
-  const response = await fetch('/api/community' + (query ? '?' + new URLSearchParams(query) : ''), {
-    method: payload ? 'POST' : 'GET',
-    headers: payload ? { 'Content-Type': 'application/json' } : undefined,
-    body: payload ? JSON.stringify(payload) : undefined,
-    signal: signal || AbortSignal.timeout(18000),
-    cache: 'no-store',
-  });
-  const data = await response.json().catch(() => null);
-  if (!response.ok || !data) throw new Error(data?.error || 'Community is temporarily unavailable. Please try again.');
-  return data;
-}
-
 function submission(payload, previous) {
   const fingerprint = JSON.stringify(payload);
   if (fingerprint !== previous.current?.fingerprint) {
@@ -41,16 +30,16 @@ function submission(payload, previous) {
   return { ...payload, requestId, submittedAt };
 }
 
-function PostMeta({ author, username, hasPhoto, createdAt }) {
+function PostMeta({ author, username, hasPhoto, createdAt, openMember }) {
   return <div className={styles.meta}>
     <CommunityAvatar name={author} src={avatarUrl(username, hasPhoto)} />
     <span>{author}</span>
-    {username && <span className={styles.handle}>@{username}</span>}
+    {username && <MemberHandle username={username} onOpen={openMember}/>}
     <time dateTime={new Date(createdAt).toISOString()}>{date.format(createdAt)}</time>
   </div>;
 }
 
-function DiscussionExcerpt({ thread }) {
+function DiscussionExcerpt({ thread, openMember }) {
   const measure = useRef(null);
   const [fitted, setFitted] = useState(null);
   const [expanded, setExpanded] = useState(false);
@@ -112,7 +101,7 @@ function DiscussionExcerpt({ thread }) {
   if (!thread.preview) return null;
   return <div className={styles.excerpt}>
     <p className={expanded ? styles.postBody : styles.preview}>
-      <span id={id}>{expanded ? body : (fitted ?? thread.preview)}{!expanded && clipped ? '…' : ''}</span>
+      <span id={id}><MentionText text={expanded ? body : (fitted ?? thread.preview)} mentions={thread.mentions} onOpen={openMember}/>{!expanded && clipped ? '…' : ''}</span>
       {(expanded || clipped) && <>{' '}<button type="button" className={styles.readToggle} aria-expanded={expanded}
         aria-controls={id} disabled={busy} onClick={() => void toggle()}>{busy ? 'Loading...' : expanded ? 'Read less' : 'Read more'}</button></>}
     </p>
@@ -121,7 +110,7 @@ function DiscussionExcerpt({ thread }) {
   </div>;
 }
 
-function Thread({ thread, onChange, onRemove, profile, openProfile, focusReply }) {
+function Thread({ thread, onChange, onRemove, profile, openProfile, openMember, focusReply }) {
   const [reply, setReply] = useState('');
   const [replyTo, setReplyTo] = useState(null);
   const [gif, setGif] = useState(null);
@@ -176,9 +165,9 @@ function Thread({ thread, onChange, onRemove, profile, openProfile, focusReply }
   return <section className={styles.thread} aria-labelledby="discussion-title">
     <Link href={boardUrl} scroll={false} className={styles.back}>Back to discussions</Link>
     <article className={styles.original}>
-      <div className={styles.rowTop}><PostMeta {...thread} /><span className={styles.topic}>{categories[thread.category]}</span></div>
-      <h2 id="discussion-title" ref={heading} tabIndex={-1}>{thread.title}</h2>
-      {thread.body && <p className={styles.postBody}>{thread.body}</p>}
+      <div className={styles.rowTop}><PostMeta {...thread} openMember={openMember}/><span className={styles.topic}>{categories[thread.category]}</span></div>
+      <h2 id="discussion-title" ref={heading} tabIndex={-1}><MentionText text={thread.title} mentions={thread.mentions} onOpen={openMember}/></h2>
+      {thread.body && <p className={styles.postBody}><MentionText text={thread.body} mentions={thread.mentions} onOpen={openMember}/></p>}
       <CommunityAttachment thread={thread} />
       {thread.canRemove && <button className={styles.removeLink} type="button" onClick={() => onRemove({ discussion: thread.id })}>Remove discussion</button>}
     </article>
@@ -188,7 +177,7 @@ function Thread({ thread, onChange, onRemove, profile, openProfile, focusReply }
         {target && <button type="button" className={styles.replyTargetCancel} onClick={() => setReplyTo(null)}>Cancel</button>}
       </div>
       <div className={styles.editor}>
-        <textarea ref={replyInput} id="community-reply" rows={2} maxLength={2000} value={reply} onChange={event => setReply(event.target.value)} required={!gif} disabled={busy} />
+        <MentionInput input={replyInput} id="community-reply" rows={2} maxLength={2000} value={reply} onChange={setReply} required={!gif} disabled={busy} />
         <SelectedGif gif={gif} remove={() => setGif(null)} disabled={busy} />
         <div className={styles.editorFooter}>
           <ComposerTools input={replyInput} onText={setReply} onGif={setGif} disabled={busy} />
@@ -203,9 +192,9 @@ function Thread({ thread, onChange, onRemove, profile, openProfile, focusReply }
     <div className={styles.threadHeading}><h3>{replyLabel(thread.replyCount)}</h3></div>
     {thread.replies.length > 0 ? <ol className={styles.replies}>
       {thread.replies.map(item => <li key={item.id} id={'community-reply-' + item.id} tabIndex={-1} className={styles.reply}>
-        <PostMeta {...item} />
+        <PostMeta {...item} openMember={openMember}/>
         {item.replyTo && <p className={styles.replyContext}>Reply to {thread.replies.find(parent => parent.id === item.replyTo)?.author || 'an earlier comment'}</p>}
-        {item.body && <p className={styles.postBody}>{item.body}</p>}
+        {item.body && <p className={styles.postBody}><MentionText text={item.body} mentions={item.mentions} onOpen={openMember}/></p>}
         <CommunityAttachment thread={item} />
         <div className={styles.commentActions}>
           <button type="button" className={styles.replyTargetCancel} aria-label={'Reply to ' + item.author} disabled={busy || profile === undefined} onClick={() => answer(item)}>Reply</button>
@@ -224,6 +213,7 @@ export default function CommunityBoard({ initialTheme }) {
   const [theme, setTheme] = useState(initialTheme);
   const [profile, setProfile] = useState();
   const [profileOpen, setProfileOpen] = useState(false);
+  const [memberName, openMember] = useState(null);
   const [category, setCategory] = useState('');
   const [feed, setFeed] = useState(initialFeed);
   const [feedLoading, setFeedLoading] = useState(true);
@@ -237,6 +227,7 @@ export default function CommunityBoard({ initialTheme }) {
   const createDialog = useRef(null);
   const attachmentInput = useRef(null);
   const discussionInput = useRef(null);
+  const titleInput = useRef(null);
   const removeDialog = useRef(null);
   const actionPending = useRef(false);
   const createDraft = useRef(null);
@@ -422,7 +413,7 @@ export default function CommunityBoard({ initialTheme }) {
         <p>Get help with a build, swap feedback, or find people to work with.</p>
         {profile && <p className={styles.profileIdentity}>
           <CommunityAvatar name={profile.displayName} src={avatarUrl(profile.username, profile.hasPhoto)} />
-          <strong>{profile.displayName}</strong><span className={styles.handle}>@{profile.username}</span>
+          <strong>{profile.displayName}</strong><MemberHandle username={profile.username} onOpen={openMember}/>
         </p>}
       </div>
       <div className={styles.heroActions}>
@@ -449,7 +440,7 @@ export default function CommunityBoard({ initialTheme }) {
         )}
       </aside>
       {selected ? discussion?.id === selected ? (
-        <Thread key={discussion.id} thread={discussion} focusReply={focusReply} profile={profile} openProfile={() => setProfileOpen(true)} onChange={updateDiscussion} onRemove={target => {
+        <Thread key={discussion.id} thread={discussion} focusReply={focusReply} profile={profile} openProfile={() => setProfileOpen(true)} openMember={openMember} onChange={updateDiscussion} onRemove={target => {
           setActionError('');
           setRemoval(target);
         }} />
@@ -470,9 +461,9 @@ export default function CommunityBoard({ initialTheme }) {
         {feed.threads.length > 0 && <ul className={styles.threads}>
           {feed.threads.map(thread => <li key={thread.id} className={styles.row}>
             <article>
-              <div className={styles.rowTop}><PostMeta {...thread} /><span className={styles.topic}>{categories[thread.category]}</span></div>
+              <div className={styles.rowTop}><PostMeta {...thread} openMember={openMember}/><span className={styles.topic}>{categories[thread.category]}</span></div>
               <h3><Link href={threadUrl(thread.id)} scroll={false}>{thread.title}</Link></h3>
-              <DiscussionExcerpt thread={thread} />
+              <DiscussionExcerpt thread={thread} openMember={openMember}/>
               <CommunityAttachment thread={thread} />
               <div className={styles.postActions}>
                 <Link href={threadUrl(thread.id)} scroll={false} className={styles.replyLink} aria-label={replyLabel(thread.replyCount) + ' on ' + thread.title}>
@@ -490,6 +481,7 @@ export default function CommunityBoard({ initialTheme }) {
           <li>Give your post a specific title.</li>
           <li>Share what you tried and where you got stuck.</li>
           <li>Say what kind of feedback would help.</li>
+          <li>Type @ followed by a username to notify someone.</li>
         </ul>
       </aside>
     </div>
@@ -499,6 +491,7 @@ export default function CommunityBoard({ initialTheme }) {
       if (!data.profile) throw new Error('Your profile could not be saved. Try again.');
       setProfile(data.profile);
     }} />}
+    {memberName && <MemberDialog key={memberName} username={memberName} onClose={() => openMember(null)}/>}
 
     <dialog ref={createDialog} className={styles.dialog} aria-labelledby="community-create-title"
       aria-describedby="community-create-privacy" onCancel={preventCloseWhileSending}>
@@ -506,14 +499,14 @@ export default function CommunityBoard({ initialTheme }) {
       <p id="community-create-privacy">Only Academy members can read your discussion and replies.</p>
       <form className={styles.createForm} onSubmit={publish}>
         <label htmlFor="community-title">Title</label>
-        <input id="community-title" name="title" maxLength={120} required autoFocus disabled={actionBusy} />
+        <MentionInput as="input" input={titleInput} id="community-title" name="title" maxLength={120} required autoFocus disabled={actionBusy} />
         <label htmlFor="community-category">Category</label>
         <select id="community-category" name="category" disabled={actionBusy}>
           {Object.entries(categories).map(([value, name]) => <option key={value} value={value}>{name}</option>)}
         </select>
         <label htmlFor="community-body">Discussion</label>
         <div className={styles.editor}>
-          <textarea ref={discussionInput} id="community-body" rows={4} name="body" maxLength={3000} required={!attachment && !gif} disabled={actionBusy} />
+          <MentionInput input={discussionInput} id="community-body" rows={4} name="body" maxLength={3000} required={!attachment && !gif} disabled={actionBusy} />
           <SelectedGif gif={gif} remove={() => setGif(null)} disabled={actionBusy} />
           <div className={styles.editorFooter}>
             <ComposerTools input={discussionInput} disabled={actionBusy} onGif={item => { clearAttachment(); setGif(item); }} />

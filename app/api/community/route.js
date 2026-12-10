@@ -56,7 +56,7 @@ export function GET(request) {
   const source = new URL(request.url).searchParams;
   if (source.has('media')) return media(request);
   const query = new URLSearchParams();
-  for (const key of ['discussion', 'category', 'cursor', 'profile', 'avatar', 'notifications', 'gifs']) {
+  for (const key of ['discussion', 'category', 'cursor', 'profile', 'avatar', 'notifications', 'gifs', 'member', 'mention']) {
     const value = source.get(key);
     if (value !== null) query.set(key, value);
   }

@@ -131,6 +131,26 @@ body:has(.page[data-theme='dark']) :global(.beyondmarks-navigation) {
 .avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .largeAvatar { flex-basis: 56px; width: 56px; height: 56px; font-size: 1.3rem; }
 .handle { color: var(--muted); overflow-wrap: anywhere; }
+.memberLink {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.memberLink:hover { text-decoration-thickness: 2px; }
+.memberSummary { display: flex; align-items: center; gap: 12px; margin-top: 16px; overflow-wrap: anywhere; }
+.memberSummary h3, .memberSummary p { margin: 0; }
+.memberStats { display: flex; gap: 12px; margin: 14px 0; }
+.memberStats div { display: flex; flex-direction: column-reverse; flex: 1; padding: 10px 12px; border: 1px solid var(--line); border-radius: 9px; }
+.memberStats dt { color: var(--muted); font-size: .85rem; }
+.memberStats dd { margin: 0; font-size: 1.35rem; font-weight: 800; }
 .hero .profileIdentity { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; font-size: .82rem; overflow-wrap: anywhere; }
 .profileIdentity strong { color: var(--ink); }
 .empty h3, .empty p { margin: 0 0 6px; }
@@ -164,6 +184,37 @@ button.readToggle:hover { text-decoration: underline; text-underline-offset: 2px
 .editor:focus-within { border-color: var(--accent); }
 .page .editor textarea { display: block; border: 0; border-radius: 9px 9px 0 0; background: transparent; }
 .page .editor textarea:focus-visible { outline-offset: -2px; }
+.mentionOptions {
+  display: grid;
+  gap: 2px;
+  max-height: 185px;
+  overflow-y: auto;
+  margin: 4px 6px 6px;
+  padding: 4px;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--panel);
+}
+.mentionOptions button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 40px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: .85rem;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.mentionOptions button:hover, .mentionOptions button:focus-visible { background: var(--hover); }
 .editorFooter { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 3px 6px 5px; border-top: 1px solid var(--line); }
 .editor > .selectedGif { margin: 0 6px 6px; }
 .composerTools { display: flex; align-items: center; gap: 4px; }
