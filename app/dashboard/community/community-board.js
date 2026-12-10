@@ -39,10 +39,6 @@ function PostMeta({ author, username, hasPhoto, badge, createdAt, openMember }) 
   </div>;
 }
 
-function AdminPostFooter() {
-  return <div className={styles.adminFooter} aria-hidden="true"/>;
-}
-
 function DiscussionExcerpt({ thread, openMember }) {
   const measure = useRef(null);
   const [fitted, setFitted] = useState(null);
@@ -229,7 +225,6 @@ function Thread({ thread, onChange, onRemove, profile, openProfile, openMember, 
       <CommunityAttachment thread={thread} />
       <PostActions thread={thread} profile={profile} onReaction={onReaction}/>
       {thread.canRemove && <button className={styles.removeLink} type="button" onClick={() => onRemove({ discussion: thread.id })}>Remove discussion</button>}
-      {thread.badge === 'admin' && <AdminPostFooter/>}
     </article>
     {profile ? <form className={styles.replyForm} onSubmit={sendReply}>
       <div className={styles.replyLabel}>
@@ -585,7 +580,6 @@ export default function CommunityBoard({ initialTheme }) {
               <DiscussionExcerpt thread={thread} openMember={openMember}/>
               <CommunityAttachment thread={thread} />
               <PostActions thread={thread} profile={profile} onReaction={reactToPost} showReply />
-              {thread.badge === 'admin' && !thread.feedId && <AdminPostFooter/>}
             </article>
           </li>)}
         </ul>}

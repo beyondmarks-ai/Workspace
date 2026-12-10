@@ -128,30 +128,29 @@ body:has(.page[data-theme='dark']) :global(.beyondmarks-navigation) {
   --accent-panel: #392117;
   --mention: #a2ebb1;
   --error: #ffb2a4;
-  padding-bottom: 0;
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  padding-bottom: 30px;
   border-color: #965431;
   border-radius: 17px;
   background: radial-gradient(ellipse at 88% 0%, #412011 0, transparent 60%), var(--paper);
 }
-.adminFooter {
-  position: relative;
-  height: 27px;
-  margin: 7px calc(-1 * clamp(14px, 2.4vw, 20px)) 0;
-  overflow: hidden;
-  border-radius: 0 0 16px 16px;
-  background: linear-gradient(180deg, #200d06 0%, #4d1a08 72%, #833018 100%);
-}
-.adminFooter::before {
+[data-admin-post] .postActions { border-top-color: transparent; }
+:is(.row, .original)[data-admin-post]::before {
   content: '';
   position: absolute;
-  inset: -16px auto -19px 50%;
+  z-index: -1;
+  bottom: -68px;
+  left: 50%;
   width: 54%;
-  background: radial-gradient(ellipse at center, #fff1c5 0%, #ffd7a1 9%, #ff963f 25%, #f35a12 46%, #a8370c80 64%, transparent 74%);
-  filter: blur(5px);
+  height: 125px;
+  background: radial-gradient(ellipse closest-side at center, #fff1c5 0%, #ffd7a1 11%, #ff963f 30%, #e65213b0 52%, #a8370c50 74%, transparent 100%);
+  pointer-events: none;
   transform: translateX(-50%);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .adminFooter::before { animation: adminFooterFlow 3.6s ease-in-out infinite alternate; }
+  :is(.row, .original)[data-admin-post]::before { animation: adminFooterFlow 3.6s ease-in-out infinite alternate; }
 }
 @keyframes adminFooterFlow {
   0% { transform: translate3d(-133%, 5px, 0) scaleY(.85); }
