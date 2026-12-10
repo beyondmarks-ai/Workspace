@@ -8,6 +8,14 @@ import styles from './community.module.css';
 const mentionPattern = /(^|[^\p{L}\p{N}_@./-])@([a-z0-9_]{3,24})(?![\p{L}\p{N}_@]|\.[a-z0-9])/giu;
 const mentionAtCaret = /(^|[^\p{L}\p{N}_@./-])@([\p{L}\p{N}_]{0,24})$/iu;
 
+export function MemberBadge({ badge }) {
+  if (badge !== 'premium' && badge !== 'admin') return null;
+  return <span className={styles.memberBadge} data-badge={badge}>
+    <span aria-hidden="true">{badge === 'admin' ? '◆' : '✦'}</span>
+    {badge === 'admin' ? 'Admin' : 'Premium'}
+  </span>;
+}
+
 export function MemberHandle({ username, onOpen, mention = false }) {
   return <button className={styles.memberLink} data-mention={mention || undefined} type="button"
     onClick={event => onOpen(username, event.currentTarget)}>@{username}</button>;
@@ -250,7 +258,7 @@ export function MemberProfile({ username, initialProfile, followState, onFollow,
       <CommunityAvatar name={identity?.displayName || username} src={avatarUrl(username, identity?.hasPhoto)} large/>
       <div>
         <h2>{identity?.displayName || '@' + username}</h2>
-        {identity && <p>@{username}</p>}
+        {identity && <div className={styles.memberHandleLine}><p>@{identity.username}</p><MemberBadge badge={identity.badge}/></div>}
       </div>
     </div>
     {profile ? (

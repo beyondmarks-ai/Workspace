@@ -9,7 +9,7 @@ import CommunityAttachment, { attachmentTypes, publishAttachment } from './commu
 import CommunityActivity from './community-inbox';
 import ComposerTools, { SelectedGif } from './community-composer-tools';
 import { GiphyContext, useGiphyAttachments } from './community-giphy';
-import { MemberProfile, MemberHandle, MentionInput, MentionText } from './community-member';
+import { MemberBadge, MemberProfile, MemberHandle, MentionInput, MentionText } from './community-member';
 import { request } from './community-request';
 import styles from './community.module.css';
 
@@ -29,13 +29,18 @@ function submission(payload, previous) {
   return { ...payload, requestId, submittedAt };
 }
 
-function PostMeta({ author, username, hasPhoto, createdAt, openMember }) {
+function PostMeta({ author, username, hasPhoto, badge, createdAt, openMember }) {
   return <div className={styles.meta}>
     <CommunityAvatar name={author} src={avatarUrl(username, hasPhoto)} />
     <span>{author}</span>
     {username && <MemberHandle username={username} onOpen={openMember}/>}
+    <MemberBadge badge={badge}/>
     <time dateTime={new Date(createdAt).toISOString()}>{date.format(createdAt)}</time>
   </div>;
+}
+
+function AdminPostFooter() {
+  return <div className={styles.adminFooter} aria-hidden="true"><span className="pricing-footer-glow"/></div>;
 }
 
 function DiscussionExcerpt({ thread, openMember }) {
@@ -214,7 +219,7 @@ function Thread({ thread, onChange, onRemove, profile, openProfile, openMember, 
 
   return <section className={styles.thread} aria-labelledby="discussion-title">
     <Link href={boardUrl} scroll={false} className={styles.back}>Back to feed</Link>
-    <article className={styles.original}>
+    <article className={styles.original} data-admin-post={thread.badge === 'admin' || undefined}>
       <div className={styles.rowTop}>
         <PostMeta {...thread} openMember={openMember}/>
         <FollowAuthor thread={thread} profile={profile} followState={followState} onFollow={onFollow}/>
@@ -224,6 +229,7 @@ function Thread({ thread, onChange, onRemove, profile, openProfile, openMember, 
       <CommunityAttachment thread={thread} />
       <PostActions thread={thread} profile={profile} onReaction={onReaction}/>
       {thread.canRemove && <button className={styles.removeLink} type="button" onClick={() => onRemove({ discussion: thread.id })}>Remove discussion</button>}
+      {thread.badge === 'admin' && <AdminPostFooter/>}
     </article>
     {profile ? <form className={styles.replyForm} onSubmit={sendReply}>
       <div className={styles.replyLabel}>
@@ -567,7 +573,8 @@ export default function CommunityBoard({ initialTheme }) {
           <p>{feed.nextCursor ? 'Load older discussions to see more results.' : 'Start a discussion to ask a question or share what you are building.'}</p>
         </div>}
         {feed.threads.length > 0 && <ul className={styles.threads}>
-          {feed.threads.map(thread => <li key={thread.feedId || thread.id} className={styles.row}>
+          {feed.threads.map(thread => <li key={thread.feedId || thread.id} className={styles.row}
+            data-admin-post={thread.badge === 'admin' && !thread.feedId || undefined}>
             <article>
               {thread.repostedBy && <p className={styles.repostLabel}>{thread.repostedBy} reposted</p>}
               <div className={styles.rowTop}>
@@ -578,6 +585,7 @@ export default function CommunityBoard({ initialTheme }) {
               <DiscussionExcerpt thread={thread} openMember={openMember}/>
               <CommunityAttachment thread={thread} />
               <PostActions thread={thread} profile={profile} onReaction={reactToPost} showReply />
+              {thread.badge === 'admin' && !thread.feedId && <AdminPostFooter/>}
             </article>
           </li>)}
         </ul>}
