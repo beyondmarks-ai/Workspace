@@ -42,11 +42,11 @@ export default function CommunityAttachment({ thread }) {
     <button type="button" className={giphy ? `${styles.attachment} ${styles.gifAttachment}` : styles.attachment} aria-label="Open attached image" onClick={() => imageDialog.current.showModal()}>
       <img src={src} loading="lazy" alt={description} referrerPolicy="no-referrer" onError={() => setFailed(true)} />
     </button>
-    {giphy && <a className={styles.mediaCredit} href={'https://giphy.com/gifs/' + encodeURIComponent(attachment.id)} target="_blank" rel="noreferrer">Via GIPHY</a>}
     <dialog ref={imageDialog} className={`${styles.dialog} ${styles.imageDialog}`} aria-label="Full-size image"
       onClick={event => { if (event.target === imageDialog.current) imageDialog.current.close(); }}>
       <button type="button" className={styles.secondary} onClick={() => imageDialog.current.close()}>Close image</button>
       <img src={src} loading="lazy" alt={description} referrerPolicy="no-referrer" />
+      {giphy && <a className={styles.mediaCredit} href={'https://giphy.com/gifs/' + encodeURIComponent(attachment.id)} target="_blank" rel="noreferrer">View on GIPHY</a>}
     </dialog>
   </>;
 }
