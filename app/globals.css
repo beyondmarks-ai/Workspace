@@ -307,7 +307,12 @@ button, input, textarea { font: inherit; }
 [data-admin-post]::before {
   background: radial-gradient(ellipse at center, #ffd1ad 0, #ff7a25 18%, #f04a00 38%, rgba(109, 27, 0, .72) 62%, transparent 76%);
   filter: blur(10px);
+}
+.plan-card::before {
   animation: glow-flow-bottom 7s cubic-bezier(.45, 0, .55, 1) infinite alternate;
+}
+[data-admin-post]::before {
+  animation: community-glow 14s cubic-bezier(.45, 0, .55, 1) infinite;
 }
 .plan-card::after {
   top: -22%;
@@ -546,6 +551,12 @@ button, input, textarea { font: inherit; }
   0% { transform: translate3d(-12%, 7%, 0) scale(.92); }
   50% { transform: translate3d(10%, -5%, 0) scale(1.08); }
   100% { transform: translate3d(-2%, 2%, 0) scale(.98); }
+}
+
+@keyframes community-glow {
+  0%, 50%, 100% { transform: translate3d(0, 2%, 0) scale(.98); }
+  25% { transform: translate3d(10%, -5%, 0) scale(1.08); }
+  75% { transform: translate3d(-10%, -5%, 0) scale(1.08); }
 }
 
 @keyframes glow-flow-top {
