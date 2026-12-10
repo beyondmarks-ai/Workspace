@@ -421,7 +421,7 @@ export default function CommunityBoard({ initialTheme }) {
         </p>}
       </div>
       <div className={styles.heroActions}>
-        <CommunityActivity openOnNavigate={query.get('activity') === '1'} />
+        <CommunityActivity openOnNavigate={query.get('activity') === '1'} noticeId={query.get('notification')} />
         <button type="button" className={`${styles.secondary} ${styles.themeSwitch}`} role="switch" aria-checked={theme === 'dark'} onClick={toggleTheme}>
           <span className={styles.switchTrack} aria-hidden="true" />
           Dark mode
