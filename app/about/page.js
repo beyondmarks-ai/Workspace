@@ -6,8 +6,10 @@ import styles from './about.module.css';
 
 export const metadata = {
   title: 'About the Academy | Beyond Marks Online',
-  description: 'Explore Beyond Marks Online class outlines, practical work in Atlas and Alter, course certificates, and the Workspace refund policy.',
+  description: 'Download the Codex notes and see how to use Developer Community, recharge Academy credits, and verify your certificate.',
 };
+
+const codexNotes = '/about/Beyond-Marks-Codex-Notes.pdf';
 
 const products = [
   {
@@ -45,6 +47,7 @@ export default function About() {
       <header className={styles.header}>
         <Link className={styles.brand} href="/">Beyond Marks Online</Link>
         <nav aria-label="About page">
+          <a href="#notes">Notes</a><a href="#community">Community</a><a href="#recharge">Recharge</a>
           <a href="#certificate">Certificates</a><a href="#refunds">Refund policy</a><Link href="/pricing">Pricing</Link>
         </nav>
       </header>
@@ -64,6 +67,61 @@ export default function About() {
       </div>
       <Gallery name={product.name} slides={product.slides}/>
     </section>)}
+      <section id="notes" className={styles.guide} aria-labelledby="notes-heading">
+        <div className={styles.guideCopy}>
+          <h2 id="notes-heading">Codex notes</h2>
+          <p>Download the beginner’s guide to Codex. The 10-page PDF walks through signing in, using slash commands, choosing models and permissions, and testing and reviewing your first code change.</p>
+          <div className={styles.guideActions}>
+            <a className={styles.guideButton} href={codexNotes} download>Download Codex notes (PDF)</a>
+            <a href={codexNotes}>Open PDF</a>
+          </div>
+          <p>The guide uses the standard Codex CLI. For the Academy version and its credit-based sign-in, open <strong>Codex</strong> in the <a href="https://dashboard.beyondmarks.ai/dashboard">Workshop dashboard</a> for the Academy installation steps.</p>
+        </div>
+        <figure className={styles.notesPreview}>
+          <Image src="/about/codex-notes-cover.webp" width={417} height={545} sizes="(max-width: 740px) 72vw, 320px"
+            alt="First page of the Beyond Marks Codex notes, introducing the terminal and a first command" />
+          <figcaption>Beyond-Marks-Codex-Notes.pdf</figcaption>
+        </figure>
+      </section>
+      <section id="community" className={styles.guide} aria-labelledby="community-heading">
+        <div className={styles.guideCopy}>
+          <h2 id="community-heading">Developer Community</h2>
+          <p>Ask for help with a build, share a project update, or find someone to work with. Discussions are available to signed-in Academy members with Community access.</p>
+          <ol>
+            <li>Open <strong>Developer Community</strong> from the dashboard menu. On your first visit, choose a unique username and a display name. You can add a profile picture.</li>
+            <li>Start a discussion and pick a category, or open an existing thread to reply. You can add media, GIFs and emojis.</li>
+            <li>Check <strong>Activity</strong> for replies to your discussions and comments.</li>
+          </ol>
+          <div className={styles.guideActions}><Link className={styles.guideButton} href="/dashboard/community">Open Developer Community</Link></div>
+        </div>
+        <figure className={styles.guideScreenshot}>
+          <a href="/about/community-discussions.webp" aria-label="View the full-size Developer Community screenshot">
+            <Image src="/about/community-discussions.webp" width={1225} height={757} sizes="(max-width: 740px) 88vw, 52vw"
+              alt="Developer Community with category filters, example discussions and the Start a discussion button" />
+          </a>
+          <figcaption>Community feed with example discussions</figcaption>
+        </figure>
+      </section>
+      <section id="recharge" className={styles.guide} aria-labelledby="recharge-heading">
+        <div className={styles.guideCopy}>
+          <h2 id="recharge-heading">Recharge credits</h2>
+          <p>Students with an active <strong>Interactive</strong> or <strong>All Access</strong> plan can add credits from the dashboard’s <strong>Recharge</strong> menu.</p>
+          <ol>
+            <li>Enter at least <strong>100 credits</strong> in multiples of 100. Credits cost ₹0.50 each, so 200 credits cost ₹100.</li>
+            <li>Review the total and select <strong>Pay with Razorpay</strong>. Credits appear in your wallet after payment is confirmed.</li>
+            <li>If checkout closes before confirmation, use <strong>Check payment status</strong> or <strong>Resume payment</strong> on the Recharge page.</li>
+          </ol>
+          <p>Purchased credits stay in your wallet when unused daily plan credits expire.</p>
+          <div className={styles.guideActions}><Link className={styles.guideButton} href="/dashboard/recharge">Open Recharge</Link></div>
+        </div>
+        <figure className={styles.guideScreenshot}>
+          <a href="/about/recharge-form.webp" aria-label="View the full-size Recharge screenshot">
+            <Image src="/about/recharge-form.webp" width={563} height={476} sizes="(max-width: 740px) 88vw, 480px"
+              alt="Recharge form with 200 credits selected, a total of ₹100 and a Pay with Razorpay button" />
+          </a>
+          <figcaption>Example checkout for 200 credits</figcaption>
+        </figure>
+      </section>
       <section id="certificate" className={styles.certificate} aria-labelledby="certificate-heading">
         <h2 id="certificate-heading">Course certificates</h2>
         <Link className={styles.verify} href="/certificates">Verify a certificate</Link>

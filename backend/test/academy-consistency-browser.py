@@ -31,8 +31,42 @@ class AcademyPricing(unittest.TestCase):
             expect(plan.locator('.plan-price')).to_contain_text(amount)
             expect(plan.locator('.plan-price')).to_contain_text(months)
             expect(plan.get_by_text(credits, exact=True)).to_be_visible()
-        expect(self.page.get_by_text('The classroom preview includes lesson outlines', exact=False)).to_be_visible()
+        details = self.page.get_by_role('button', name='Plan and upgrade details')
+        details.focus()
+        expect(self.page.get_by_role('tooltip')).to_contain_text('first month of your current plan')
+        self.page.keyboard.press('Escape')
+        expect(self.page.get_by_role('tooltip')).to_have_count(0)
         expect(self.page.get_by_role('link', name='Recharge credits')).to_have_count(0)
+
+    def test_benefit_icons_open_on_hover_and_keep_cards_aligned(self):
+        self.page.set_viewport_size({'width': 1280, 'height': 940})
+        self.open('/pricing')
+        cards = self.page.locator('.plan-card')
+        self.assertEqual(cards.count(), 3)
+        for selector in ['.plan-price-value', '.plan-benefits', '.plan-cta']:
+            tops = [card.locator(selector).bounding_box()['y'] for card in cards.all()]
+            self.assertLess(max(tops) - min(tops), 2, tops)
+        interactive = self.page.locator('#interactive')
+        info = interactive.get_by_role('button', name='Interactive: 500 credits per day')
+        info.hover()
+        expect(interactive.get_by_role('tooltip')).to_contain_text('after payment confirmation')
+        self.page.get_by_role('heading', name='Choose your flow.').hover()
+        expect(interactive.get_by_role('tooltip')).to_have_count(0)
+        self.assertEqual(self.page.evaluate('document.documentElement.scrollWidth'), 1280)
+
+    def test_benefit_info_is_available_on_touch(self):
+        phone = self.browser.new_page(viewport={'width': 320, 'height': 780}, has_touch=True, reduced_motion='reduce')
+        try:
+            phone.route('https://fonts.googleapis.com/**', lambda route: route.abort())
+            phone.goto(ORIGIN + '/pricing', wait_until='domcontentloaded')
+            icon = phone.get_by_role('button', name='Classes: No daily plan credits')
+            icon.tap()
+            expect(phone.get_by_role('tooltip')).to_contain_text('without spending credits')
+            icon.tap()
+            expect(phone.get_by_role('tooltip')).to_have_count(0)
+            self.assertEqual(phone.evaluate('document.documentElement.scrollWidth'), 320)
+        finally:
+            phone.close()
 
     def test_select_later_opens_classroom_preview_destination(self):
         self.open('/pricing?access=required')
