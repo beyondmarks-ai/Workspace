@@ -1,16 +1,14 @@
 import Link from "next/link";
 import PlanActions from "./PlanActions";
 import PricingBackdrop from "../components/PricingBackdrop";
+import { academyPlans, dailyCreditLabel, planPeriod, planPrice } from "../../lib/academy-plans.mjs";
 
 export const metadata = {
   title: "Pricing — Beyond Marks Online",
 };
 
-const plans = [
-  {
-    name: "Classes",
-    price: "2,000",
-    period: "1 month",
+const featuresByPlan = {
+  classes: {
     description: "Explore the system design classroom for one month.",
     features: [
       {
@@ -19,21 +17,13 @@ const plans = [
       },
       "Video player demo available",
       "Lesson recordings and translations in development",
-      "1 month classroom plan",
-      {
-        label: "0 AI/API credits per 30 days",
-        daily: "0 credits per day",
-        demo: "Class outlines and the video demo use zero credits.",
-      },
+      "No daily plan credits",
     ],
   },
-  {
-    name: "Interactive",
-    price: "4,500",
-    period: "3 months",
+  interactive: {
     description: "Explore class topics with Atlas and Alter over three months.",
     features: [
-      "Everything in Classes",
+      "Classroom access for three months",
       {
         label: "Visual workflows and subtopics in Atlas",
         demo: "Use credits to map a workflow or explore a related concept.",
@@ -42,36 +32,21 @@ const plans = [
         label: "AI chat and model tools in Alter",
         demo: "Unlock models in Marketplace, then use credits for each request.",
       },
-      {
-        label: "15,000 AI/API credits per 30 days",
-        daily: "500 credits per day",
-        demo: "Credits start at payment confirmation.",
-      },
-      "Unused daily credits reset every 3 days",
+      "Unused plan credits expire at the end of each three-day cycle",
     ],
-    featured: true,
   },
-  {
-    name: "All Access",
-    price: "6,000",
-    period: "6 months",
+  "all-access": {
     description: "A higher daily credit allowance for six months.",
     features: [
-      "All Interactive learning features",
-      "6 months classroom plan",
-      {
-        label: "45,000 AI/API credits per 30 days",
-        daily: "1,500 credits per day",
-        demo: "Credits start at payment confirmation.",
-      },
-      "Unused daily credits reset every 3 days",
+      "Six months of classroom access, Atlas and Alter",
+      "Unused plan credits expire at the end of each three-day cycle",
       {
         label: "Unlock Marketplace models with credits",
         demo: "Each model has a one-time unlock cost and a per-request credit cost.",
       },
     ],
   },
-];
+};
 
 export default async function Pricing({ searchParams }) {
   const params = await searchParams;
@@ -82,25 +57,30 @@ export default async function Pricing({ searchParams }) {
       <PricingBackdrop />
       <header className="pricing-heading">
         <p>Beyond Marks Online</p>
-        <h1>{needsPlan ? 'Choose your course' : 'Choose your flow.'}</h1>
+        <h1>{needsPlan ? 'Choose your course plan' : 'Academy pricing'}</h1>
         {needsPlan && <div className="pricing-course">
           <h2>AI Engineering &amp; System Design</h2>
-          <div>Choose a plan to unlock the classroom after payment.</div>
+          <div>Choose a paid plan or continue to the classroom preview.</div>
           <Link href="/course">View syllabus</Link>
         </div>}
+        <div className="pricing-disclosure">
+          <p>Prices cover the full term. You can move to a higher tier during the first month of your current plan by paying the difference.</p>
+          <p>The classroom preview includes lesson outlines and a player demo. Recordings and translations are in development. AI models unlock separately in Marketplace.</p>
+        </div>
       </header>
       <section className="pricing-grid" aria-label={needsPlan ? 'Course plans' : 'Pricing plans'}>
-        {plans.map(plan => (
-          <article className="plan-card" key={plan.name}>
+        {Object.entries(academyPlans).map(([id, plan]) => {
+          const { description, features } = featuresByPlan[id];
+          return <article className="plan-card" id={id} key={id}>
             <div className="plan-card-content">
               <div className="plan-name">
                 <h2>{plan.name}</h2>
-                {plan.featured && <span>Most popular</span>}
               </div>
-              <PlanActions name={plan.name} price={plan.price} period={plan.period} resume={resume} needsPlan={needsPlan}>
-                <p className="plan-description">{plan.description}</p>
+              <PlanActions planId={id} name={plan.name} price={planPrice(plan)} period={planPeriod(plan)} resume={resume} needsPlan={needsPlan}>
+                <p className="plan-description">{description}</p>
                 <ul>
-                  {plan.features.map(feature => (
+                  {plan.dailyCredits > 0 && <li><span className="plan-daily-credits">{dailyCreditLabel(plan)}</span> from payment confirmation</li>}
+                  {features.map(feature => (
                     <li key={typeof feature === "string" ? feature : feature.label}>
                       {typeof feature === "string" ? feature : (
                         <span>
@@ -112,7 +92,6 @@ export default async function Pricing({ searchParams }) {
                           >
                             {feature.label}
                           </span>
-                          {feature.daily && <span className="plan-daily-credits">{feature.daily}</span>}
                         </span>
                       )}
                     </li>
@@ -120,10 +99,10 @@ export default async function Pricing({ searchParams }) {
                 </ul>
               </PlanActions>
             </div>
-          </article>
-        ))}
+          </article>;
+        })}
       </section>
-      {needsPlan && <Link className="pricing-later" href="/">Select later</Link>}
+      {needsPlan && <Link className="pricing-later" href="/dashboard">Select later · Open classroom preview</Link>}
     </main>
   );
 }

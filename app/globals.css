@@ -235,6 +235,20 @@ button, input, textarea { font: inherit; }
   letter-spacing: -.055em;
 }
 
+.pricing-disclosure {
+  max-width: 42rem;
+  margin: 12px auto 0;
+}
+
+.pricing-disclosure p {
+  color: #634432;
+  font: inherit;
+  font-size: .9rem;
+  line-height: 1.5;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
 .pricing-course {
   margin-top: 12px;
   color: #634432;

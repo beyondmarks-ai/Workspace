@@ -56,8 +56,8 @@ export default function Home() {
   return <div className={headerStyles.home}>
     <HomeHeader />
     {content}
-    {account !== undefined && !needsPhoneName(account) && <footer className={headerStyles.sponsors} aria-label="Sponsors">
-      <p>Sponsored by</p>
+    {account !== undefined && !needsPhoneName(account) && <footer className={headerStyles.sponsors} aria-label="Technology providers">
+      <p>Built with</p>
       <div className={headerStyles.sponsorMarks}>
         <span className={headerStyles.openaiMark}>
           <Image src="/sponsors/openai-blossom.svg" alt="" width={54} height={54} unoptimized />

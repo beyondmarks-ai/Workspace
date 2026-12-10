@@ -19,7 +19,7 @@ export default function StudentWelcome({ account }) {
     <p className="island-balance" aria-live="polite"><strong>{balance}</strong> credits</p>
     {Number.isSafeInteger(student.nextCreditGrantAt) && <div className="island-next-credits">
       <p>Next credits in</p>
-      <FlipCountdown expires={student.nextCreditGrantAt} label="Next credits in" className="island-countdown" showHours onElapsed={accountChanged} />
+      <FlipCountdown expires={student.nextCreditGrantAt} serverNow={student.premiumUsage?.serverNow} label="Next credits in" className="island-countdown" showHours onElapsed={accountChanged} />
     </div>}
   </div>;
 }

@@ -103,13 +103,75 @@ test('PDF chat makes real requests, prevents overlap, cancels and ignores late r
 test('sidebar keeps retired Notes, Projects and AI Agent entries out of navigation', async () => {
   const module = { exports: {} };
   vm.runInNewContext(await compile('../../app/dashboard/sidebar.js'), { module, exports: module.exports,
-    require: name => name === 'react' ? { ...React, useState: initial => [initial, () => {}], useRef: () => ({ current: null }), useEffect() {} } : name === 'next/navigation' ? { useRouter: () => ({}) } : name === 'next/link' ? () => null : name.endsWith('.css') || name.includes('use-account') ? {} : require(name),
+    require(name) {
+      if (name === 'react') return { ...React, useState: initial => [initial, () => {}], useRef: () => ({ current: null }), useEffect() {} };
+      if (name === 'next/navigation') return { useRouter: () => ({}) };
+      if (name === 'next/link' || name.endsWith('/AuthDialog')) return () => null;
+      if (name.endsWith('/community-inbox')) return { useCommunityInbox: () => ({ unreadCount: 0 }) };
+      if (name.endsWith('.css') || name.includes('use-account')) return {};
+      return require(name);
+    },
   });
   const tree = module.exports.default({ profile: { name: 'Student' }, workspaceOrigin: 'https://beyondmarks.ai' });
   for (const label of ['Notes', 'Projects', 'AI Agent']) {
     assert.equal(find(tree, n => n.props['aria-label'] === label),undefined);
   }
   assert.equal(find(tree, n => n.props['aria-label'] === 'Labs').props.href,'https://beyondmarks.ai/labs/enter');
+});
+
+test('a transient classroom account refresh preserves the session and stale replies cannot sign it out', async () => {
+  const effects = [], changes = [], requests = [], listeners = new Map(), module = { exports: {} };
+  vm.runInNewContext(await compile('../../app/components/use-account.js'), {
+    module, exports: module.exports,
+    require: () => ({ useState: initial => [initial, value => changes.push(value)], useEffect: run => effects.push(run) }),
+    window: { addEventListener: (name, run) => listeners.set(name, run), removeEventListener() {} },
+    setInterval: () => 1, clearInterval() {},
+    fetch: () => new Promise(resolve => requests.push(resolve)),
+  });
+  module.exports.useAccount();
+  const unmount = effects[0]();
+  const focus = () => listeners.get('focus')();
+  const student = { name: 'Test Student', credits: 500 };
+  requests.shift()(Response.json({ user: student }));
+  await new Promise(setImmediate);
+  const outage = focus();
+  requests.shift()(Response.json({}, { status: 503 }));
+  await outage;
+  assert.deepEqual(changes, [student]);
+  const older = focus(), logout = requests.shift();
+  const newer = focus();
+  requests.shift()(Response.json({ user: { ...student, credits: 490 } }));
+  await newer;
+  logout(Response.json({}, { status: 401 }));
+  await older;
+  assert.equal(changes.at(-1).credits, 490);
+  const signedOut = focus();
+  requests.shift()(Response.json({}, { status: 401 }));
+  await signedOut;
+  assert.equal(changes.at(-1), null);
+  unmount();
+});
+
+test('classroom labels an unpaid preview and keeps the notice off paid accounts', async () => {
+  const module = { exports: {} };
+  let academyAccess = null;
+  vm.runInNewContext(await compile('../../app/dashboard/page.js'), {
+    module, exports: module.exports,
+    require(name) {
+      if (name === 'next/headers') return { cookies: async () => ({ get: () => ({ value: 'fixture' }) }) };
+      if (name === 'next/navigation') return { redirect: () => assert.fail('Account fixture is signed in') };
+      if (name.endsWith('auth-proxy.mjs')) return { getAccount: async () => ({ id: 'fixture', academyAccess }) };
+      if (name.endsWith('phone-profile.mjs')) return { needsPhoneName: () => false };
+      if (name.startsWith('.') || name === 'next/link') return { default: () => null, PricingOrnaments: () => null };
+      return require(name);
+    },
+  });
+  let classroom = await module.exports.default();
+  assert.ok(find(classroom, node => node.props['aria-label'] === 'Course access'));
+  assert.ok(find(classroom, node => node.props.href === '/pricing?access=required'));
+  academyAccess = 'paid';
+  classroom = await module.exports.default();
+  assert.equal(find(classroom, node => node.props['aria-label'] === 'Course access'), undefined);
 });
 
 test('dot-only renderer caps resolution, stops hidden/reduced motion and releases resources', async () => {

@@ -8,6 +8,7 @@ import { createValidationReport } from './report.js';
 import { getJson, getObject, putJson, putObject } from './storage.js';
 
 const allowedExtensions = new Set(['.docx', '.pdf', '.png', '.jpg', '.jpeg']);
+const jobIdPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 25 * 1024 * 1024 },
@@ -39,6 +40,19 @@ export function createApp() {
 
   app.get('/health', (_request, response) => {
     response.json({ ok: true, service: 'beyond-marks-document-api' });
+  });
+
+  app.use('/api/jobs', (_request, response, next) => {
+    response.set('Cache-Control', 'no-store');
+    response.set('Referrer-Policy', 'no-referrer');
+    next();
+  });
+  app.param('id', (_request, response, next, id) => {
+    if (!jobIdPattern.test(id)) {
+      response.status(400).json({ error: 'Invalid document job ID.' });
+      return;
+    }
+    next();
   });
 
   app.post('/api/jobs', createJobLimit, upload.single('reference'), async (request, response, next) => {

@@ -59,3 +59,13 @@
   --clock-unit-gap: 4px;
   justify-content: center;
 }
+.classroom-preview-notice {
+  width: min(100% - 32px, 38rem);
+  margin: 0 auto 24px;
+  padding: 14px 18px;
+  border: 1px solid currentColor;
+  border-radius: 14px;
+  text-align: center;
+}
+.classroom-preview-notice p { margin: 0 0 6px; }
+.classroom-preview-notice a { color: inherit; text-decoration: underline; }

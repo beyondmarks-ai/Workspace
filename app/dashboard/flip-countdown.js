@@ -3,10 +3,11 @@
 import { useEffect, useState } from 'react';
 import './flip-countdown.css';
 
-export default function FlipCountdown({ expires, label, className, showHours = false, onElapsed }) {
+export default function FlipCountdown({ expires, serverNow, label, className, showHours = false, onElapsed }) {
   const [now, setNow] = useState(null);
   useEffect(() => {
-    const tick = () => setNow(Date.now());
+    const offset = Number.isFinite(serverNow) ? serverNow - Date.now() : 0;
+    const tick = () => setNow(Date.now() + offset);
     tick();
     const timer = window.setInterval(tick, 1000);
     document.addEventListener('visibilitychange', tick);
@@ -14,7 +15,7 @@ export default function FlipCountdown({ expires, label, className, showHours = f
       window.clearInterval(timer);
       document.removeEventListener('visibilitychange', tick);
     };
-  }, []);
+  }, [serverNow]);
 
   const seconds = now === null ? null : Math.max(0, Math.ceil((expires - now) / 1000));
   useEffect(() => {

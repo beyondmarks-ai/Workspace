@@ -39,7 +39,7 @@ export default function CreditGuide({ accountId }) {
       <div className={styles.content}>
         <section className={styles.notice}>
           <h3>Plan credits expire</h3>
-          <p>Daily plan credits roll over within each three-day cycle. When a new cycle starts, any unused plan credits from the previous cycle expire. Purchased recharge credits stay in your wallet.</p>
+          <p>Your first grant arrives when payment is confirmed. Later grants follow your plan’s daily schedule. Unused plan credits carry within each three-day cycle and expire when a new cycle starts or the plan ends. Purchased recharge credits stay in your wallet when plan credits expire.</p>
         </section>
         <div className={styles.actions}>
           <section className={styles.card}>
@@ -56,7 +56,7 @@ export default function CreditGuide({ accountId }) {
         </div>
         <section className={styles.card}>
           <h3>Request a course refund</h3>
-          <p>You can request a full refund if all three conditions apply.</p>
+            <p>You can ask support to review a full course refund if all three conditions apply.</p>
           <ul className={styles.conditions}>
             <li>Within <strong>7 calendar days</strong></li>
             <li>Used <strong>at most 10 credits</strong> from the purchase</li>

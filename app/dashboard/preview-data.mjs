@@ -1,8 +1,11 @@
-export const plans = {
-  classes: { name: 'Classes', duration: '1 month', credits: null, interactive: false },
-  interactive: { name: 'Interactive', duration: '3 months', credits: '500 credits / day', interactive: true },
-  'all-access': { name: 'All Access', duration: '6 months', credits: '1,500 credits / day', interactive: true },
-};
+import { academyPlans, dailyCreditLabel, planPeriod } from '../../lib/academy-plans.mjs';
+
+export const plans = Object.fromEntries(Object.entries(academyPlans).map(([id, plan]) => [id, {
+  name: plan.name,
+  duration: planPeriod(plan),
+  credits: plan.dailyCredits ? dailyCreditLabel(plan) : null,
+  interactive: plan.dailyCredits > 0,
+}]));
 
 export function getPreviewPlan(value) {
   return Object.hasOwn(plans, value) ? plans[value] : plans.interactive;

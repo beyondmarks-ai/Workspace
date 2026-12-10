@@ -59,7 +59,7 @@ export default function About() {
         <div><h2 id={product.name + '-title'}>{product.name}</h2>
           <a href={product.href}>{product.link} <span aria-hidden="true">↗</span></a></div>
         <div><p>{product.description}</p>
-          {product.name === 'Workspace' && <p>Selected classes are in development across 12+ languages, including English and Kannada. Kannada lessons may use familiar English technical terms. Practical exercises and AI requests use the balance shown beneath your name.</p>}
+          {product.name === 'Workspace' && <p>English and Kannada are among the languages planned for recordings. Reading outlines, trying the player demo and working independently on project briefs use no credits. AI actions may spend credits.</p>}
         </div>
       </div>
       <Gallery name={product.name} slides={product.slides}/>
@@ -79,15 +79,15 @@ export default function About() {
         <div><h2 id="policy-heading">Refund policy</h2><p>For Classes, Interactive and All Access purchases.</p></div>
         <div className={styles.terms}>
           <h3>Trying a plan</h3>
-          <p>You can request a full refund within <strong>7 calendar days</strong> if you have used <strong>at most 10 credits</strong> from that purchase and have only watched introductions or free previews, or watched nothing. Opening a class or replaying its introduction is fine.</p>
-          <details><summary>Paid videos and the 10-credit limit</summary><p>Eligibility ends as soon as a paid lesson starts playing or your successful usage exceeds 10 credits, whichever comes first. A video that fails before playback starts does not count. A 15-credit workflow crosses the limit in one action.</p><p>Usage adds up across Atlas and Alter and across daily or weekly allowance refreshes. Credits restored after a failed action are excluded. For an advance renewal, you can request a refund before the new term begins, and its seven-day window starts when the new term begins.</p></details>
+          <p>You can ask support to review a full refund within <strong>7 calendar days of payment</strong> if you have used <strong>at most 10 credits</strong> from that purchase and have only watched introductions or free previews, or watched nothing. Reading an outline or replaying a free demo is fine.</p>
+          <details><summary>Paid videos and the 10-credit limit</summary><p>Eligibility ends as soon as a paid lesson starts playing or your successful usage exceeds 10 credits, whichever comes first. A video that fails before playback starts does not count. A 15-credit workflow crosses the limit in one action.</p><p>Usage of plan credits adds up across Academy tools and allowance refreshes, including after a three-day reset. Credits restored after a failed action are excluded.</p></details>
           <details><summary>Exceptions for billing and service problems</summary><p>We review these cases regardless of the seven-day window, playback or credit usage.</p><ul>
             <li><strong>Duplicate payment.</strong> We refund the extra captured charge in full. You keep your intended purchase.</li>
             <li><strong>Missing access or credits.</strong> Once we confirm payment, you can choose activation or a full refund for the undelivered purchase.</li>
             <li><strong>Service outage.</strong> If we cannot restore a paid feature within two business days of your report, choose an extension or a proportionate refund for the affected time.</li>
             <li><strong>Pending or failed payment.</strong> Send the payment reference so we can trace the debit and confirm whether it is being reversed or qualifies for a refund.</li>
           </ul></details>
-          <details><summary>How a refund affects your balance</summary><p>A full refund ends access and future allowances from that purchase and removes its unspent credits. You keep independent credits and other purchases. A partial outage refund keeps the plan active through its original end date.</p></details>
+          <details><summary>How a refund affects your balance</summary><p>A full refund ends access and future allowances from that purchase and removes its unspent plan credits. Purchased recharge credits stay in your wallet. Refunding an upgrade can restore the previous plan through its original end date if it is still active. A partial outage refund keeps the plan active through its original end date.</p></details>
           <details><summary>How to request a refund</summary><p>Email <a href="mailto:contact@beyondmarks.ai?subject=Workspace%20refund%20request">contact@beyondmarks.ai</a> with your account email or phone number, plan, payment date, payment ID if available, and what happened. We aim to reply within two business days.</p><p>Approved refunds go to the original payment method. We send a reference once the refund is initiated. Your bank determines when it appears on your statement. Your rights under applicable consumer law are preserved.</p></details>
         </div>
       </section>

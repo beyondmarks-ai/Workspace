@@ -3,22 +3,22 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { useAccount } from '../components/use-account';
 import { loadCheckout, paymentRequest } from '../components/razorpay-checkout';
+import { academyPlans } from '../../lib/academy-plans.mjs';
 
 const pendingCheckout = 'workspace-pending-checkout';
 const rupees = new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2, trailingZeroDisplay: 'stripIfInteger' });
 const confettiColors = ['#ffc75e', '#ff6da8', '#66deff', '#a995ff', '#b7f379'];
 
-const planNames = { classes: 'Classes', interactive: 'Interactive', 'all-access': 'All Access' };
+const planNames = Object.fromEntries(Object.entries(academyPlans).map(([id, plan]) => [id, plan.name]));
 const date = new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium', timeZone: 'Asia/Kolkata' });
 const upgradeDeadline = new Intl.DateTimeFormat('en-IN', {
   dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata',
 });
-const tierOrder = ['classes', 'interactive', 'all-access'];
+const tierOrder = Object.keys(academyPlans);
 const interactiveBenefits = ['Build visual workflows and explore subtopics in Atlas', 'Use AI chat and model tools in Alter'];
-const dailyCredits = { classes: 0, interactive: 500, 'all-access': 1500 };
 const money = amount => '\u20b9' + rupees.format(amount / 100);
 
-export default function PlanActions({ name, price, period, resume, needsPlan, children }) {
+export default function PlanActions({ planId, name, price, period, resume, needsPlan, children }) {
   const [busy, setBusy] = useState(false);
   const [confirmation, setConfirmation] = useState(null);
   const [error, setError] = useState('');
@@ -30,7 +30,6 @@ export default function PlanActions({ name, price, period, resume, needsPlan, ch
   const [checkoutState, setCheckoutState] = useState(null);
   const [modalError, setModalError] = useState('');
   const session = useAccount();
-  const planId = name.toLowerCase().replaceAll(' ', '-');
 
   const confirm = useCallback(async (result) => {
     setConfirmation(result);
@@ -76,6 +75,7 @@ export default function PlanActions({ name, price, period, resume, needsPlan, ch
     } catch (err) {
       setBusy(false);
       if (err.details && Array.isArray(err.details.upgrades)) {
+        setQuote(null);
         setCheckoutState({ ...err.details, requestedPlan: target });
       } else if (dialog.current?.open) setModalError(err.message);
       else if (action !== 'quote') setCheckoutState({ requestedPlan: target, failure: err.message });
@@ -129,7 +129,7 @@ export default function PlanActions({ name, price, period, resume, needsPlan, ch
   if (selectedUpgrade) heading = 'Upgrade to ' + planNames[requested];
   const differentPending = pending && pending.plan !== requested;
   const shownUpgrades = pending
-    ? (differentPending && selectedUpgrade ? [selectedUpgrade] : [])
+    ? (selectedUpgrade ? [selectedUpgrade] : [])
     : (selectedUpgrade ? [selectedUpgrade, ...upgrades.filter(option => option !== selectedUpgrade)] : upgrades);
   return <>
     <dialog ref={dialog} className="plan-checkout-dialog" aria-labelledby={title}>
@@ -146,15 +146,17 @@ export default function PlanActions({ name, price, period, resume, needsPlan, ch
       </div>}
       {course && <p>
         {selectedUpgrade ? <>Move from {planNames[course.plan]} to {planNames[requested]} and pay the difference.</>
-          : ownsSelected ? <>Each account can buy {planNames[course.plan]} only once.{course.active && " Your access continues until the date above."}</>
+          : ownsSelected ? <>This account has already purchased the course.{course.active && " Your access continues until the date above."}</>
             : isDowngrade ? <>You selected {planNames[requested]}. Your {planNames[course.plan]} plan already includes that tier's features. You can only move to a higher tier.</>
-              : <>Upgrades are available during an active plan term when a higher tier exists.</>}
+              : course.active && Number.isFinite(checkoutState.upgradeUntil)
+                ? <>The window for starting a new upgrade ended on {upgradeDeadline.format(checkoutState.upgradeUntil)} IST.</>
+                : <>You can start an upgrade to a higher tier during the first month of an active plan.</>}
       </p>}
       {pending && <p>{differentPending && <>You selected {planNames[requested]}. </>}
         Your unpaid {planNames[pending.plan]} checkout is still open. You can only have one open payment order at a time.</p>}
       {course && (pending || upgrades.length > 0) && <aside className="plan-upgrade-warning" aria-label="Credit and access changes">
         <strong>Before you upgrade</strong>
-        {!pending && <p>Start your upgrade before <b>{upgradeDeadline.format(course.end)} IST</b>, when your current plan ends.</p>}
+        {!pending && Number.isFinite(checkoutState.upgradeUntil) && <p>Start your upgrade before <b>{upgradeDeadline.format(checkoutState.upgradeUntil)} IST</b>.</p>}
         <p>Once payment is confirmed, your current plan and its daily credit grants end. <b>Any unused plan credits, including rollover credits, will be lost.</b> Purchased recharge credits stay in your wallet.</p>
       </aside>}
       {shownUpgrades.map(option => <div className="plan-checkout-option" key={option.plan}>
@@ -164,7 +166,7 @@ export default function PlanActions({ name, price, period, resume, needsPlan, ch
           <ul>
             <li>A new {option.months}-month term starting after payment</li>
             {course.plan === 'classes' && interactiveBenefits.map(benefit => <li key={benefit}>{benefit}</li>)}
-            <li>{rupees.format(dailyCredits[option.plan])} credits per day, up from {rupees.format(dailyCredits[course.plan])}</li>
+            <li>{rupees.format(academyPlans[option.plan].dailyCredits)} credits per day, up from {rupees.format(academyPlans[course.plan].dailyCredits)}</li>
           </ul>
         </div>
         <dl className="plan-upgrade-price">
@@ -172,7 +174,7 @@ export default function PlanActions({ name, price, period, resume, needsPlan, ch
           <div><dt>Credit for what you already paid</dt><dd>&minus;{money(option.credit)}</dd></div>
           <div><dt>{pending ? "Upgrade price" : "Amount due today"}</dt><dd>{money(option.amount)}</dd></div>
         </dl>
-        {pending ? <p>Checkout is blocked by the open {planNames[pending.plan]} order below.</p> : <button className="plan-cta" type="button" disabled={busy} onClick={() => choose('pay', '', option.plan, { upgradeFrom:option.from })}>
+        {pending ? (differentPending && <p>Resume the open {planNames[pending.plan]} order below.</p>) : <button className="plan-cta" type="button" disabled={busy} onClick={() => choose('pay', '', option.plan, { upgradeFrom:option.from })}>
           {busy ? 'Please wait...' : 'Upgrade to ' + planNames[option.plan] + ' for ' + money(option.amount)}
         </button>}
       </div>)}

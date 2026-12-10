@@ -16,12 +16,20 @@ export function useAccount() {
   const [account, setAccount] = useState(undefined);
   useEffect(() => {
     let alive = true;
+    let started = 0, applied = 0;
     async function refresh() {
+      const request = ++started;
       try {
         const response = await fetch('/api/auth', { cache: 'no-store' });
-        const data = await response.json();
-        if (alive) setAccount(response.ok ? data.user : null);
-      } catch { if (alive) setAccount(null); }
+        if (!response.ok && response.status !== 401) return;
+        const user = response.status === 401 ? null : (await response.json()).user;
+        if (alive && request >= applied && user !== undefined) {
+          applied = request;
+          setAccount(user);
+        }
+      } catch {
+        // A transient account service failure leaves the last confirmed session visible.
+      }
     }
     refresh();
     const timer = setInterval(refresh, 60000);

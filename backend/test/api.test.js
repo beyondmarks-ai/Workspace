@@ -19,6 +19,16 @@ test('health endpoint responds', async () => {
   assert.equal((await response.json()).ok, true);
 });
 
+test('document job routes reject invalid IDs before storage and keep job data out of caches', async () => {
+  for (const suffix of ['', '/download']) {
+    const response = await fetch(baseUrl + '/api/jobs/not-a-job-id' + suffix);
+    assert.equal(response.status, 400);
+    assert.deepEqual(await response.json(), { error: 'Invalid document job ID.' });
+    assert.equal(response.headers.get('cache-control'), 'no-store');
+    assert.equal(response.headers.get('referrer-policy'), 'no-referrer');
+  }
+});
+
 test('upload creates a downloadable DOCX', async () => {
   const form = new FormData();
   form.append('prompt', 'Create a report matching this reference.');

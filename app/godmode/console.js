@@ -5,7 +5,7 @@ import AzureDatabaseControls from "./azure-database-controls";
 import Coupons, { updateAcademy } from "./coupons";
 
 const tabs = ["Students", "Coupons", "Notifications", "Infrastructure"];
-const accessLabels = { paid: "Paid", complimentary: "Complimentary", pending: "Awaiting payment" };
+const accessLabels = { paid: "Paid", complimentary: "Complimentary", pending: "No active access" };
 const number = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 });
 const date = new Intl.DateTimeFormat("en-IN", { dateStyle: "medium" });
 
@@ -212,7 +212,7 @@ export default function AdminConsole() {
   );
   const stats = [
     ["Students", students.length], ["Paid access", students.filter(student => student.academyAccess === "paid").length],
-    ["Awaiting payment", students.filter(student => !student.academyAccess).length], ["Student credits", data.summary.credits],
+    ["No active access", students.filter(student => !student.academyAccess).length], ["Student credits", data.summary.credits],
   ];
 
   return <main className="godmode-shell">
