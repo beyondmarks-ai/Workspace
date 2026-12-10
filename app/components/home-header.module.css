@@ -54,8 +54,50 @@
 .product strong, .product small { display: block; }
 .product strong { font-size: 15px; }
 .product small { color: #6a584a; margin-top: 2px; font-size: 13px; }
-.product > span:last-child, .email { color: #80401f; }
-.email { display: inline-flex; align-items: center; min-height: 44px; margin-inline: 5px; text-underline-offset: 3px; }
+.product > span:last-child { color: #80401f; }
+.contact {
+  inset-inline: 50% auto;
+  width: min(650px, calc(100vw - 24px));
+  max-height: min(650px, calc(100dvh - 100px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  transform: translateX(-50%);
+  padding: clamp(12px, 3vw, 20px);
+}
+.contact h2 { margin: 0 0 14px; font-size: 25px; }
+.contactColumns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.contact h3 { margin: 0 0 6px; font-size: .875rem; }
+.contactLinks { margin: 0; padding: 0; list-style: none; }
+.contactLinks a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 8px;
+  border-bottom: 1px solid #ecdfd2;
+  border-radius: 6px;
+  color: inherit;
+  text-decoration: none;
+  font-size: .8rem;
+}
+.contactLinks a span { color: #80401f; overflow-wrap: anywhere; text-align: end; }
+.contactLinks a:hover { background: #f0e5d7; }
+.communitySupport { margin-top: 12px; padding: 12px; border-radius: 12px; background: #efe6d8; }
+.communitySupport p { margin: 0 0 6px; font-size: .8rem; }
+.communitySupport a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: #80401f;
+  font-size: .8rem;
+  font-weight: 750;
+  text-underline-offset: 3px;
+}
+@media (max-width: 580px) {
+  .contactColumns { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+}
 .home :global(.auth-home .auth-scene) { padding-top: max(88px, calc(env(safe-area-inset-top) + 72px)); padding-bottom: 112px; }
 .sponsors {
   position: absolute;
