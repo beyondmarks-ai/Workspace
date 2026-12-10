@@ -374,6 +374,16 @@ a.activityItem:hover .activityTopic { text-decoration: underline; }
 .photoActions { display: flex; gap: 6px; flex-wrap: wrap; margin-block: 6px; }
 .fieldHint { margin: 0; color: var(--muted); font-size: .78rem; font-weight: 500; }
 .dialogActions { justify-content: flex-end; margin-top: 8px; }
+@media (max-width: 600px), (max-height: 650px) {
+  .createForm > .dialogActions {
+    position: sticky;
+    bottom: -1px;
+    z-index: 2;
+    padding: 8px 0;
+    border-top: 1px solid var(--line);
+    background: var(--paper);
+  }
+}
 .error, .notice { flex: 1; min-width: 140px; margin: 0; color: var(--error); font-size: .88rem; }
 .notice { color: var(--success); }
 .srOnly { position: absolute; overflow: hidden; width: 1px; height: 1px; clip-path: inset(50%); white-space: nowrap; }

@@ -4,6 +4,7 @@ import { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { giphySource } from './community-attachment';
 import { GiphyContext, useGiphyAttachments } from './community-giphy';
+import { MentionText } from './community-member';
 import styles from './community.module.css';
 
 const empty = { unread: 0, notifications: [] };
@@ -140,7 +141,9 @@ export default function CommunityActivity({ openOnNavigate }) {
               {!item.read && <span className={styles.unreadDot} aria-label="Unread" />}
             </span>
             <span className={styles.activityTopic}>{item.title}</span>
-            {(item.preview || item.unavailable) && <span className={styles.activityPreview}>{item.unavailable ? (item.reply ? 'Reply unavailable.' : 'Discussion unavailable.') : item.preview}</span>}
+            {(item.preview || item.unavailable) && <span className={styles.activityPreview}>{item.unavailable
+              ? (item.reply ? 'Reply unavailable.' : 'Discussion unavailable.')
+              : <MentionText text={item.preview} mentions={item.mentions}/>}</span>}
             {thumbnail && <img className={styles.activityGif} src={thumbnail}
               alt={(resolved?.title || gif.title) + ' GIF'} loading="lazy" referrerPolicy="no-referrer" />}
             <time dateTime={new Date(item.createdAt).toISOString()}>{clock.format(item.createdAt)}</time>

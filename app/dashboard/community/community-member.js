@@ -6,7 +6,7 @@ import { request } from './community-request';
 import styles from './community.module.css';
 
 const mentionPattern = /(^|[^\p{L}\p{N}_@./-])@([a-z0-9_]{3,24})(?![\p{L}\p{N}_@]|\.[a-z0-9])/giu;
-const mentionAtCaret = /(^|[^\p{L}\p{N}_@./-])@([a-z0-9_]{0,24})$/iu;
+const mentionAtCaret = /(^|[^\p{L}\p{N}_@./-])@([\p{L}\p{N}_]{0,24})$/iu;
 
 export function MemberHandle({ username, onOpen, mention = false }) {
   return <button className={styles.memberLink} data-mention={mention || undefined} type="button" onClick={() => onOpen(username)}>@{username}</button>;
@@ -29,7 +29,7 @@ function renderMentions(text, mentions, render) {
 export function MentionText({ text, mentions, onOpen }) {
   return renderMentions(text, mentions, (username, start, label) => onOpen
     ? <MemberHandle key={start} username={username} onOpen={onOpen} mention/>
-    : <span key={start} className={styles.suggestionHandle}>{label}</span>);
+    : <span key={start} className={styles.suggestionHandle} data-mention>{label}</span>);
 }
 
 export function MentionInput({ input, as: Field = 'textarea', value, onChange, ...props }) {
@@ -39,6 +39,8 @@ export function MentionInput({ input, as: Field = 'textarea', value, onChange, .
   const [token, setToken] = useState(null);
   const [results, setResults] = useState(null);
   const [chosen, setChosen] = useState([]);
+  const [retry, setRetry] = useState(0);
+  const checked = useRef(new Set());
   const query = token?.query;
   const result = query !== undefined && results?.query === query ? results : null;
   const matches = result?.members ?? [];
@@ -46,17 +48,53 @@ export function MentionInput({ input, as: Field = 'textarea', value, onChange, .
   const highlighted = Array.isArray(painted);
 
   useEffect(() => {
+    if (!value) setToken(null);
+  }, [value]);
+
+  useEffect(() => {
     if (query === undefined) return;
     const controller = new AbortController();
     const timer = setTimeout(() => {
       request({ mention: query }, null, AbortSignal.any([controller.signal, AbortSignal.timeout(8000)])).then(data => {
-        if (!controller.signal.aborted) setResults({ query, members: data.members ?? [] });
+        if (controller.signal.aborted) return;
+        const members = data.members ?? [];
+        setResults({ query, members });
+        if (members.some(member => member.username === query)) {
+          checked.current.add(query);
+          setChosen(names => names.includes(query) ? names : [...names, query]);
+        }
       }).catch(() => {
         if (!controller.signal.aborted) setResults({ query, failed: true });
       });
     }, query ? 170 : 0);
     return () => { clearTimeout(timer); controller.abort(); };
-  }, [query]);
+  }, [query, retry]);
+
+  useEffect(() => {
+    if (query !== undefined) return;
+    const names = [...new Set(Array.from(value.matchAll(mentionPattern), match => match[2].toLowerCase()))]
+      .slice(0, 12).filter(username => !checked.current.has(username));
+    if (!names.length) return;
+    const controller = new AbortController();
+    const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(8000)]);
+    const timer = setTimeout(() => {
+      Promise.all(names.map(async username => {
+        try {
+          const data = await request({ mention: username }, null, signal);
+          return [username, data.members?.some(member => member.username === username)];
+        } catch { return null; }
+      })).then(resolved => {
+        if (signal.aborted) return;
+        const known = [];
+        for (const [username, found] of resolved.filter(Boolean)) {
+          checked.current.add(username);
+          if (found) known.push(username);
+        }
+        if (known.length) setChosen(previous => [...new Set([...previous, ...known])]);
+      });
+    }, 170);
+    return () => { clearTimeout(timer); controller.abort(); };
+  }, [query, value]);
 
   function syncMirror() {
     const field = input.current;
@@ -82,22 +120,34 @@ export function MentionInput({ input, as: Field = 'textarea', value, onChange, .
     setToken(match ? { query: match[2].toLowerCase(), start: end - match[2].length - 1, end } : null);
   }
 
+  function insertion(username) {
+    const end = token.end + value.slice(token.end).match(/^[\p{L}\p{N}_]*/u)[0].length;
+    const next = value.slice(end);
+    const replacement = '@' + username + (/^[\s.,!?;:)\]}…]/u.test(next) ? '' : ' ');
+    const limit = props.maxLength;
+    const fits = limit === undefined || value.length - (end - token.start) + replacement.length <= limit;
+    return { end, replacement, fits };
+  }
+
   function choose(username) {
     const field = input.current;
-    const end = token.end + field.value.slice(token.end).match(/^[a-z0-9_]*/i)[0].length;
-    const replacement = '@' + username + ' ';
-    if (field.maxLength >= 0 && field.value.length - (end - token.start) + replacement.length > field.maxLength) {
-      field.focus();
-      return;
-    }
+    const { end, replacement, fits } = insertion(username);
+    if (!fits) return;
     field.focus({ preventScroll: true });
-    field.setRangeText(replacement, token.start, end, 'end');
+    field.setSelectionRange(token.start, end);
+    // Native insertion keeps this single edit in the text control's undo history.
+    if (!document.execCommand('insertText', false, replacement)) field.setRangeText(replacement, token.start, end, 'end');
+    checked.current.add(username);
     setChosen(names => names.includes(username) ? names : [...names, username]);
     onChange(field.value);
     setToken(null);
   }
 
+  const choices = matches.map(member => ({ ...member, fits: insertion(member.username).fits }));
+
   return <div onBlur={event => {
+    // Leave the picker in place until the submit click has landed.
+    if (event.relatedTarget?.type === 'submit') return;
     if (!event.currentTarget.contains(event.relatedTarget)) setToken(null);
   }}>
     <div className={styles.mentionField} data-highlighted={highlighted || undefined}>
@@ -111,9 +161,14 @@ export function MentionInput({ input, as: Field = 'textarea', value, onChange, .
       }}
       onKeyDown={event => {
         if (!token || event.nativeEvent.isComposing) return;
-        if (event.key === 'ArrowDown' && matches.length) {
+        if (event.key === 'Enter') {
           event.preventDefault();
-          options.current.querySelector('button')?.focus();
+          event.stopPropagation();
+          const first = choices.find(member => member.fits);
+          if (first) choose(first.username);
+        } else if (event.key === 'ArrowDown' && matches.length) {
+          event.preventDefault();
+          options.current.querySelector('button:not(:disabled)')?.focus();
         } else if (event.key === 'Escape') {
           event.preventDefault();
           event.stopPropagation();
@@ -124,19 +179,32 @@ export function MentionInput({ input, as: Field = 'textarea', value, onChange, .
       {painted}{value.endsWith('\n') ? '\u200b' : ''}
     </span>}
     </div>
-    {token && !matches.length && <p className={styles.mentionStatus} role="status">
-      {!result ? 'Finding members…' : result.failed ? 'Member suggestions are unavailable.' : 'No matching members.'}
-    </p>}
+    {token && !matches.length && <div className={styles.mentionStatus}>
+      <p role="status">{!result ? 'Finding members…' : result.failed ? 'Member suggestions are unavailable.' : 'No matching members.'}</p>
+      {result?.failed && <button type="button" className={styles.secondary} onClick={() => {
+        input.current.focus();
+        setResults(null);
+        setRetry(attempt => attempt + 1);
+      }}>Retry</button>}
+    </div>}
+    {choices.some(member => !member.fits) && <p className={styles.mentionStatus} role="status">Some usernames exceed the remaining character limit.</p>}
     {matches.length > 0 && <><span className={styles.srOnly} role="status">{matches.length} mention suggestions. Press Down Arrow to choose.</span><ul id={id} ref={options} className={styles.mentionOptions} aria-label="Mention suggestions" onKeyDown={event => {
       if (event.key === 'Escape') {
         event.preventDefault();
         event.stopPropagation();
         input.current.focus();
         setToken(null);
+      } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        const buttons = [...event.currentTarget.querySelectorAll('button:not(:disabled)')];
+        const index = buttons.indexOf(document.activeElement);
+        const next = index + (event.key === 'ArrowDown' ? 1 : -1);
+        if (next >= 0 && next < buttons.length) buttons[next].focus();
+        else if (next < 0) input.current.focus();
       }
     }}>
-      {matches.map(member => <li key={member.username}>
-        <button type="button" onClick={() => choose(member.username)}>
+      {choices.map(member => <li key={member.username}>
+        <button type="button" disabled={!member.fits} onMouseDown={event => event.preventDefault()} onClick={() => choose(member.username)}>
           <CommunityAvatar name={member.displayName} src={avatarUrl(member.username, member.hasPhoto)}/>
           <strong>{member.displayName}</strong><span className={styles.suggestionHandle}>@{member.username}</span>
         </button>
