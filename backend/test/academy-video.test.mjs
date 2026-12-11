@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { watermarkPosition } from '../../lib/academy-video-timing.mjs';
 import { availableAcademyRecordings, rewriteAcademyManifest, serveAcademyMedia, startAcademyPlayback } from '../../lib/academy-video.mjs';
 
 const lesson = 'lesson-001';
@@ -68,6 +69,28 @@ test('authorized response sets a short-lived cookie and only masked watermark fi
   for (const privateValue of [account.email, account.verifiedPhone, 'fixture-secret', 'blob.core.windows.net']) {
     assert.ok(!raw.includes(privateValue));
   }
+});
+
+test('signup contact number fills the watermark alongside the masked email', async () => {
+  const signup = { id: 'signup', academyAccess: 'paid', email: 'learner@example.invalid', contactNumber: '+91 98765-43210' };
+  const request = user => startAcademyPlayback(authorize(), lesson, { env, now, accountFor: async () => user });
+  const response = await request(signup);
+  const raw = await response.text();
+  assert.equal(response.status, 200);
+  assert.equal(JSON.parse(raw).watermark.email, 'l\u2022\u2022\u2022@example.invalid');
+  assert.equal(JSON.parse(raw).watermark.phone, '\u2022\u2022\u2022\u2022 3210');
+  assert.ok(!raw.includes(signup.email) && !raw.includes(signup.contactNumber));
+  const linked = await (await request({ ...signup, verifiedPhone: '+91 95875 49999' })).json();
+  assert.equal(linked.watermark.phone, '\u2022\u2022\u2022\u2022 9999');
+  const invalid = await (await request({ ...signup, verifiedPhone: 'invalid9999' })).json();
+  assert.equal(invalid.watermark.phone, '\u2022\u2022\u2022\u2022 3210');
+  const legacy = await (await request({ ...signup, email: undefined, contact: signup.email })).json();
+  assert.equal(legacy.watermark.email, 'l\u2022\u2022\u2022@example.invalid');
+});
+
+test('demo watermark follows video time across three intervals, pauses and seeks', () => {
+  const points = [0, 4.99, 5, 14.99, 15, 19.99, 20, 29.99, 30, 34.99, 35, 40.5, 1, NaN, -1];
+  assert.deepEqual(points.map(watermarkPosition), [0, 0, null, null, 1, 1, null, null, 2, 2, null, null, 0, null, null]);
 });
 
 test('watermark works for an account without email or verified phone', async () => {

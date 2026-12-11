@@ -37,7 +37,7 @@ Set these values in the Workspace server configuration and keep them out of brow
 | `ACADEMY_VIDEO_SIGNING_KEY` | 32 random bytes encoded as 64 hexadecimal characters. Generate with `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`. Keep it stable across app instances. |
 | `ACADEMY_VIDEO_LESSONS` | Comma-separated catalogue IDs to publish, such as `lesson-001`. |
 
-The server issues a five-minute HttpOnly grant scoped to the lesson's media route and current sign-in cookie. The player renews it after four minutes by rechecking current Academy access. The browser sees Workspace media URLs and masked watermark text. It never receives the Azure SAS.
+The server issues a five-minute HttpOnly grant scoped to the lesson's media route and current sign-in cookie. The player renews it after four minutes by rechecking current Academy access. The browser sees Workspace media URLs and masked watermark text. The masked email and phone appear together for five seconds every 15 seconds of video time. The phone uses a verified number when available, with the signup contact number as a fallback. Recordings follow the same schedule when resumed or sought. It never receives the Azure SAS.
 
 The watermark reference is stable per account and lesson for a given signing key. To verify a suspected account, use the same key and HMAC-SHA256 over the UTF-8 JSON array `["viewer", "<account-id>", "<lesson-id>"]`. The reference is `BM-` followed by the first twelve uppercase hexadecimal digits. Keep historical keys in secure custody if you need to match older recordings after key rotation.
 

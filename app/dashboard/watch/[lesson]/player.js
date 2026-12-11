@@ -2,37 +2,21 @@
 
 import { useEffect, useRef, useState } from 'react';
 import 'video.js/dist/video-js.css';
+import { watermarkPosition } from '../../../../lib/academy-video-timing.mjs';
 import styles from './player.module.css';
 
-function ViewerMark({ watermark }) {
-  const [position, setPosition] = useState(0);
-  const [visible, setVisible] = useState(true);
-
-  useEffect(() => {
-    let hide, next;
-    let spot = Math.floor(Math.random() * 3);
-    function show() {
-      setPosition(spot);
-      setVisible(true);
-      hide = window.setTimeout(() => setVisible(false), 5000);
-      next = window.setTimeout(() => {
-        spot = (spot + 1 + Math.floor(Math.random() * 2)) % 3;
-        show();
-      }, 30000 + Math.floor(Math.random() * 30001));
-    }
-    show();
-    return () => { window.clearTimeout(hide); window.clearTimeout(next); };
-  }, []);
-
+function ViewerMark({ watermark, position }) {
   return <div aria-hidden="true" className={styles.watermark}>
     <span className={styles.viewerId}>{watermark.viewerId}</span>
-    {visible && <span className={styles.stamp} data-position={position}>
-      {[watermark.email, watermark.phone, watermark.viewerId].filter(Boolean).join(' · ')}
-    </span>}
+    {position !== null && <div key={position} className={styles.stamp} data-position={position}>
+      <span>Email {watermark.email ?? 'unavailable'}</span>
+      <span>Phone {watermark.phone ?? 'unavailable'}</span>
+      <span>{watermark.viewerId}</span>
+    </div>}
   </div>;
 }
 
-function Video({ source, title, position, onError }) {
+function Video({ source, title, position, setMark, onError }) {
   const host = useRef(null);
   const failed = useRef(onError);
   failed.current = onError;
@@ -63,11 +47,14 @@ function Video({ source, title, position, onError }) {
       player.one('loadedmetadata', () => {
         if (position.current > 0 && position.current < player.duration()) player.currentTime(position.current);
       });
-      player.on('timeupdate', () => { position.current = player.currentTime(); });
+      player.on(['timeupdate', 'seeked'], () => {
+        position.current = player.currentTime();
+        setMark(watermarkPosition(position.current));
+      });
       player.on('error', () => failed.current());
     }).catch(() => { if (!disposed) failed.current(); });
     return () => { disposed = true; player?.dispose(); };
-  }, [source, title, position]);
+  }, [source, title, position, setMark]);
 
   return <div className={styles.videoHost} ref={host} />;
 }
@@ -77,6 +64,7 @@ export default function AcademyPlayer({ lesson, title }) {
   const [problem, setProblem] = useState('');
   const [attempt, setAttempt] = useState(0);
   const [expanded, setExpanded] = useState(false);
+  const [mark, setMark] = useState(0);
   const frame = useRef(null);
   const position = useRef(0);
 
@@ -137,8 +125,8 @@ export default function AcademyPlayer({ lesson, title }) {
 
   return <section ref={frame} className={styles.frame} data-expanded={expanded || undefined} aria-label="Lesson video player">
     {playback && !problem ? <>
-      <Video source={playback.source} title={title} position={position} onError={() => setProblem('Playback was interrupted. Try again to resume.')} />
-      <ViewerMark watermark={playback.watermark} />
+      <Video source={playback.source} title={title} position={position} setMark={setMark} onError={() => setProblem('Playback was interrupted. Try again to resume.')} />
+      <ViewerMark watermark={playback.watermark} position={mark} />
       <button type="button" className={styles.screenButton} onClick={toggleScreen} aria-pressed={expanded}>
         {expanded ? 'Exit full screen' : 'Full screen'}
       </button>

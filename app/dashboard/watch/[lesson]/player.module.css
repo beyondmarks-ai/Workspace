@@ -47,7 +47,15 @@
   overflow-wrap: anywhere;
 }
 .viewerId { inset: max(10px, env(safe-area-inset-top)) auto auto 12px; opacity: .52; }
-.stamp { border: 1px solid #ffffff38; animation: appear 240ms ease-out; }
+.stamp {
+  display: grid;
+  gap: 2px;
+  padding: 5px 8px;
+  background: #121212e6;
+  border: 1px solid #ffffff59;
+  animation: appear 180ms ease-out;
+}
+.stamp span:last-child { color: #e9e2d8; font-size: .88em; }
 .stamp[data-position='0'] { left: 7%; top: 28%; }
 .stamp[data-position='1'] { right: 7%; top: 44%; }
 .stamp[data-position='2'] { left: 11%; top: 61%; }
@@ -68,4 +76,9 @@
 .status p { margin: 0; }
 .actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
 .caption { margin: 12px 0 0; }
+@media (max-width: 520px) {
+  .stamp[data-position='0'] { top: 22%; }
+  .stamp[data-position='1'] { top: 32%; }
+  .stamp[data-position='2'] { top: 42%; }
+}
 @media (prefers-reduced-motion: reduce) { .stamp { animation: none; } }
