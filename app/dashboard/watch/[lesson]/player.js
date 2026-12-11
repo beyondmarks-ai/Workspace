@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import 'video.js/dist/video-js.css';
+import { classroomControlBar, classroomPlaybackRates, installClassroomControls } from '../../classroom-video';
+import classroomStyles from '../../classroom-video.module.css';
 import { watermarkPosition } from '../../../../lib/academy-video-timing.mjs';
 import styles from './player.module.css';
 
@@ -16,10 +17,17 @@ function ViewerMark({ watermark, position }) {
   </div>;
 }
 
-function Video({ source, title, position, setMark, onError }) {
+function Video({ source, title, position, setMark, onError, expanded, onFullscreen }) {
   const host = useRef(null);
   const failed = useRef(onError);
   failed.current = onError;
+  const screen = useRef(null);
+  const fullscreen = useRef(onFullscreen);
+  fullscreen.current = onFullscreen;
+  const fullscreenState = useRef(expanded);
+  fullscreenState.current = expanded;
+
+  useEffect(() => { screen.current?.setExpanded(expanded); }, [expanded]);
 
   useEffect(() => {
     let disposed = false;
@@ -27,7 +35,7 @@ function Video({ source, title, position, setMark, onError }) {
     import('video.js').then(({ default: videojs }) => {
       if (disposed) return;
       const video = document.createElement('video');
-      video.className = 'video-js vjs-big-play-centered';
+      video.className = 'video-js';
       video.setAttribute('aria-label', title);
       video.setAttribute('playsinline', '');
       video.setAttribute('disablepictureinpicture', '');
@@ -39,11 +47,14 @@ function Video({ source, title, position, setMark, onError }) {
         disablePictureInPicture: true, enableDocumentPictureInPicture: false,
         html5: { nativeControlsForTouch: false },
         sources: [{ src: source, type: 'application/x-mpegURL' }],
-        playbackRates: [0.75, 1, 1.25, 1.5, 2],
+        playbackRates: classroomPlaybackRates,
         userActions: { hotkeys: { fullscreenKey: () => false } },
-        controlBar: { children: ['playToggle', 'volumePanel', 'currentTimeDisplay', 'progressControl',
-          'durationDisplay', 'audioTrackButton', 'subsCapsButton', 'playbackRateMenuButton'] },
+        bigPlayButton: false, inactivityTimeout: 0,
+        controlBar: classroomControlBar(videojs, () => { void fullscreen.current(); }),
       });
+      installClassroomControls(player);
+      screen.current = player.getChild('controlBar').getChild('classroomFullscreenButton');
+      screen.current.setExpanded(fullscreenState.current);
       player.one('loadedmetadata', () => {
         if (position.current > 0 && position.current < player.duration()) player.currentTime(position.current);
       });
@@ -53,10 +64,10 @@ function Video({ source, title, position, setMark, onError }) {
       });
       player.on('error', () => failed.current());
     }).catch(() => { if (!disposed) failed.current(); });
-    return () => { disposed = true; player?.dispose(); };
+    return () => { disposed = true; screen.current = null; player?.dispose(); };
   }, [source, title, position, setMark]);
 
-  return <div className={styles.videoHost} ref={host} />;
+  return <div className={styles.videoHost + ' ' + classroomStyles.surface} ref={host} />;
 }
 
 export default function AcademyPlayer({ lesson, title }) {
@@ -125,11 +136,10 @@ export default function AcademyPlayer({ lesson, title }) {
 
   return <section ref={frame} className={styles.frame} data-expanded={expanded || undefined} aria-label="Lesson video player">
     {playback && !problem ? <>
-      <Video source={playback.source} title={title} position={position} setMark={setMark} onError={() => setProblem('Playback was interrupted. Try again to resume.')} />
+      <Video source={playback.source} title={title} position={position} setMark={setMark}
+        onError={() => setProblem('Playback was interrupted. Try again to resume.')}
+        expanded={expanded} onFullscreen={toggleScreen} />
       <ViewerMark watermark={playback.watermark} position={mark} />
-      <button type="button" className={styles.screenButton} onClick={toggleScreen} aria-pressed={expanded}>
-        {expanded ? 'Exit full screen' : 'Full screen'}
-      </button>
     </> : <div className={styles.status}>
       <p role={problem ? 'alert' : 'status'}>{problem || 'Preparing your recording…'}</p>
       {problem && <div className={styles.actions}>

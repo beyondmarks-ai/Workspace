@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import 'video.js/dist/video-js.css';
+import { classroomControlBar, classroomPlaybackRates, installClassroomControls } from '../classroom-video';
+import classroomStyles from '../classroom-video.module.css';
 import styles from './player.module.css';
 
 const trialNotes = '/player/final-trial-notes.pdf';
@@ -19,20 +20,6 @@ function IslandPlayer({ source }) {
     setError('');
     import('video.js').then(({ default: videojs }) => {
       if (disposed) return;
-      if (!videojs.getComponent('ClassroomAudioButton')) {
-        const AudioTrackButton = videojs.getComponent('AudioTrackButton');
-        const MenuItem = videojs.getComponent('MenuItem');
-        class ClassroomAudioButton extends AudioTrackButton {
-          createItems() {
-            const items = super.createItems();
-            this.hideThreshold_ = 0;
-            return items.length ? items : [new MenuItem(this.player(), {
-              label: 'Original audio', selectable: true, selected: true
-            })];
-          }
-        }
-        videojs.registerComponent('ClassroomAudioButton', ClassroomAudioButton);
-      }
       const element = document.createElement('video-js');
       element.classList.add('video-js');
       element.setAttribute('aria-label', source.title);
@@ -40,35 +27,12 @@ function IslandPlayer({ source }) {
       player = videojs(element, {
         controls: true, playsinline: true, preload: 'auto', autoplay: false,
         sources: [{ src: localUrl || source.url, type: source.type || source.file?.type || 'video/mp4' }],
-        playbackRates: [0.5, 0.75, 1, 1.25, 1.5, 2],
+        playbackRates: classroomPlaybackRates,
         userActions: { hotkeys: true },
         bigPlayButton: false, inactivityTimeout: 0,
-        controlBar: {
-          children: ['playToggle', 'currentTimeDisplay', 'timeDivider', 'durationDisplay',
-            'progressControl', 'volumePanel', 'classroomAudioButton', 'subsCapsButton', 'playbackRateMenuButton', 'fullscreenToggle'],
-          volumePanel: { inline: false }
-        }
+        controlBar: classroomControlBar(videojs)
       });
-      const bar = player.getChild('controlBar').el();
-      const reveal = document.createElement('button');
-      reveal.type = 'button';
-      reveal.className = styles.reveal;
-      reveal.setAttribute('aria-label', 'Show playback controls');
-      bar.append(reveal);
-      let idleTimer;
-      function wakeControls() {
-        delete bar.dataset.resting;
-        player.clearTimeout(idleTimer);
-        if (!player.paused()) {
-          idleTimer = player.setTimeout(() => { bar.dataset.resting = 'true'; }, 2500);
-        }
-      }
-      reveal.onclick = () => {
-        wakeControls();
-        player.userActive(true);
-        player.controlBar.playToggle.focus();
-      };
-      player.on(['play', 'pause', 'ended', 'pointermove', 'pointerdown', 'pointerup', 'keydown', 'focusin'], wakeControls);
+      installClassroomControls(player);
       player.on('error', () => setError(localUrl
         ? 'This file could not be played. Choose an MP4 supported by your browser.'
         : source.title === 'Audio track demo' ? 'The audio demo could not load. Refresh the page or choose a video.'
@@ -84,7 +48,7 @@ function IslandPlayer({ source }) {
   }, [source]);
 
   return <>
-    <div className={styles.screen} ref={host} />
+    <div className={styles.screen + ' ' + classroomStyles.surface} ref={host} />
     {error && <p role="alert" className={styles.error}>{error}</p>}
   </>;
 }
