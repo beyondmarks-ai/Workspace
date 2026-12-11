@@ -386,13 +386,23 @@ button, input, textarea { font: inherit; }
   vertical-align: top;
 }
 
-.plan-price small {
-  color: #cbc1b9;
-  font-size: 13px;
-  font-weight: 500;
-  letter-spacing: 0;
+.plan-validity {
+  display: inline-flex;
+  align-items: baseline;
+  justify-self: start;
+  gap: 5px;
+  padding: 4px 9px;
+  border: 1px solid #b686644d;
+  border-radius: 999px;
+  background: #ffb98212;
+  color: #dcc5b3;
+  font-size: 12px;
+  font-weight: 550;
+  line-height: 1.35;
   white-space: nowrap;
 }
+
+.plan-validity strong { color: #fff0e1; font-weight: 750; }
 
 .plan-price-wrap { position: relative; }
 .plan-price del { position:absolute; top: 1px; left: 0; color: #e2b89c; font-size: 14px; font-weight: 500; }

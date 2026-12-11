@@ -192,7 +192,8 @@ export default function PlanActions({ planId, name, price, period, resume, needs
     <div className="plan-price-wrap">
       <p className="plan-price">
         {discounted && <del aria-label={'Original price ₹' + rupees.format(quote.originalAmount / 100)}>₹{rupees.format(quote.originalAmount / 100)}</del>}
-        <span className="plan-price-value" aria-label={discounted ? 'Discounted price ₹' + rupees.format(quote.amount / 100) : undefined}><sup>₹</sup>{discounted ? rupees.format(quote.amount / 100) : price}</span><small>/ {period}</small>
+        <span className="plan-price-value" aria-label={discounted ? 'Discounted price ₹' + rupees.format(quote.amount / 100) : undefined}><sup>₹</sup>{discounted ? rupees.format(quote.amount / 100) : price}</span>
+        <small className="plan-validity">Valid for <strong>{period}</strong></small>
       </p>
       {discounted && <div className="plan-confetti" aria-hidden="true">
         {Array.from({ length: 20 }, (_, index) => {
