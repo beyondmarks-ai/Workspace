@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import vm from 'node:vm';
+import { canWatchAcademyRecording } from '../../lib/academy-video.mjs';
 import { validatePdf } from '../../app/dashboard/notes/pdf-file.mjs';
 
 const require = createRequire(import.meta.url);
@@ -161,6 +162,7 @@ test('classroom labels an unpaid preview and keeps the notice off paid accounts'
       if (name === 'next/headers') return { cookies: async () => ({ get: () => ({ value: 'fixture' }) }) };
       if (name === 'next/navigation') return { redirect: () => assert.fail('Account fixture is signed in') };
       if (name.endsWith('auth-proxy.mjs')) return { getAccount: async () => ({ id: 'fixture', academyAccess }) };
+      if (name.endsWith('academy-video.mjs')) return { canWatchAcademyRecording, availableAcademyRecordings: () => ['lesson-001'] };
       if (name.endsWith('phone-profile.mjs')) return { needsPhoneName: () => false };
       if (name.startsWith('.') || name === 'next/link') return { default: () => null, PricingOrnaments: () => null };
       return require(name);
@@ -169,9 +171,11 @@ test('classroom labels an unpaid preview and keeps the notice off paid accounts'
   let classroom = await module.exports.default();
   assert.ok(find(classroom, node => node.props['aria-label'] === 'Course access'));
   assert.ok(find(classroom, node => node.props.href === '/pricing?access=required'));
+  assert.deepEqual(Array.from(find(classroom, node => node.props.recordings).props.recordings), []);
   academyAccess = 'paid';
   classroom = await module.exports.default();
   assert.equal(find(classroom, node => node.props['aria-label'] === 'Course access'), undefined);
+  assert.deepEqual(Array.from(find(classroom, node => node.props.recordings).props.recordings), ['lesson-001']);
 });
 
 test('dot-only renderer caps resolution, stops hidden/reduced motion and releases resources', async () => {

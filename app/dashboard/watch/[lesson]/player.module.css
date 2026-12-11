@@ -1,0 +1,71 @@
+.page {
+  min-height: 100svh;
+  padding: clamp(32px, 7vw, 88px) clamp(16px, 6vw, 88px);
+  color: #2b211a;
+  background: #f6f1e8;
+}
+.content { max-width: 1120px; margin: 0 auto; }
+.content nav a {
+  color: #683b25;
+  font: 650 14px/1.5 system-ui, sans-serif;
+  text-underline-offset: .24em;
+}
+.heading { margin: clamp(22px, 5vw, 46px) 0 18px; }
+.heading p, .caption { color: #694b3b; font: 500 14px/1.55 system-ui, sans-serif; }
+.heading h1 { margin: 5px 0 0; font: 400 clamp(26px, 5vw, 48px)/1.12 Georgia, serif; }
+.frame {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 14px;
+  background: #121212;
+  box-shadow: 0 12px 40px #37221720;
+}
+.frame[data-expanded], .frame:fullscreen {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+  aspect-ratio: auto;
+}
+.videoHost, .videoHost :global(.video-js) { position: absolute; inset: 0; width: 100%; height: 100%; }
+.videoHost :global(.vjs-tech) { object-fit: contain; }
+.videoHost :global(.vjs-control-bar) { padding-block-end: env(safe-area-inset-bottom, 0px); }
+.watermark { position: absolute; z-index: 4; inset: 0; pointer-events: none; user-select: none; }
+.viewerId, .stamp {
+  position: absolute;
+  color: #fff;
+  background: #121212bd;
+  border-radius: .45rem;
+  padding: .3em .6em;
+  font: 600 clamp(10px, 1.8vw, 14px)/1.35 system-ui, sans-serif;
+  max-width: 84%;
+  overflow-wrap: anywhere;
+}
+.viewerId { inset: max(10px, env(safe-area-inset-top)) auto auto 12px; opacity: .52; }
+.stamp { border: 1px solid #ffffff38; animation: appear 240ms ease-out; }
+.stamp[data-position='0'] { left: 7%; top: 28%; }
+.stamp[data-position='1'] { right: 7%; top: 44%; }
+.stamp[data-position='2'] { left: 11%; top: 61%; }
+@keyframes appear { from { opacity: 0; } to { opacity: 1; } }
+.screenButton, .status button {
+  border: 1px solid #ffffff63;
+  border-radius: .55rem;
+  background: #161616e8;
+  color: white;
+  cursor: pointer;
+  padding: 7px 10px;
+  font: 650 12px/1.35 system-ui, sans-serif;
+  min-height: 36px;
+}
+.screenButton { position: absolute; right: 12px; top: max(10px, env(safe-area-inset-top)); z-index: 5; }
+.screenButton:focus-visible, .status button:focus-visible { outline: 2px solid #f2c997; outline-offset: 3px; }
+.status { position: absolute; inset: 0; display: grid; place-content: center; gap: 8px; padding: 12px; color: #fff; text-align: center; font: 500 14px/1.45 system-ui, sans-serif; }
+.status p { margin: 0; }
+.actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
+.caption { margin: 12px 0 0; }
+@media (prefers-reduced-motion: reduce) { .stamp { animation: none; } }

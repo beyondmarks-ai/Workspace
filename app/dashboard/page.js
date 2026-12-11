@@ -12,6 +12,8 @@ import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { authCookie, getAccount } from '../../lib/auth-proxy.mjs';
 
+import { availableAcademyRecordings, canWatchAcademyRecording } from '../../lib/academy-video.mjs';
+
 export const metadata = { title: 'Your classroom — Beyond Marks Academy' };
 
 export default async function Dashboard() {
@@ -27,6 +29,7 @@ export default async function Dashboard() {
       <p>You’re in the classroom preview. Read the outlines and try the player demo now.</p>
       <Link href="/pricing?access=required">Choose a course plan</Link>
     </section>}
-    <ClassSpotlight course={course} format={teachingFormat}/>
+    <ClassSpotlight course={course} format={teachingFormat}
+      recordings={canWatchAcademyRecording(account) ? availableAcademyRecordings() : []} />
   </main>;
 }
