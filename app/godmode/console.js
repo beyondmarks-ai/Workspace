@@ -68,7 +68,7 @@ function Gate({ locked, error, onError, onRetry }) {
 
 function StudentDetails({ student, details, loading, blocked, onRemove, onDelete }) {
   const entries = {
-    Email: student.email, Phone: student.verifiedPhone || student.contactNumber || (/^\+?[0-9][0-9\s-]+$/.test(student.contact || "") ? student.contact : ""),
+    "Account ID": student.id, Email: student.email, Phone: student.verifiedPhone || student.contactNumber || (/^\+?[0-9][0-9\s-]+$/.test(student.contact || "") ? student.contact : ""),
     Branch: student.branch, Semester: student.semester, USN: student.usn,
     Joined: Number.isFinite(Date.parse(student.createdAt)) ? date.format(new Date(student.createdAt)) : "",
   };
@@ -98,6 +98,8 @@ export default function AdminConsole() {
   const [message, setMessage] = useState("");
   const [tab, setTab] = useState("Students");
   const [query, setQuery] = useState("");
+  const [watermarkCode, setWatermarkCode] = useState("");
+  const [watermarkMatch, setWatermarkMatch] = useState(null);
   const [access, setAccess] = useState("all");
   const [pending, setPending] = useState("");
   const [selection, setSelection] = useState([]);
@@ -147,6 +149,26 @@ export default function AdminConsole() {
     if (!details[studentId]) void perform("details", async () => {
       const result = await adminRequest({ action: "student-usage", studentId });
       setDetails(current => ({ ...current, [studentId]: result }));
+    });
+  }
+
+  function lookupWatermark(event) {
+    event.preventDefault();
+    setWatermarkMatch(null);
+    setExpanded("");
+    void perform("watermark", async () => {
+      const match = await adminRequest({ viewerId: watermarkCode }, "/api/admin/academy/watermark");
+      if (!data.users.some(student => student.id === match.studentId)) {
+        const refreshed = await adminRequest();
+        setData(refreshed);
+        if (!refreshed.users.some(student => student.id === match.studentId)) {
+          throw new Error("The matching account is no longer in the student roster.");
+        }
+      }
+      setWatermarkMatch(match);
+      setExpanded(match.studentId);
+      const result = await adminRequest({ action: "student-usage", studentId: match.studentId });
+      setDetails(current => ({ ...current, [match.studentId]: result }));
     });
   }
 
@@ -206,7 +228,7 @@ export default function AdminConsole() {
 
   const students = data.users.filter(user => user.role === "student");
   const term = query.trim().toLowerCase();
-  const visible = students.filter(student =>
+  const visible = students.filter(student => watermarkMatch ? student.id === watermarkMatch.studentId :
     (access === "all" || (student.academyAccess || "pending") === access) &&
     [student.name, student.email, student.verifiedPhone, student.contactNumber, student.branch, student.semester, student.usn].some(value => String(value || "").toLowerCase().includes(term))
   );
@@ -241,10 +263,28 @@ export default function AdminConsole() {
       {error && <p className="admin-error gm-feedback" role="alert">{error}</p>}
       {message && <p className="gm-success gm-feedback" role="status">{message}</p>}
 
+      {tab === "Students" && <section className="admin-card" aria-labelledby="gm-watermark-heading">
+        <div className="admin-card-heading"><h2 id="gm-watermark-heading">Watermark lookup</h2></div>
+        <form className="gm-watermark-form" onSubmit={lookupWatermark}>
+          <label>Viewer ID<input value={watermarkCode} onChange={event => setWatermarkCode(event.target.value)}
+            placeholder="BM-0123456789AB" autoComplete="off" spellCheck={false} maxLength={32} required /></label>
+          <div className="gm-actions">
+            <button className="gm-primary" type="submit" disabled={!!pending || !watermarkCode.trim()}>
+              {pending === "watermark" ? "Looking up…" : "Find student"}
+            </button>
+            {watermarkMatch && <button type="button" disabled={!!pending} onClick={() => {
+              setWatermarkMatch(null);
+              setWatermarkCode("");
+              setExpanded("");
+            }}>Clear match</button>}
+          </div>
+          {watermarkMatch && <p role="status">Matched recording: {watermarkMatch.lesson === "demo" ? "Academy video demo" : watermarkMatch.lesson}</p>}
+        </form>
+      </section>}
       {tab === "Students" && <section className="admin-card" aria-labelledby="gm-students-heading">
         <div className="admin-card-heading gm-roster-heading">
           <div><h2 id="gm-students-heading">Student accounts</h2><p>{number.format(visible.length)} of {number.format(students.length)} students</p></div>
-          {students.length > 0 && <div className="gm-filters">
+          {!watermarkMatch && students.length > 0 && <div className="gm-filters">
             <label>Search<input type="search" placeholder="Name, email or phone" value={query} onChange={event => setQuery(event.target.value)} /></label>
             <label>Access<select aria-label="Access" value={access} onChange={event => setAccess(event.target.value)}>
               <option value="all">All students</option>
@@ -290,7 +330,7 @@ export default function AdminConsole() {
                   <button type="button" aria-expanded={expanded === student.id} aria-label={"Details for " + student.name} disabled={!!pending} onClick={() => toggleDetails(student.id)}>{expanded === student.id ? "Close" : "Details"}</button>
                 </div>
               </div>
-              {expanded === student.id && <StudentDetails student={student} details={details[student.id]} loading={pending === "details"}
+              {expanded === student.id && <StudentDetails student={student} details={details[student.id]} loading={pending === "details" || pending === "watermark"}
                 blocked={!!pending} onRemove={purchase => removeModel(student.id, purchase)} onDelete={() => deleteStudent(student)} />}
             </article>;
           })}
