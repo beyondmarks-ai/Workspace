@@ -40,9 +40,11 @@ export function useRegionAvailability(region) {
   return result;
 }
 
-export function RegionPicker({ plan, region, onChange, result }) {
+export function RegionPicker({ plan, region, onChange, result, changeButton }) {
   const picker = useRef(null);
+  const pending = useRef(null);
   const [query, setQuery] = useState('');
+  const [checked, setChecked] = useState(null);
   const choices = regionOptions.filter(([, info]) => info.plans.includes(plan));
   const visible = choices.filter(([, info]) => (info.name + ' ' + info.area).toLowerCase().includes(query.trim().toLowerCase()));
   const areas = [...new Set(visible.map(([, info]) => info.area))].sort();
@@ -50,6 +52,32 @@ export function RegionPicker({ plan, region, onChange, result }) {
   const count = result?.slots?.[plan];
   const status = loading ? 'Checking availability…' : count == null ? 'Availability unknown'
     : count === 0 ? 'Waiting for capacity' : count + ' available';
+  const scope = plan + ':' + region;
+  const alternatives = checked?.scope === scope ? checked : null;
+  useEffect(() => () => pending.current?.abort(), []);
+
+  async function checkAlternatives() {
+    pending.current?.abort();
+    const request = pending.current = new AbortController();
+    setChecked({ scope, loading: true });
+    const area = regions[region].area;
+    const candidates = choices.filter(([id]) => id !== region);
+    const nearby = candidates.filter(([, item]) => item.area === area);
+    const selected = [...nearby, ...candidates.filter(([, item]) => item.area !== area)].slice(0, 3);
+    const results = await Promise.allSettled(selected.map(async ([id, item]) => {
+      const response = await fetch('/api/labs/availability?region=' + id, {
+        cache: 'no-store', signal: AbortSignal.any([request.signal, AbortSignal.timeout(6000)]),
+      });
+      if (!response.ok) throw new Error();
+      const data = await response.json();
+      const slots = data.region === id ? data.slots?.[plan] : null;
+      return { id, name: item.name, slots };
+    }));
+    if (!request.signal.aborted) {
+      setChecked({ scope, regions: results.flatMap(result =>
+        result.status === 'fulfilled' && result.value.slots > 0 ? [result.value] : []) });
+    }
+  }
   return <section className="labs-region" aria-labelledby="labs-region-heading">
     <h2 id="labs-region-heading">Choose a region</h2>
     <div className="labs-location">
@@ -61,12 +89,22 @@ export function RegionPicker({ plan, region, onChange, result }) {
         <div><small>{regions[region].area}</small><strong>{regions[region].name}</strong></div>
       </div>
       <div className="labs-live"><span className="labs-region-status" role="status" data-state={loading || count == null ? 'unknown' : count ? 'open' : 'full'}>{status}</span><small>Regional quota · updates every 30s</small></div>
-      <button className="labs-region-change" aria-haspopup="dialog" onClick={() => {
+      <button ref={changeButton} className="labs-region-change" aria-haspopup="dialog" onClick={() => {
         setQuery(''); picker.current.showModal();
       }}>Change region <span aria-hidden="true">↗</span></button>
     </div>
     <dialog ref={picker} className="labs-region-dialog" aria-labelledby="region-dialog-title">
       <header><h2 id="region-dialog-title">Select a region</h2><form method="dialog"><button aria-label="Close region picker">×</button></form></header>
+      <div className="labs-region-alternatives">
+        <button type="button" disabled={alternatives?.loading} onClick={checkAlternatives}>Check nearby availability</button>
+        {alternatives && <div aria-live="polite">
+          {alternatives.loading ? <p>Checking up to three regions…</p> : alternatives.regions.length
+            ? alternatives.regions.map(item => <button type="button" key={item.id} onClick={() => {
+                onChange(item.id); picker.current.close();
+              }}>{item.name} · {item.slots} available when checked</button>)
+            : <p>No open slots confirmed nearby. Choose a region below to check it individually.</p>}
+        </div>}
+      </div>
       <input autoFocus type="search" aria-label="Search regions" placeholder="Search regions" value={query} onChange={e => setQuery(e.target.value)}/>
       <div className="labs-region-list">
         {areas.map(area => <section key={area}><h3>{area}</h3>

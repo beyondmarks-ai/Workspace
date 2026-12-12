@@ -6,6 +6,7 @@ import { loadCheckout, paymentRequest } from '../components/razorpay-checkout';
 import { academyPlans } from '../../lib/academy-plans.mjs';
 
 const pendingCheckout = 'workspace-pending-checkout';
+const courseOrderPattern = /^order_[A-Za-z0-9]{1,64}$/;
 const rupees = new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2, trailingZeroDisplay: 'stripIfInteger' });
 const confettiColors = ['#ffc75e', '#ff6da8', '#66deff', '#a995ff', '#b7f379'];
 
@@ -21,6 +22,7 @@ const money = amount => '\u20b9' + rupees.format(amount / 100);
 export default function PlanActions({ planId, name, price, period, resume, needsPlan, children }) {
   const [busy, setBusy] = useState(false);
   const [confirmation, setConfirmation] = useState(null);
+  const [pendingOrder, setPendingOrder] = useState('');
   const [error, setError] = useState('');
   const [coupon, setCoupon] = useState('');
   const [quote, setQuote] = useState(null);
@@ -30,23 +32,62 @@ export default function PlanActions({ planId, name, price, period, resume, needs
   const [checkoutState, setCheckoutState] = useState(null);
   const [modalError, setModalError] = useState('');
   const session = useAccount();
+  const orderKey = session?.id ? 'workspace-course-order:' + session.id + ':' + planId : null;
 
-  const confirm = useCallback(async (result) => {
+  useEffect(() => {
+    setPendingOrder('');
+    if (!orderKey) return;
+    try {
+      const id = localStorage.getItem(orderKey);
+      if (courseOrderPattern.test(id || '')) setPendingOrder(id);
+    } catch { /* The course review can still recover the order from Workshop. */ }
+  }, [orderKey]);
+
+  const rememberOrder = useCallback((id, target = planId) => {
+    if (!orderKey) return;
+    const key = 'workspace-course-order:' + session.id + ':' + target;
+    if (target === planId) setPendingOrder(id);
+    try {
+      if (id) localStorage.setItem(key, id);
+      else localStorage.removeItem(key);
+    } catch { /* The course review can still recover the order from Workshop. */ }
+  }, [orderKey, planId, session?.id]);
+
+  const confirm = useCallback(async (result, target = planId) => {
     setConfirmation(result);
     setBusy(true);
     setError('');
     try {
       await paymentRequest({ action:'confirm', ...result });
+      rememberOrder('', target);
       window.location.replace('/dashboard');
     } catch (error) {
       if (error.message === 'This payment was refunded.') {
         setConfirmation(null);
+        rememberOrder('', target);
         setError(error.message);
       } else {
-        setError('Payment confirmation is pending. Check again to see your balance.');
+        setError('Payment confirmation is pending. Check this payment again before starting another.');
       }
     } finally { setBusy(false); }
-  }, []);
+  }, [planId, rememberOrder]);
+
+  async function checkOrder() {
+    setBusy(true);
+    setError('');
+    try {
+      const order = await paymentRequest({ action: 'resume-course', orderId: pendingOrder });
+      if (order.confirmed) {
+        rememberOrder('');
+        window.location.replace('/dashboard');
+      } else {
+        setError('Payment has not been confirmed yet. If your bank shows a debit, contact Academy billing with the order reference before paying again.');
+      }
+    } catch (cause) {
+      if (['Course order not found.', 'This payment was refunded.'].includes(cause.message)) rememberOrder('');
+      setError(cause.message);
+    } finally { setBusy(false); }
+  }
 
   const choose = useCallback(async (action, couponCode, target = planId, options = {}) => {
     setError('');
@@ -62,13 +103,14 @@ export default function PlanActions({ planId, name, price, period, resume, needs
       const order = await paymentRequest(action === 'resume'
         ? { action:'resume-course', orderId:options.orderId }
         : { action:'create', plan:target, coupon:couponCode, upgradeFrom:options.upgradeFrom, reviewCheckout:options.reviewCheckout });
-      if (order.confirmed) { window.location.replace('/dashboard'); return; }
+      if (order.confirmed) { rememberOrder('', target); window.location.replace('/dashboard'); return; }
+      if (courseOrderPattern.test(order.id || '')) rememberOrder(order.id, target);
       await loadCheckout();
       dialog.current?.close();
       const checkout = new window.Razorpay({
         key:order.key, order_id:order.id, amount:order.amount, currency:'INR',
         name:'Beyond Marks', description:planNames[target],
-        theme:{color:'#793d1e'}, handler:confirm,
+        theme:{color:'#793d1e'}, handler:result => confirm(result, target),
         modal:{ondismiss:() => setBusy(false)}
       });
       checkout.open();
@@ -81,7 +123,7 @@ export default function PlanActions({ planId, name, price, period, resume, needs
       else if (action !== 'quote') setCheckoutState({ requestedPlan: target, failure: err.message });
       else setError(err.message);
     }
-  }, [confirm, planId]);
+  }, [confirm, planId, rememberOrder]);
 
   useEffect(() => {
     if (checkoutState && !dialog.current.open) dialog.current.showModal();
@@ -213,6 +255,9 @@ export default function PlanActions({ planId, name, price, period, resume, needs
     <button className="plan-cta" type="button" disabled={session === undefined || busy} onClick={() => confirmation ? confirm(confirmation) : select('pay')}>
       {busy ? 'Please wait…' : confirmation ? 'Check payment status' : 'Choose ' + name}
     </button>
+    {pendingOrder && !confirmation && <div className="plan-coupon">
+      <button type="button" disabled={busy} onClick={checkOrder}>Check original payment status</button>
+    </div>}
     <details className="plan-coupon" ref={couponDetails}>
       <summary>Have a coupon?</summary>
       <div>
@@ -221,6 +266,6 @@ export default function PlanActions({ planId, name, price, period, resume, needs
       </div>
       {quote && <p role="status">Coupon applied. Pay ₹{rupees.format(quote.amount / 100)}.</p>}
     </details>
-    {error && <p className="preview-session-error" role="status">{error}</p>}
+    {error && <p className="preview-session-error" role="status">{error}{pendingOrder && <> <a href="/contact">Academy billing support</a></>}</p>}
   </>;
 }

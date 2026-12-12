@@ -218,3 +218,6 @@
 .labs-review-footer .labs-start { border-radius:10px; background:#edc7a5; color:#261b12; padding:12px 22px; text-align:center; font-weight:650; text-decoration:none; }
 .labs-review-footer .labs-start:hover { background:#ffdbbb; }
 .labs-review-footer .labs-edit:hover { background:#302a25; }
+.labs-region-alternatives { display: grid; gap: 8px; margin-block: 12px; }
+.labs-region-alternatives div { display: flex; flex-wrap: wrap; gap: 6px; }
+.labs-review-footer { flex-wrap: wrap; }

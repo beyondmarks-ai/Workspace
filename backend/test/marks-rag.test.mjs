@@ -58,6 +58,7 @@ test('AI replies reject unsupported numbers, source IDs and URLs', () => {
 
 test('Marks uses live-provider response shape, reuses the index and limits the conversation payload', async t => {
   const database = openStore(t);
+  const documents = [{ id: 'sharding', title: 'Table sharding', text: 'Sharding partitions a large table across nodes.', link: ['View syllabus', '/course'] }];
   const calls = [];
   const fetcher = async (url, options) => {
     const route = new URL(url).pathname.split('/').at(-1);
@@ -69,16 +70,16 @@ test('Marks uses live-provider response shape, reuses the index and limits the c
     assert.equal(payload.store, false);
     assert.equal(payload.text.format.strict, true);
     const context = JSON.parse(payload.input);
-    assert.ok(context.sources.some(source => source.id === 'pricing'));
+    assert.ok(context.sources.some(source => source.id === 'sharding'));
     assert.ok(context.earlier.length <= 2);
     return Response.json({ output: [{ content: [{ type: 'output_text',
-      text: JSON.stringify({ answer: 'Interactive costs ₹4,500 for 3 months, with 500 credits per day.', sourceIds: ['pricing'] }) }] }] });
+      text: JSON.stringify({ answer: 'Sharding partitions the table across nodes.', sourceIds: ['sharding'] }) }] }] });
   };
-  const dependencies = { env, fetcher, databaseFor: () => database, documents: docs };
+  const dependencies = { env, fetcher, databaseFor: () => database, documents };
   for (let i = 0; i < 2; i++) {
-    const result = await (await answerMarksRequest(request('How much is Interactive?', ['old question', 'user@example.invalid', 'Plans']), dependencies)).json();
+    const result = await (await answerMarksRequest(request('How does table sharding work?', ['old question', 'user@example.invalid', 'Tables']), dependencies)).json();
     assert.equal(result.mode, 'ai');
-    assert.equal(result.cards[0].links[0][1], '/pricing');
+    assert.equal(result.cards[0].links[0][1], '/course');
   }
   assert.deepEqual(calls.map(call => call.route), ['embeddings', 'embeddings', 'responses', 'embeddings', 'responses']);
   assert.ok(!JSON.stringify(calls).includes('user@example.invalid'));
@@ -92,9 +93,24 @@ test('Marks answers with its guide if AI is unavailable and keeps sensitive or c
   assert.equal((await answerMarksRequest(request(''), safe)).status, 400);
   const privateReply = await (await answerMarksRequest(request('My phone is +91 9876543210'), safe)).json();
   assert.match(privateReply.cards[0].text, /remove personal details/i);
-  const fallback = await (await answerMarksRequest(request('What are your prices?'), {
-    ...safe, documents: docs, fetcher: () => new Response(null, { status: 429 }),
+  let attempts = 0;
+  const fallback = await (await answerMarksRequest(request('How does table sharding work?'), {
+    ...safe, documents: docs, fetcher: () => { attempts++; return new Response(null, { status: 429 }); },
   })).json();
   assert.equal(fallback.mode, 'guide');
-  assert.equal(fallback.cards[0].link[1], '/pricing');
+  assert.equal(fallback.cards[0].link[1], '/contact');
+  assert.equal(attempts, 1);
+});
+
+test('financial questions and recharge follow-ups cannot be overridden by the model', async () => {
+  const dependencies = { env, fetcher: () => assert.fail('Policy answers must use the published guide') };
+  const rollover = await answerMarksRequest(request('How long before my plan credits reset?'), dependencies);
+  assert.equal(rollover.status, 200);
+  assert.match(JSON.stringify((await rollover.json()).cards), /7-day cycle.*day 8/);
+  const reply = await answerMarksRequest(request('Do they expire?', ['What is a recharge?', 'How much?']), dependencies);
+  assert.equal(reply.status, 200);
+  const data = await reply.json();
+  assert.equal(data.mode, 'guide');
+  assert.equal(data.topic, 'recharge');
+  assert.match(data.cards[0].text, /do not expire or reset/);
 });

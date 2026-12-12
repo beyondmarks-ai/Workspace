@@ -5,7 +5,7 @@ const pageSize = 6;
 const colors = ['#4a5c56', '#614d3f', '#4b4d60', '#6d5840', '#425858', '#67524f'];
 const pad = value => String(value).padStart(2, '0');
 
-export default function ClassCatalog({ course, duration, showOutline }) {
+export default function ClassCatalog({ course, duration, recordings, showOutline }) {
   const [sessionIndex, setSessionIndex] = useState(0);
   const [start, setStart] = useState(0);
   const heading = useRef(null);
@@ -33,7 +33,7 @@ export default function ClassCatalog({ course, duration, showOutline }) {
           <svg viewBox="0 0 210 64"><use href={`/class-diagrams.svg#diagram-${art}`}/></svg>
         </span>
         <span className={styles.body}><small className={styles.label}>Class {pad(lesson.number)}</small>
-          <strong>{lesson.title}</strong><span className={styles.info}><span>{duration} min</span><span>View outline ↗</span></span>
+          <strong>{lesson.title}</strong><span className={styles.info}><span>{duration} min</span><span>{recordings.includes(lesson.id) ? 'Recording available' : 'Outline only'} ↗</span></span>
         </span>
       </button>;
     })}</div>

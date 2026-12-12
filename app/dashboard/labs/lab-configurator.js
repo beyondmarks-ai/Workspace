@@ -49,6 +49,7 @@ function RentalAction({action, rental, busy, onConfirm}) {
 export default function LabConfigurator() {
   const account = useAccount();
   const [rental,setRental]=useState(null);
+  const [wallet,setWallet]=useState(null);
   const [key,setKey]=useState('');
   const [actionError,setError]=useState('');
   const [pollError,setPollError]=useState('');
@@ -57,6 +58,7 @@ export default function LabConfigurator() {
   const [loaded,setLoaded]=useState(false);
   const operation=useRef(0);
   const requestId=useRef(null);
+  const changeRegion=useRef(null);
   const active=rental && rental.state!=='closed';
   useEffect(()=>{
     if(!account?.id){setPollError('');setError('');setLoaded(false);setRental(null);return;}
@@ -68,7 +70,12 @@ export default function LabConfigurator() {
         const res=await fetch('/api/labs/rental',{cache:'no-store'});
         const data=await res.json();
         if(!res.ok)throw Error(data.error||'Could not load your rental.');
-        if(alive && version===operation.current){setRental(data.rental);setLoaded(true);setPollError('');}
+        if(alive && version===operation.current){
+          setRental(data.rental);
+          setWallet({id:account.id,credits:data.credits});
+          setLoaded(true);
+          setPollError('');
+        }
       }catch(e){if(alive && version===operation.current)setPollError(e.message);}
       if(alive)timer=setTimeout(refresh,active?7000:30000);
     }
@@ -89,8 +96,8 @@ export default function LabConfigurator() {
       const res=await fetch('/api/labs/rental',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
       const data=await res.json();
       if(!res.ok)throw Error(data.error||'Could not update your rental.');
-      operation.current++;setRental(data.rental);requestId.current=null;accountChanged();dialog.current.close();
-    }catch(e){setError(e.message);}finally{setBusy(false);}
+      operation.current++;setRental(data.rental);setWallet({id:account.id,credits:data.credits});requestId.current=null;accountChanged();dialog.current.close();
+    }catch(e){setError(e.message || 'Could not check this rental.');}finally{setBusy(false);}
   }
   const [plan, setPlan] = useState(plans[0]);
   const [minutes, setMinutes] = useState(30);
@@ -112,7 +119,8 @@ export default function LabConfigurator() {
   const dialog = useRef(null);
   const rate = plan.rate + disk.rate;
   const total = rate * minutes;
-  const balance = account && Number(account.credits ?? 0);
+  const balance = account && (wallet?.id === account.id && Number.isFinite(wallet.credits)
+    ? wallet.credits : Number(account.credits ?? 0));
 
   const canStart=Boolean(account && loaded && !busy && !active && balance>=total && slots>0);
   return <main className="labs-shell">
@@ -173,7 +181,7 @@ export default function LabConfigurator() {
           <span className="labs-disk-price">{diskPrice(choice.rate)}</span>
         </label>)}</div>
       </fieldset>
-      <RegionPicker plan={plan.name} region={region} result={result} onChange={setRegion}/>
+      <RegionPicker plan={plan.name} region={region} result={result} onChange={setRegion} changeButton={changeRegion}/>
       <div className="labs-checkout"><fieldset className="labs-time"><legend>Rental time</legend>
         <div>{[15,30,60].map(n => <label key={n}><input type="radio" name="minutes" checked={minutes === n} onChange={() => setMinutes(n)} />{n} min</label>)}</div>
       </fieldset>
@@ -215,10 +223,15 @@ export default function LabConfigurator() {
           </details>
         </form>}
         <p className="labs-retention">Pausing keeps your files until the original end time. Ending the rental or reaching that time deletes them.</p>
-        {error && <p role="alert">{error}</p>}
+        {slots === 0 && <p>There is no reliable wait estimate. Availability refreshes every 30 seconds. You can check another region now.</p>}
+        {error && <p role="alert">{error} {actionError && 'Retry the same booking to check the original request, or review your wallet before changing the booking.'}</p>}
       </div>
       <footer className="labs-review-footer">
         <form method="dialog"><button className="labs-edit" autoFocus>Back to plans</button></form>
+        {(slots === 0 || actionError) && <button type="button" className="labs-edit" onClick={() => {
+          dialog.current.close();
+          changeRegion.current?.click();
+        }}>Choose another region</button>}
         {account ? <button className="labs-start" form="labs-launch" disabled={!canStart}>{active?'Rental already active':balance<total?'Insufficient credits':busy?'Starting…':slots===0?'Waiting for capacity':!(slots>0)?'Availability pending':'Start rental'}</button> : <Link className="labs-start" href="/?signin=1">Sign in to rent</Link>}
       </footer>
     </dialog>

@@ -21,8 +21,10 @@ export default function RechargeForm({ accountId, initialBalance }) {
   const valid = validQuantity(count);
 
   useEffect(() => {
+    let saved;
+    try { saved = localStorage.getItem(storageKey); } catch { /* Fall back to the current tab. */ }
     try {
-      const order = JSON.parse(sessionStorage.getItem(storageKey));
+      const order = JSON.parse(saved || sessionStorage.getItem(storageKey));
       if (/^order_[A-Za-z0-9]{1,64}$/.test(order?.id) && validQuantity(order.quantity)) {
         setPending(order);
         setQuantity(String(order.quantity));
@@ -32,6 +34,10 @@ export default function RechargeForm({ accountId, initialBalance }) {
 
   function remember(order) {
     setPending(order);
+    try {
+      if (order) localStorage.setItem(storageKey, JSON.stringify(order));
+      else localStorage.removeItem(storageKey);
+    } catch { /* Try session storage if browser-local persistence is disabled. */ }
     try {
       if (order) sessionStorage.setItem(storageKey, JSON.stringify(order));
       else sessionStorage.removeItem(storageKey);
@@ -70,7 +76,7 @@ export default function RechargeForm({ accountId, initialBalance }) {
       if (order.confirmed) {
         complete(order);
       } else if (!resume && pending) {
-        setMessage('Payment has not been confirmed yet.');
+        setMessage('Payment has not been confirmed yet. If your bank shows a debit, check again or contact Academy billing before paying again.');
       } else {
         if (order.amount !== purchased * 50) throw new Error('The checkout amount did not match. Please try again.');
         remember({ id: order.id, quantity: purchased });
@@ -98,7 +104,7 @@ export default function RechargeForm({ accountId, initialBalance }) {
       <input id="recharge-quantity" type="number" min="100" step="100" inputMode="numeric" required
         value={quantity} onChange={event => setQuantity(event.target.value)} disabled={busy || !!pending}
         aria-describedby="recharge-rate" />
-      <p id="recharge-rate">₹0.50 per credit. Buy in multiples of 100.</p>
+      <p id="recharge-rate">₹0.50 per credit. Buy in multiples of 100. Purchased credits do not expire or reset when your plan credits reset.</p>
       <p className={styles.total}>Total <strong>{valid ? formatAmount.format(count / 2) : '—'}</strong></p>
       <button type="submit" className={styles.primary} disabled={busy || !valid}>
         {busy ? 'Please wait…' : pending ? 'Check payment status' : 'Pay with Razorpay'}

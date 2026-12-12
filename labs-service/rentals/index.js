@@ -12,8 +12,9 @@ module.exports=async(context,req)=>{
     const {user:identity}=await verified.json();
     const id=identity?.id;
     if(!/^[a-f0-9]{64}$/.test(id)) fail('Sign in to use Labs.',401);
+    const rules=await import('../workspace-allowance.mjs');
     let user;
-    if(req.method==='GET') user=(await load(id)).user;
+    if(req.method==='GET') user=rules.refreshAllowances((await load(id)).user);
     else {
       const data=req.body||{};
       if(data.action==='start'){
@@ -21,7 +22,6 @@ module.exports=async(context,req)=>{
         const config=validate(data);
         const rentalId=createHash('sha256').update(id+config.requestId).digest('hex').slice(0,32);
         const preview=(await load(id)).user;
-        const rules=await import('../workspace-allowance.mjs');
         rules.refreshAllowances(preview);
         const replay=preview.labRental?.requestId===config.requestId;
         reserve(preview,config,rentalId,rules,Date.now());

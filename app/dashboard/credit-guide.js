@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useRef } from 'react';
 import styles from './credit-guide.module.css';
+import { planCreditReset } from '../../lib/academy-plans.mjs';
 
 const marketplace = 'https://dashboard.beyondmarks.ai/dashboard?marketplace=models';
 
@@ -14,7 +15,7 @@ function openGuide(dialog) {
 
 export default function CreditGuide({ accountId }) {
   const dialog = useRef(null);
-  const key = 'academy-credit-guide:v1:' + accountId;
+  const key = 'academy-credit-guide:v2:' + accountId;
 
   useEffect(() => {
     try {
@@ -39,7 +40,7 @@ export default function CreditGuide({ accountId }) {
       <div className={styles.content}>
         <section className={styles.notice}>
           <h3>Plan credits expire</h3>
-          <p>Your first grant arrives when payment is confirmed. Later grants follow your plan’s daily schedule. Unused plan credits carry within each three-day cycle and expire when a new cycle starts or the plan ends. Purchased recharge credits stay in your wallet when plan credits expire.</p>
+          <p>Your first grant arrives when payment is confirmed. Later grants follow your plan’s daily schedule. {planCreditReset}</p>
         </section>
         <div className={styles.actions}>
           <section className={styles.card}>

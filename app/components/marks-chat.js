@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { PricingOrnaments } from './PricingBackdrop';
-import { answerMarks } from '../../lib/marks-help.mjs';
+import { answerMarks, privateMarksQuestion } from '../../lib/marks-help.mjs';
 import styles from './marks-chat.module.css';
 
 const suggestions = [
@@ -51,13 +51,17 @@ export default function MarksChat() {
   async function send(value) {
     const question = value.trim();
     if (!question || sending.current) return;
+    const id = ++nextTurn.current;
+    let reply = answerMarks(question, turns.at(-1)?.topic);
+    setDraft('');
+    if (reply.policy) {
+      setTurns(current => [...current.slice(-19), { id, question, ...reply }]);
+      return;
+    }
     sending.current = true;
     setWaiting(true);
-    const id = ++nextTurn.current;
-    const earlier = turns.slice(-2).map(turn => turn.question);
-    let reply = answerMarks(question, turns.at(-1)?.topic);
+    const earlier = turns.slice(-2).map(turn => turn.question).filter(question => !privateMarksQuestion(question));
     setTurns(current => [...current.slice(-19), { id, question, cards: [] }]);
-    setDraft('');
     try {
       const response = await fetch('/api/marks', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },

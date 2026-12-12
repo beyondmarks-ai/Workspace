@@ -22,7 +22,7 @@ export default function SignupVerification({ details, initialChallengeId, onBack
       const { challengeId: id } = await accountRequest({ action: 'signup-email', email: details.email, contactNumber: details.contactNumber });
       setChallengeId(id);
       setRetryAt(Date.now() + 60000);
-      setMessage('A new code was sent.');
+      setMessage('A new code was sent. Use the latest email; earlier codes no longer work.');
     }
     catch (error) { setMessage(error.message); }
     finally { setBusy(false); }
@@ -42,7 +42,7 @@ export default function SignupVerification({ details, initialChallengeId, onBack
   const seconds = Math.max(0, Math.ceil((retryAt - now) / 1000));
   return <>
     <form onSubmit={finish}>
-      <p className="auth-code-instructions">We sent a six-digit code to <strong>{details.email}</strong>. It expires in 10 minutes.</p>
+      <p className="auth-code-instructions">We sent a six-digit code to <strong>{details.email}</strong>. It expires in 10 minutes. If it hasn’t arrived, check spam and verify the address before requesting a new code.</p>
       <EmailCodeField key={challengeId} name="emailCode" label="Email verification code" />
       <button type="submit" className="auth-submit" disabled={busy}>{busy ? 'Please wait…' : 'Verify and create account'}</button>
       <button type="button" className="auth-alternative" disabled={busy || seconds > 0} onClick={resend}>{seconds ? `Resend in ${seconds}s` : 'Resend email code'}</button>

@@ -53,13 +53,13 @@ function IslandPlayer({ source }) {
   </>;
 }
 
-export default function PlayerPreview() {
+export default function PlayerPreview({ sampleOnly = false }) {
   const [source, setSource] = useState(null);
   const input = useRef(null);
   useEffect(() => {
     // Review links carry a read-only Azure signature in the fragment, outside page requests.
     const signature = new URLSearchParams(window.location.hash.slice(1));
-    if (new URLSearchParams(location.search).get('demo') === 'audio') {
+    if (sampleOnly || new URLSearchParams(location.search).get('demo') === 'audio') {
       setSource({ url: '/player/audio-demo.m3u8', type: 'application/x-mpegURL', title: 'Audio track demo' });
     } else if (signature.has('sig') && new URLSearchParams(location.search).get('trial') === 'languages') {
       setSource({
@@ -67,7 +67,7 @@ export default function PlayerPreview() {
         type: 'application/x-mpegURL', title: 'Final trial', notes: trialNotes
       });
     } else if (signature.has('sig')) setSource({ url: trialUrl + '?' + signature, title: 'Final trial', notes: trialNotes });
-  }, []);
+  }, [sampleOnly]);
 
   const changeVideo = source && <button className={styles.change} onClick={() => input.current.click()}>Change video</button>;
   return <section>

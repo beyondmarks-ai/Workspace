@@ -31,6 +31,7 @@ export default function Home() {
     const apps = new Map([
       ['alter','https://alter.beyondmarks.ai/'], ['workshop','https://dashboard.beyondmarks.ai/dashboard'],
       ['codex-device','https://dashboard.beyondmarks.ai/api/codex/device'], ['godmode','/godmode'],
+      ['classroom-preview','/classroom-preview'],
       ['atlas','https://atlas.beyondmarks.ai/' + (location.hash.startsWith('#/') ? location.hash : '')],
       ['pricing','/pricing?resume=1' + (params.get('access') === 'required' ? '&access=required' : '')]
     ]);
